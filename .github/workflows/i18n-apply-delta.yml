@@ -2,11 +2,18 @@ name: Apply i18n French Delta
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_only:
+        description: "Publish ghcr.io image from i18n/fr-sync even if no delta is pending"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
   pull-requests: write
   issues: write
+  packages: write
 
 env:
   ONNXRUNTIME_NODE_INSTALL: skip
@@ -14,7 +21,7 @@ env:
 jobs:
   apply-delta:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Checkout automation branch
         uses: actions/checkout@v4
@@ -44,6 +51,7 @@ jobs:
           if [ ! -f "i18n-delta-fr.json" ]; then
             echo "No pending i18n-delta-fr.json on i18n/fr-sync."
             echo "applied=false" >> "$GITHUB_OUTPUT"
+            echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -78,6 +86,7 @@ jobs:
           git commit -m "i18n(fr): apply automated French translation delta"
           git push origin i18n/fr-sync
           echo "applied=true" >> "$GITHUB_OUTPUT"
+          echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Ensure Draft PR and close tracking issue
         if: steps.apply.outputs.applied == 'true'
@@ -96,3 +105,30 @@ jobs:
           if [ -n "$ISSUE_NUM" ]; then
             gh issue close "$ISSUE_NUM" --repo "${{ github.repository }}" --comment "Applied \`i18n-delta-fr.json\` to \`i18n/fr-sync\` and verified 0 remaining missing keys, clean TypeScript/Next.js build, bundle budgets, and passing i18n & static audit tests."
           fi
+
+      - name: Set up Docker Buildx
+        if: steps.apply.outputs.applied == 'true' || inputs.publish_only == true
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        if: steps.apply.outputs.applied == 'true' || inputs.publish_only == true
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push GHCR :fr image
+        if: steps.apply.outputs.applied == 'true' || inputs.publish_only == true
+        uses: docker/build-push-action@v6
+        with:
+          context: sync-work
+          file: sync-work/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/bkruggel/open-game-master:fr
+          build-args: |
+            ODM_BUILD_COMMIT=${{ steps.apply.outputs.head_sha }}
+            ODM_BUILD_DESCRIBE=fr-sync
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
