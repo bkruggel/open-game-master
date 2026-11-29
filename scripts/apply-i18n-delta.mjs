@@ -9,6 +9,7 @@
 // Usage:
 //   node apply-i18n-delta.mjs [i18n-delta-fr.json] [upstream-fr.json] [upstream-es.json]
 //   node apply-i18n-delta.mjs --upstream-only <upstream-fr.json> [upstream-es.json]
+//   node apply-i18n-delta.mjs --three-way <base-fr.json> <ours-fr.json> [base-es.json] [ours-es.json]
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -60,6 +61,28 @@ function mergeCatalog(target, source) {
     }
   }
   return count;
+}
+
+function diffCatalog(base, ours) {
+  const delta = { messages: {}, contexts: {}, plurals: {} };
+  for (const [k, v] of Object.entries(ours.messages ?? {})) {
+    if (base.messages?.[k] !== v) delta.messages[k] = v;
+  }
+  for (const [key, ctxMap] of Object.entries(ours.contexts ?? {})) {
+    if (!ctxMap || typeof ctxMap !== "object") continue;
+    for (const [ctx, v] of Object.entries(ctxMap)) {
+      if (base.contexts?.[key]?.[ctx] !== v) {
+        delta.contexts[key] ??= {};
+        delta.contexts[key][ctx] = v;
+      }
+    }
+  }
+  for (const [k, v] of Object.entries(ours.plurals ?? {})) {
+    if (JSON.stringify(base.plurals?.[k]) !== JSON.stringify(v)) {
+      delta.plurals[k] = v;
+    }
+  }
+  return delta;
 }
 
 function ensureEsParity(frCatalog, esCatalog) {
@@ -126,6 +149,27 @@ function calibrateDisplayAudit(testScript, jsonFile) {
 }
 
 const args = process.argv.slice(2);
+if (args[0] === "--three-way") {
+  const baseFr = JSON.parse(fs.readFileSync(path.resolve(ROOT, args[1]), "utf8"));
+  const oursFr = JSON.parse(fs.readFileSync(path.resolve(ROOT, args[2]), "utf8"));
+  const mergedFr = mergeCatalog(fr, diffCatalog(baseFr, oursFr));
+  fs.writeFileSync(FR_PATH, JSON.stringify(fr, null, 2) + "\n");
+  let mergedEs = 0;
+  if (es) {
+    if (args[3] && args[4] && fs.existsSync(path.resolve(ROOT, args[3])) && fs.existsSync(path.resolve(ROOT, args[4]))) {
+      const baseEs = JSON.parse(fs.readFileSync(path.resolve(ROOT, args[3]), "utf8"));
+      const oursEs = JSON.parse(fs.readFileSync(path.resolve(ROOT, args[4]), "utf8"));
+      mergedEs += mergeCatalog(es, diffCatalog(baseEs, oursEs));
+    }
+    mergedEs += ensureEsParity(fr, es);
+    fs.writeFileSync(ES_PATH, JSON.stringify(es, null, 2) + "\n");
+  }
+  calibrateDisplayAudit("scripts/test-name-lookups.mjs", "scripts/name-lookups.json");
+  calibrateDisplayAudit("scripts/test-text-comparisons.mjs", "scripts/text-comparisons.json");
+  console.log(`apply-i18n-delta: 3-way merged ${mergedFr} FR and ${mergedEs} ES entries`);
+  process.exit(0);
+}
+
 if (args[0] === "--upstream-only") {
   const upstreamFrPath = path.resolve(ROOT, args[1]);
   const upstreamFr = JSON.parse(fs.readFileSync(upstreamFrPath, "utf8"));
