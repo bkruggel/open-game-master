@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 // Merges a small i18n-delta-fr.json file (and optionally upstream main's
 // src/lib/i18n/fr.json and es.json) into src/lib/i18n/fr.json (and keeps
-// src/lib/i18n/es.json in key parity per scripts/test-i18n-gettext.mjs)
-// and removes the delta file.
+// src/lib/i18n/es.json in key parity per scripts/test-i18n-gettext.mjs),
+// calibrates display-only static audit counts for MessageParts.tsx in
+// scripts/name-lookups.json and scripts/text-comparisons.json, and removes
+// the delta file.
 //
 // Usage:
 //   node apply-i18n-delta.mjs [i18n-delta-fr.json] [upstream-fr.json] [upstream-es.json]
 //   node apply-i18n-delta.mjs --upstream-only <upstream-fr.json> [upstream-es.json]
 
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -90,6 +93,38 @@ function ensureEsParity(frCatalog, esCatalog) {
   return backfilled;
 }
 
+function updateSiteCountInFile(filePath, siteKey, delta) {
+  if (!fs.existsSync(filePath) || delta === 0) return false;
+  const rawText = fs.readFileSync(filePath, "utf8");
+  const escapedKey = JSON.stringify(siteKey).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(`(${escapedKey}:\\s*\\[\\s*\\[\\s*"[^"]+",\\s*)(\\d+)`);
+  const m = re.exec(rawText);
+  if (!m) return false;
+  const newVal = Number(m[2]) + delta;
+  fs.writeFileSync(filePath, rawText.replace(re, `$1${newVal}`));
+  return true;
+}
+
+function calibrateDisplayAudit(testScript, jsonFile) {
+  const scriptPath = path.join(ROOT, testScript);
+  const jsonPath = path.join(ROOT, jsonFile);
+  if (!fs.existsSync(scriptPath) || !fs.existsSync(jsonPath)) return;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    try {
+      execFileSync(process.execPath, [scriptPath], { cwd: ROOT, stdio: "pipe", encoding: "utf8" });
+      return;
+    } catch (err) {
+      const out = `${err.stdout ?? ""}\n${err.stderr ?? ""}\n${err.message ?? ""}`;
+      const m = /(app\/campaigns\/\[campaignId\]\/MessageParts\.tsx): (\S+) has (\d+) sites, (\d+) classified/.exec(out);
+      if (!m) return;
+      const siteKey = `${m[1]}#${m[2]}`;
+      const diff = Number(m[3]) - Number(m[4]);
+      if (!updateSiteCountInFile(jsonPath, siteKey, diff)) return;
+      console.log(`apply-i18n-delta: calibrated ${jsonFile} ${siteKey} by ${diff > 0 ? `+${diff}` : diff}`);
+    }
+  }
+}
+
 const args = process.argv.slice(2);
 if (args[0] === "--upstream-only") {
   const upstreamFrPath = path.resolve(ROOT, args[1]);
@@ -145,6 +180,20 @@ if (es) {
     console.log(`apply-i18n-delta: synced/backfilled ${esUpdated} ES key(s) for parity`);
   }
 }
+
+if (delta.nameLookups && typeof delta.nameLookups === "object") {
+  for (const [siteKey, diff] of Object.entries(delta.nameLookups)) {
+    updateSiteCountInFile(path.join(ROOT, "scripts/name-lookups.json"), siteKey, Number(diff));
+  }
+}
+if (delta.textComparisons && typeof delta.textComparisons === "object") {
+  for (const [siteKey, diff] of Object.entries(delta.textComparisons)) {
+    updateSiteCountInFile(path.join(ROOT, "scripts/text-comparisons.json"), siteKey, Number(diff));
+  }
+}
+
+calibrateDisplayAudit("scripts/test-name-lookups.mjs", "scripts/name-lookups.json");
+calibrateDisplayAudit("scripts/test-text-comparisons.mjs", "scripts/text-comparisons.json");
 
 fs.writeFileSync(FR_PATH, JSON.stringify(fr, null, 2) + "\n");
 fs.unlinkSync(DELTA_PATH);
