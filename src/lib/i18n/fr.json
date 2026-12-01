@@ -11478,7 +11478,16 @@
     "{named} slots max": "Emplacements max ({named})",
     "Add \"{name}\" as custom": "Ajouter « {name} » comme élément personnalisé",
     "Could not reach the server to search; type again to retry, or add entries by name.": "Impossible de joindre le serveur pour la recherche ; retape pour réessayer ou ajoute les entrées par nom.",
-    "Add {count}": "Ajouter ({count})"
+    "Add {count}": "Ajouter ({count})",
+    "Invalid test request.": "Requête de test invalide.",
+    "Narration is switched off, so there is nothing to test.": "La narration est désactivée, il n’y a donc rien à tester.",
+    "This server did not list any voices. Type a default voice it knows, then test again.": "Ce serveur n’a listé aucune voix. Saisis une voix par défaut qu’il connaît, puis réessaie.",
+    "Invalid upload.": "Téléversement invalide.",
+    "PDF is empty or larger than 25MB.": "Le PDF est vide ou dépasse 25 Mo.",
+    "That is not a PDF.": "Ce fichier n’est pas un PDF.",
+    "That PDF is password protected.": "Ce PDF est protégé par un mot de passe.",
+    "Image is empty or larger than 8MB.": "L’image est vide ou dépasse 8 Mo.",
+    "That picture is too large. Keep it under 64 megapixels (8,000 by 8,000).": "Cette image est trop grande. Garde-la sous 64 mégapixels (8 000 par 8 000)."
   },
   "contexts": {
     "Arcane": {

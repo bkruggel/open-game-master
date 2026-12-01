@@ -11478,7 +11478,16 @@
     "{named} slots max": "{named} slots max",
     "Add \"{name}\" as custom": "Add \"{name}\" as custom",
     "Could not reach the server to search; type again to retry, or add entries by name.": "Could not reach the server to search; type again to retry, or add entries by name.",
-    "Add {count}": "Add {count}"
+    "Add {count}": "Add {count}",
+    "Invalid test request.": "Invalid test request.",
+    "Narration is switched off, so there is nothing to test.": "Narration is switched off, so there is nothing to test.",
+    "This server did not list any voices. Type a default voice it knows, then test again.": "This server did not list any voices. Type a default voice it knows, then test again.",
+    "Invalid upload.": "Invalid upload.",
+    "PDF is empty or larger than 25MB.": "PDF is empty or larger than 25MB.",
+    "That is not a PDF.": "That is not a PDF.",
+    "That PDF is password protected.": "That PDF is password protected.",
+    "Image is empty or larger than 8MB.": "Image is empty or larger than 8MB.",
+    "That picture is too large. Keep it under 64 megapixels (8,000 by 8,000).": "That picture is too large. Keep it under 64 megapixels (8,000 by 8,000)."
   },
   "contexts": {
     "Arcane": {
