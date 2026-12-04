@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 // Merges a small i18n-delta-fr.json file (and optionally upstream main's
-// src/lib/i18n/fr.json and es.json) into src/lib/i18n/fr.json (and keeps
-// src/lib/i18n/es.json in key parity per scripts/test-i18n-gettext.mjs),
-// calibrates display-only static audit counts for MessageParts.tsx in
-// scripts/name-lookups.json and scripts/text-comparisons.json, and removes
-// the delta file.
+// src/lib/i18n/fr.json, es.json, and de.json) into src/lib/i18n/fr.json (and
+// keeps src/lib/i18n/es.json and src/lib/i18n/de.json in key parity per
+// scripts/test-i18n-gettext.mjs), calibrates display-only static audit counts
+// for MessageParts.tsx in scripts/name-lookups.json and
+// scripts/text-comparisons.json, and removes the delta file.
 //
 // Usage:
-//   node apply-i18n-delta.mjs [i18n-delta-fr.json] [upstream-fr.json] [upstream-es.json]
-//   node apply-i18n-delta.mjs --upstream-only <upstream-fr.json> [upstream-es.json]
-//   node apply-i18n-delta.mjs --three-way <base-fr.json> <ours-fr.json> [base-es.json] [ours-es.json]
+//   node apply-i18n-delta.mjs [i18n-delta-fr.json] [upstream-fr.json] [upstream-es.json] [upstream-de.json]
+//   node apply-i18n-delta.mjs --upstream-only <upstream-fr.json> [upstream-es.json] [upstream-de.json]
+//   node apply-i18n-delta.mjs --three-way <base-fr.json> <ours-fr.json> [base-es.json] [ours-es.json] [base-de.json] [ours-de.json]
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -18,8 +18,10 @@ import path from "node:path";
 const ROOT = process.cwd();
 const FR_PATH = path.join(ROOT, "src/lib/i18n/fr.json");
 const ES_PATH = path.join(ROOT, "src/lib/i18n/es.json");
+const DE_PATH = path.join(ROOT, "src/lib/i18n/de.json");
 const fr = JSON.parse(fs.readFileSync(FR_PATH, "utf8"));
 const es = fs.existsSync(ES_PATH) ? JSON.parse(fs.readFileSync(ES_PATH, "utf8")) : null;
+const de = fs.existsSync(DE_PATH) ? JSON.parse(fs.readFileSync(DE_PATH, "utf8")) : null;
 
 function mergeCatalog(target, source) {
   let count = 0;
@@ -85,31 +87,31 @@ function diffCatalog(base, ours) {
   return delta;
 }
 
-function ensureEsParity(frCatalog, esCatalog) {
-  if (!esCatalog) return 0;
+function ensureParity(frCatalog, targetCatalog) {
+  if (!targetCatalog) return 0;
   let backfilled = 0;
-  esCatalog.messages ??= {};
+  targetCatalog.messages ??= {};
   for (const key of Object.keys(frCatalog.messages ?? {})) {
-    if (!Object.hasOwn(esCatalog.messages, key)) {
-      esCatalog.messages[key] = key;
+    if (!Object.hasOwn(targetCatalog.messages, key)) {
+      targetCatalog.messages[key] = key;
       backfilled++;
     }
   }
-  esCatalog.contexts ??= {};
+  targetCatalog.contexts ??= {};
   for (const [key, ctxMap] of Object.entries(frCatalog.contexts ?? {})) {
     for (const ctx of Object.keys(ctxMap ?? {})) {
-      esCatalog.contexts[key] ??= {};
-      if (!Object.hasOwn(esCatalog.contexts[key], ctx)) {
-        esCatalog.contexts[key][ctx] = key;
+      targetCatalog.contexts[key] ??= {};
+      if (!Object.hasOwn(targetCatalog.contexts[key], ctx)) {
+        targetCatalog.contexts[key][ctx] = key;
         backfilled++;
       }
     }
   }
-  esCatalog.plurals ??= {};
+  targetCatalog.plurals ??= {};
   for (const key of Object.keys(frCatalog.plurals ?? {})) {
-    if (!Object.hasOwn(esCatalog.plurals, key)) {
+    if (!Object.hasOwn(targetCatalog.plurals, key)) {
       const [one, other] = key.split("\0");
-      esCatalog.plurals[key] = [one, other ?? one];
+      targetCatalog.plurals[key] = [one, other ?? one];
       backfilled++;
     }
   }
@@ -161,12 +163,22 @@ if (args[0] === "--three-way") {
       const oursEs = JSON.parse(fs.readFileSync(path.resolve(ROOT, args[4]), "utf8"));
       mergedEs += mergeCatalog(es, diffCatalog(baseEs, oursEs));
     }
-    mergedEs += ensureEsParity(fr, es);
+    mergedEs += ensureParity(fr, es);
     fs.writeFileSync(ES_PATH, JSON.stringify(es, null, 2) + "\n");
+  }
+  let mergedDe = 0;
+  if (de) {
+    if (args[5] && args[6] && fs.existsSync(path.resolve(ROOT, args[5])) && fs.existsSync(path.resolve(ROOT, args[6]))) {
+      const baseDe = JSON.parse(fs.readFileSync(path.resolve(ROOT, args[5]), "utf8"));
+      const oursDe = JSON.parse(fs.readFileSync(path.resolve(ROOT, args[6]), "utf8"));
+      mergedDe += mergeCatalog(de, diffCatalog(baseDe, oursDe));
+    }
+    mergedDe += ensureParity(fr, de);
+    fs.writeFileSync(DE_PATH, JSON.stringify(de, null, 2) + "\n");
   }
   calibrateDisplayAudit("scripts/test-name-lookups.mjs", "scripts/name-lookups.json");
   calibrateDisplayAudit("scripts/test-text-comparisons.mjs", "scripts/text-comparisons.json");
-  console.log(`apply-i18n-delta: 3-way merged ${mergedFr} FR and ${mergedEs} ES entries`);
+  console.log(`apply-i18n-delta: 3-way merged ${mergedFr} FR, ${mergedEs} ES, and ${mergedDe} DE entries`);
   process.exit(0);
 }
 
@@ -182,17 +194,27 @@ if (args[0] === "--upstream-only") {
     const upstreamEs = JSON.parse(fs.readFileSync(path.resolve(ROOT, args[2]), "utf8"));
     mergedEs += mergeCatalog(es, upstreamEs);
   }
-  mergedEs += ensureEsParity(fr, es);
+  mergedEs += ensureParity(fr, es);
   if (es && mergedEs > 0) {
     fs.writeFileSync(ES_PATH, JSON.stringify(es, null, 2) + "\n");
   }
-  console.log(`apply-i18n-delta: synced ${mergedFr} FR and ${mergedEs} ES entries`);
+  let mergedDe = 0;
+  if (de && args[3] && fs.existsSync(path.resolve(ROOT, args[3]))) {
+    const upstreamDe = JSON.parse(fs.readFileSync(path.resolve(ROOT, args[3]), "utf8"));
+    mergedDe += mergeCatalog(de, upstreamDe);
+  }
+  mergedDe += ensureParity(fr, de);
+  if (de && mergedDe > 0) {
+    fs.writeFileSync(DE_PATH, JSON.stringify(de, null, 2) + "\n");
+  }
+  console.log(`apply-i18n-delta: synced ${mergedFr} FR, ${mergedEs} ES, and ${mergedDe} DE entries`);
   process.exit(0);
 }
 
 const DELTA_PATH = path.join(ROOT, args[0] || "i18n-delta-fr.json");
 const UPSTREAM_FR_PATH = args[1] ? path.resolve(ROOT, args[1]) : null;
 const UPSTREAM_ES_PATH = args[2] ? path.resolve(ROOT, args[2]) : null;
+const UPSTREAM_DE_PATH = args[3] ? path.resolve(ROOT, args[3]) : null;
 
 if (!fs.existsSync(DELTA_PATH)) {
   console.error(`apply-i18n-delta: ${DELTA_PATH} not found`);
@@ -218,10 +240,26 @@ if (es) {
     const upstreamEs = JSON.parse(fs.readFileSync(UPSTREAM_ES_PATH, "utf8"));
     esUpdated += mergeCatalog(es, upstreamEs);
   }
-  esUpdated += ensureEsParity(fr, es);
+  esUpdated += ensureParity(fr, es);
   if (esUpdated > 0) {
     fs.writeFileSync(ES_PATH, JSON.stringify(es, null, 2) + "\n");
     console.log(`apply-i18n-delta: synced/backfilled ${esUpdated} ES key(s) for parity`);
+  }
+}
+
+let deUpdated = 0;
+if (de) {
+  if (delta.de && typeof delta.de === "object") {
+    deUpdated += mergeCatalog(de, delta.de);
+  }
+  if (UPSTREAM_DE_PATH && fs.existsSync(UPSTREAM_DE_PATH)) {
+    const upstreamDe = JSON.parse(fs.readFileSync(UPSTREAM_DE_PATH, "utf8"));
+    deUpdated += mergeCatalog(de, upstreamDe);
+  }
+  deUpdated += ensureParity(fr, de);
+  if (deUpdated > 0) {
+    fs.writeFileSync(DE_PATH, JSON.stringify(de, null, 2) + "\n");
+    console.log(`apply-i18n-delta: synced/backfilled ${deUpdated} DE key(s) for parity`);
   }
 }
 
