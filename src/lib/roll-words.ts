@@ -51,7 +51,17 @@
 //                   it, and its ability by its three letters or its name;
 //                   what it is against and the creatures it names are said
 //                   as a save's are;
-//   a note          one of the engine's own (ROLL_NOTES), by its id, so the
+//   any other die   as a sentence of the engine's own too (DIE_WORDS), by its
+//                   id: a duration, what a poison or a disease deals as time
+//                   passes, an item's charges. What it names (a poison, an
+//                   item, a disease) and the creatures it names are said as
+//                   a save's are, and a kind of harm by its type;
+//   a roll nobody   as a sentence of the engine's own too (THROWN_WORDS), by
+//   made            its id: what a trap, a fall, a draught or the GM's own
+//                   dice threw, with its dice as they were written and its
+//                   kind of harm by its type. Its source is its roller, in
+//                   front of the card, and whom it lands on is a target;
+//   a note         one of the engine's own (ROLL_NOTES), by its id, so the
 //                   dictionary can find it; a typed note is shown as
 //                   written;
 //   a target        as it was named when the roll was made. The engine's
@@ -79,11 +89,11 @@ import { contentName, type FrNamesTable } from "@/lib/content/names";
 import { UNSEEN_NAME } from "@/lib/hidden-names-logic";
 import { interpolate, type Locale } from "@/lib/i18n/translate";
 import { textKey } from "@/lib/language/text-logic";
-import type { RollCheck, RollNote, RollParts, RollSave, RollTarget, RollUsed, WordedParts } from "@/lib/roll-parts";
+import type { RollCheck, RollDie, RollNote, RollParts, RollSave, RollTarget, RollThrown, RollUsed, WordedParts } from "@/lib/roll-parts";
 import skillsJson from "@/lib/srd/skills.json";
 
 // The shape of a translator, as the pure sentence builders take it.
-export type RollTranslator = ((key: string, vars?: Record<string, string | number>) => string) & { locale?: "en" | "fr" | "es" };
+export type RollTranslator = ((key: string, vars?: Record<string, string | number>) => string) & { locale?: "en" | "fr" | "es" | "de" };
 
 // The version of the words `worded` parts make. Raised when a field these
 // words are made from changes its meaning: rows are never rewritten, so a
@@ -171,10 +181,29 @@ export const FEATURE_WORDS_VERSION = 7;
 // Venom", a poison, which has no key) is still made in the third version.
 export const WORLD_WORDS_VERSION = 8;
 
+// The version of the words a die makes where it is said as a sentence of its
+// own (`die`, DIE_WORDS): the dice the world rolls that are no save and no
+// check (a poison's damage and its hours, the days before a disease shows, a
+// madness's length, an item's charges, a hoard's gold). No earlier reader
+// has a die's sentences, and its own would show such a roll as nothing at
+// all, since it says neither what was used nor a save nor a check; it shows
+// the roll by its stored sentence ("Aria: hours of Pale Tincture"), as it
+// did before these moved.
+export const DICE_WORDS_VERSION = 9;
+
+// The version of the words a roll nobody at the table made makes (`thrown`,
+// THROWN_WORDS): a trap's attack and its damage, a fall's, a poisoned
+// draught's, the damage of a spell with no caster at the table, the GM's own
+// dice for harm. No earlier reader has their sentences, and its own would
+// show such a roll as whom it lands on and nothing else ("on Aria"); it
+// shows the roll by its stored sentence ("30 ft, 3d6 bludgeoning on Aria"),
+// as it did before these moved.
+export const THROWN_WORDS_VERSION = 10;
+
 // The fields a roll's words are made from, and no others: rollWords cannot
 // read a field that is not listed here, and a waiting card is sent exactly
 // these (wordParts), so a card and its landed roll are worded from the same.
-const WORD_FIELDS = ["used", "targets", "aim", "notes", "save", "check", "physical", "worded"] as const;
+const WORD_FIELDS = ["used", "targets", "aim", "notes", "save", "check", "die", "thrown", "physical", "worded"] as const;
 type RollWordParts = Pick<RollParts, (typeof WORD_FIELDS)[number]>;
 
 // The thirteen damage types (src/lib/dm/damage-logic.ts DAMAGE_TYPES, which
@@ -305,6 +334,14 @@ export function saysWorldWords(named: unknown): boolean {
   return typeof used?.key === "string" && (used.kind === "item" || (used.kind === "effect" && WORLD_EFFECT_IDS.has(used.key)));
 }
 
+// What a die the world rolls names, where the engine names it itself: the
+// flask whose fire a creature burns with turn by turn. The eighth version of
+// the words did not have it; it is said only by a die (`die`), which is the
+// ninth.
+const DICE_EFFECTS = {
+  alchemists_fire: "alchemist's fire",
+} as const;
+
 // The engine's own name for what a roll was made with where nobody named it:
 // an area a creature made with no spell or action behind it, the effect a
 // cast that names no spell throws. Stored as what was used with the kind
@@ -319,6 +356,7 @@ export const ROLL_EFFECTS = {
   the_area: "the area",
   ...FEATURE_EFFECTS,
   ...WORLD_EFFECTS,
+  ...DICE_EFFECTS,
 } as const;
 export type RollEffectId = keyof typeof ROLL_EFFECTS;
 
@@ -579,6 +617,90 @@ export function isLaterCheck(check: { say: string; count?: unknown }): boolean {
   return Object.hasOwn(LATER_CHECKS, check.say) || typeof check.count === "number";
 }
 
+// How a die that is no save and no check is said, each a sentence of the
+// engine's own by its id, as a save's is: the dice the world rolls. The
+// words are English and are the dictionaries' key. `{source}` is what the
+// die names, said as what forces a save is: a poison or a disease by its
+// row's name, an item by its line, a creature (the one whose stomach a
+// swallowed creature is in). `{at}` is a number the sentence counts,
+// `{dice}` the dice a hoard's gold is rolled with, and `{type}` a kind of
+// harm: one of the engine's thirteen in the reader's language, and any other
+// word as a stat block wrote it. Who rolls is named in front where the
+// sentence named them ("Aria: hours of Pale Tincture").
+const WORLD_DICE = {
+  // What a poison, a burning flask or a wounding blade deals as time passes,
+  // said by its name alone.
+  plain: "{source}",
+  hours_of: "hours of {source}",
+  // A disease's onset, with the disease in front.
+  symptoms_hours: "{source}: hours until symptoms",
+  symptoms_days: "{source}: days until symptoms",
+  // A madness: which one the table's d100 lands on, and how long it lasts.
+  madness_short: "short-term madness",
+  madness_long: "long-term madness",
+  madness_indefinite: "indefinite-term madness",
+  blinded_or_deafened: "blinded on a 1, deafened otherwise",
+  madness_minutes: "minutes of short-term madness",
+  madness_hours: "tens of hours of long-term madness",
+  cackle_dc: "cackle fever's DC drops",
+  cackle_mad_laughter: "cackle fever's mad laughter",
+  eats_maximum: "the disease eats the hit point maximum",
+  // What a swallowed creature takes inside the one that swallowed it.
+  inside: "{type} inside {source}",
+  // An item's own dice, with the item in front.
+  hours_lasts: "{source}: hours it lasts",
+  regains_dawn: "{source} regains charges at dawn",
+  regains_dusk: "{source} regains charges at dusk",
+  charges_held: "{source}: charges it holds",
+  last_charge: "{source}: the last charge",
+  regained_on_20: "{source}: charges regained on a 20",
+  used_before_dawn: "{source}: used again before dawn",
+  for_minutes: "{source}: {at} minutes",
+  // A creature knocked out, on the GM's own card.
+  come_to: "hours until they come to",
+  // A hoard's gold, and the same where the dice are multiplied.
+  treasure: "Treasure: gold ({dice})",
+  treasure_times: "Treasure: gold ({dice} × {at})",
+} as const;
+
+export const DIE_WORDS = { ...WORLD_DICE } as const;
+export type RollDieId = keyof typeof DIE_WORDS;
+
+// How a roll nobody at the table made is said (src/lib/roll-sources.ts: a
+// trap's, a fall's, a draught's, the effect of a spell with no caster, the
+// GM's own dice for harm), each a sentence of the engine's own by its id. Its
+// source is its roller and goes in front of the card, so its words are what
+// it threw and never the source again. The words are English and are the
+// dictionaries' key. `{thrown}` is the dice and the kind of harm ("3d6
+// bludgeoning", THROWN_DICE), `{at}` the feet of a fall, the turn a poison
+// is on, or the Armor Class an attack is against, and `{source}` what the
+// sentence names: the trap a fall ends in, the spell a source throws. Whom
+// the damage lands on follows it as an area's creatures do ("... on Aria"),
+// and an attack's one target is named in its sentence (`{target}`).
+const SOURCED_ROLLS = {
+  plain: "{thrown}",
+  fall: "{at} ft, {thrown}",
+  // A fall into a pit trap, by the trap's name, and into the fissure an
+  // earthquake opens.
+  fall_into: "{at} ft into {source}, {thrown}",
+  fall_fissure: "{at} ft into a fissure, {thrown}",
+  // A poisoned draught's damage, turn by turn.
+  at_turn: "turn {at}, {thrown}",
+  // A spell a trap or a hazard throws, with the spell in front of the dice.
+  cast: "{source}, {thrown}",
+  // What a spell deals again later, once its caster has left the table.
+  second_burn: "second burn, {thrown}",
+  // A source's attack roll against one target's armour.
+  attack: "Attack vs {target}, AC {at}",
+} as const;
+
+export const THROWN_WORDS = { ...SOURCED_ROLLS } as const;
+export type RollThrownId = keyof typeof THROWN_WORDS;
+
+// The dice a source threw with their kind of harm: "3d6 bludgeoning". Dice
+// with no kind, and a kind with no dice, are said alone.
+const THROWN_DICE = "{dice} {type}";
+
 // A group of creatures that rolls as one, where the sentence names it in
 // front: "Goblin (3): initiative".
 const GROUP_WORDS = "{who} ({count})";
@@ -594,8 +716,8 @@ const TAIL_WORDS = "{words}: {id}";
 
 // The skills by their id (src/lib/srd/skills.json, the list a sheet shows
 // them from): the name each has in English, and in French where the list
-// gives one. Spanish has no skill names yet and reads the English, as a
-// Spanish sheet does (src/lib/srd/index.ts skillLabel).
+// gives one. Spanish and German have no skill names yet and read the
+// English, as their sheets do (src/lib/srd/index.ts skillLabel).
 const SKILLS: ReadonlyMap<string, { name: string; fr?: string }> = new Map(skillsJson.skills.map((skill) => [skill.id, skill]));
 
 // The abilities' names, words of the dictionaries: what a check with no
@@ -658,7 +780,7 @@ const ENGLISH: RollTranslator = Object.assign((key: string, vars?: Record<string
 
 // Whether these parts make a roll's words, in a version this build knows.
 export function makesWords(parts: RollParts | null | undefined): parts is WordedParts {
-  return parts?.worded === WORDS_VERSION || parts?.worded === ACTION_WORDS_VERSION || parts?.worded === CAST_WORDS_VERSION || parts?.worded === SAVE_WORDS_VERSION || parts?.worded === CHECK_WORDS_VERSION || parts?.worded === ASKED_WORDS_VERSION || parts?.worded === FEATURE_WORDS_VERSION || parts?.worded === WORLD_WORDS_VERSION;
+  return parts?.worded === WORDS_VERSION || parts?.worded === ACTION_WORDS_VERSION || parts?.worded === CAST_WORDS_VERSION || parts?.worded === SAVE_WORDS_VERSION || parts?.worded === CHECK_WORDS_VERSION || parts?.worded === ASKED_WORDS_VERSION || parts?.worded === FEATURE_WORDS_VERSION || parts?.worded === WORLD_WORDS_VERSION || parts?.worded === DICE_WORDS_VERSION || parts?.worded === THROWN_WORDS_VERSION;
 }
 
 // What was used, in the reader's language: its row's name where its key says
@@ -738,9 +860,16 @@ function noteWords(t: RollTranslator, note: RollNote): string {
   return Object.hasOwn(ROLL_NOTES, note.engine) ? t(ROLL_NOTES[note.engine], { context: NOTE_CONTEXT }) : String(note.engine);
 }
 
+// Whom a roll lands on where its call names nobody (roll-parts.ts
+// unnamedTarget).
+const UNNAMED_TARGET = "the target";
+
 function targetWords(t: RollTranslator, target: RollTarget): string {
   if (target.kind === "unseen") {
     return t(UNSEEN_NAME);
+  }
+  if (target.kind === "unnamed") {
+    return t(UNNAMED_TARGET);
   }
   return target.kind === "object" ? (target.name ?? t("an object")) : target.name;
 }
@@ -754,6 +883,12 @@ export function rollWords(t: RollTranslator, parts: RollWordParts): string {
   }
   if (parts.check) {
     return checkWords(t, parts, parts.check);
+  }
+  if (parts.die) {
+    return dieWords(t, parts, parts.die);
+  }
+  if (parts.thrown) {
+    return thrownWords(t, parts, parts.thrown);
   }
   const what = [parts.used ? usedWords(t, parts.used) : "", ...(parts.notes ?? []).map((note) => `(${noteWords(t, note)})`)].filter(Boolean).join(" ");
   const names = (parts.targets ?? []).map((target) => targetWords(t, target));
@@ -829,6 +964,37 @@ function saveWords(t: RollTranslator, parts: RollWordParts, save: RollSave): str
   const words = t(sentence, { ability: code ? t(code) : "", source, id, name, at: save.at ?? "", dc: save.dc ?? "" });
   const who = rollerWords(t, save.who);
   return [who ? t(ROLLER_WORDS, { who, words }) : words, ...afterWords(t, parts)].filter(Boolean).join(" ");
+}
+
+// The words of a die the world rolls: "Aria: hours of Pale Tincture". What it
+// names is said as what forces a save is, and a kind of harm by its type
+// where it is one of the engine's thirteen (a note's word, under the notes'
+// context), else as it was written.
+function dieWords(t: RollTranslator, parts: RollWordParts, die: RollDie): string {
+  // An id this build does not know (a row a newer server stored) is said as
+  // what it names alone.
+  const sentence = Object.hasOwn(DIE_WORDS, die.say) ? DIE_WORDS[die.say] : DIE_WORDS.plain;
+  const type = die.type ? (isDamageNote(die.type) ? t(DAMAGE_NOTES[die.type], { context: NOTE_CONTEXT }) : die.type) : "";
+  const words = t(sentence, { source: sourceWords(t, die), at: die.at ?? "", dice: die.dice ?? "", type });
+  const who = rollerWords(t, die.who);
+  return [who ? t(ROLLER_WORDS, { who, words }) : words, ...afterWords(t, parts)].filter(Boolean).join(" ");
+}
+
+// The words of a roll its source made: "30 ft, 3d6 bludgeoning on Aria",
+// "Attack vs Aria, AC 16". What a sentence names is said as what forces a
+// save is (a spell by its key, a trap as it was named), a kind of harm as a
+// die's is, and whom it lands on as an area's creatures are.
+function thrownWords(t: RollTranslator, parts: RollWordParts, thrown: RollThrown): string {
+  // An id this build does not know (a row a newer server stored) is said as
+  // what was thrown alone.
+  const sentence = Object.hasOwn(THROWN_WORDS, thrown.say) ? THROWN_WORDS[thrown.say] : THROWN_WORDS.plain;
+  const type = thrown.type ? (isDamageNote(thrown.type) ? t(DAMAGE_NOTES[thrown.type], { context: NOTE_CONTEXT }) : thrown.type) : "";
+  const dice = thrown.dice ?? "";
+  const names = (parts.targets ?? []).map((target) => targetWords(t, target)).join(", ");
+  const words = t(sentence, { thrown: dice && type ? t(THROWN_DICE, { dice, type }) : dice || type, at: thrown.at ?? "", source: thrown.from ? usedWords(t, thrown.from) : "", target: names });
+  // The attack's sentence names its target itself.
+  const against = names && sentence !== THROWN_WORDS.attack ? `${t(parts.aim ?? "on", { context: AIM_CONTEXT })} ${names}` : "";
+  return [words, against].filter(Boolean).join(" ");
 }
 
 // The sentence a roll is stored and quoted with: its parts' own, in English,
@@ -932,11 +1098,11 @@ export function seatSentences(sent: Record<string, unknown>, kept: Record<string
   return kept.reason === kept.detail ? { detail, reason: detail } : { detail };
 }
 
-const nameOnly = (target: RollTarget): RollTarget => (target.kind === "object" || target.kind === "unseen" ? target : { kind: target.kind, name: target.name });
+const nameOnly = (target: RollTarget): RollTarget => (target.kind === "object" || target.kind === "unseen" || target.kind === "unnamed" ? target : { kind: target.kind, name: target.name });
 // A save's words name who rolls it and whose effect it is against: by name
 // only too, on a waiting card.
 // A check's words name creatures in the same two places.
-const saidNamesOnly = <Said extends RollSave | RollCheck>(said: Said): Said => ({ ...said, ...(said.who ? { who: nameOnly(said.who) } : {}), ...(said.of ? { of: nameOnly(said.of) } : {}) });
+const saidNamesOnly = <Said extends RollSave | RollCheck | RollDie>(said: Said): Said => ({ ...said, ...(said.who ? { who: nameOnly(said.who) } : {}), ...(said.of ? { of: nameOnly(said.of) } : {}) });
 
 // What a roll card waiting on its player's dice is sent of its parts: the
 // fields that make its words, so the card reads in the player's language.
@@ -951,7 +1117,7 @@ export function wordParts(parts: RollParts | null | undefined): RollWordParts | 
   const sent: Record<string, unknown> = {};
   for (const field of WORD_FIELDS) {
     if (parts[field] !== undefined) {
-      sent[field] = field === "targets" ? (parts.targets ?? []).map(nameOnly) : field === "save" ? saidNamesOnly(parts.save as RollSave) : field === "check" ? saidNamesOnly(parts.check as RollCheck) : parts[field];
+      sent[field] = field === "targets" ? (parts.targets ?? []).map(nameOnly) : field === "save" ? saidNamesOnly(parts.save as RollSave) : field === "check" ? saidNamesOnly(parts.check as RollCheck) : field === "die" ? saidNamesOnly(parts.die as RollDie) : parts[field];
     }
   }
   return sent as RollWordParts;

@@ -19,6 +19,9 @@ import { proficiencyBonusOf } from "@/lib/srd/proficiency";
 import type { WornMagicItem } from "@/lib/srd/magic-items";
 import { featsAsRun, registerTableFeatReader } from "@/lib/srd/feat-effects";
 import { tableFeatsFrom } from "@/lib/db/table-feats";
+import { tableFeatureEffectsFrom, tableFeatureTextsFrom, tableUsesFrom } from "@/lib/db/table-uses";
+import { registerFeatureEffectReader } from "@/lib/srd/workshop-effects";
+import { registerWorkshopTextReader, registerWorkshopUseReader } from "@/lib/srd/workshop-uses";
 import { registerTableHazardReader } from "@/lib/srd/table-hazards";
 import { tableHazardsFrom } from "@/lib/db/table-hazards";
 import { ROW_TEXT, settleLoreTexts } from "@/lib/worldforge/account";
@@ -38,6 +41,20 @@ let resyncingDb: SqliteDatabase | null = null;
 registerTableFeatReader((campaignId) => {
   const db = resyncingDb ?? globalThis.__localRoleplayDb ?? null;
   return db ? tableFeatsFrom(db, campaignId) : new Map();
+});
+// And the uses its workshop features carry (src/lib/srd/workshop-uses.ts).
+registerWorkshopUseReader((campaignId) => {
+  const db = resyncingDb ?? globalThis.__localRoleplayDb ?? null;
+  return db ? tableUsesFrom(db, campaignId) : new Map();
+});
+registerWorkshopTextReader((campaignId) => {
+  const db = resyncingDb ?? globalThis.__localRoleplayDb ?? null;
+  return db ? tableFeatureTextsFrom(db, campaignId) : new Map();
+});
+// And the standing effects they carry (src/lib/srd/workshop-effects.ts).
+registerFeatureEffectReader((campaignId) => {
+  const db = resyncingDb ?? globalThis.__localRoleplayDb ?? null;
+  return db ? tableFeatureEffectsFrom(db, campaignId) : new Map();
 });
 // And its traps, poisons and diseases (src/lib/srd/table-hazards.ts).
 registerTableHazardReader((campaignId) => {
@@ -3808,12 +3825,12 @@ function resyncSheetResources(db: SqliteDatabase): { checked: number; changed: n
   const sheets = db
     .prepare(
       `SELECT id, campaign_id, class, subclass, race, level, abilities_json, features_json, resources_json,
-              classes_json, feats_json, proficiencies_json, equipment_json, alignment
+              classes_json, feats_json, proficiencies_json, equipment_json, alignment, background
          FROM character_sheets`,
     )
     .all() as Array<{
     equipment_json: string | null;
-    alignment: string | null;
+    alignment: string | null; background: string | null;
     id: string;
     campaign_id: string;
     class: string;
@@ -3878,7 +3895,7 @@ function resyncSheetResources(db: SqliteDatabase): { checked: number; changed: n
         multiclass ? classes : undefined,
         rowFeats,
         row.campaign_id,
-        { race: row.race },
+        { race: row.race, class: row.class, subclass: row.subclass ?? "", classes, background: row.background ?? "" },
         // An Ioun Stone of Mastery's +1 (src/lib/srd/proficiency.ts): left
         // out, every restart shrank the counters it had raised.
         proficiencyBonusOf({
