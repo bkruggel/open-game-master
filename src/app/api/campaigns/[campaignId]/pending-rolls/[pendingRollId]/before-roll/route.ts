@@ -11,6 +11,7 @@ import { refuseDuringBreak } from "@/lib/dm/table-break";
 import { markReactionUsed } from "@/lib/dm/turn-budget";
 import { publishPersisted } from "@/lib/events";
 import { playerIdOf } from "@/lib/lent-character-logic";
+import { requestT } from "@/lib/request-locale";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ export async function POST(
   if (isErrorResponse(context)) {
     return context;
   }
+  const t = requestT(request);
   const parsed = choiceSchema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) {
     return Response.json({ error: "Invalid choice." }, { status: 400 });
@@ -49,7 +51,7 @@ export async function POST(
     return Response.json({ error: "That roll was already resolved." }, { status: 409 });
   }
   if (pending.userId !== context.user.id) {
-    return Response.json({ error: "This is not your roll." }, { status: 403 });
+    return Response.json({ error: t("This is not your roll.") }, { status: 403 });
   }
   const { use } = parsed.data;
   const feature = BEFORE_ROLL_FEATURES[use];
