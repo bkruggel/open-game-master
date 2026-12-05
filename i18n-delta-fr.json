@@ -1,0 +1,15 @@
+{
+  "messages": {
+    "Cast through a melee weapon, and you carry none.": "Lancé via une arme de mêlée, mais tu n’en portes aucune.",
+    "Cast through a ranged weapon, and you carry none.": "Lancé via une arme à distance, mais tu n’en portes aucune.",
+    "Cast through your {weapon}.": "Lancé via ton {weapon}.",
+    "No active battle map.": "Aucune carte de combat active.",
+    "You have no token on this map.": "Tu n’as aucun pion sur cette carte.",
+    "That move stands: something has happened since it was made, so it cannot be taken back.": "Ce déplacement est définitif : quelque chose s’est produit depuis, il ne peut donc plus être annulé.",
+    "This server has no image model to paint with. Upload a portrait instead.": "Ce serveur n’a aucun modèle d’image pour peindre. Téléverse plutôt un portrait.",
+    "Could not hand the character to the GM.": "Impossible de confier le personnage au MJ.",
+    "This is not your roll.": "Ce n’est pas ton jet.",
+    "Invalid roll request.": "Requête de jet invalide.",
+    "That is not one of your characters.": "Ce personnage ne fait pas partie des tiens."
+  }
+}

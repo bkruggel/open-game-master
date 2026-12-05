@@ -52,6 +52,7 @@ import { refuseDuringBreak } from "@/lib/dm/table-break";
 import { swallowWalk } from "@/lib/dm/swallow";
 import { beginHeldTurnOf, enemiesAhead, heldTurnLine } from "@/lib/dm/held-turn";
 import { heldMoveLine } from "@/lib/dm/turn-hold";
+import { requestT } from "@/lib/request-locale";
 
 export const runtime = "nodejs";
 
@@ -103,6 +104,7 @@ export async function POST(
   if (isErrorResponse(context)) {
     return context;
   }
+  const t = requestT(request);
   const { user } = context;
   // Tokens stay where they stood while the table is on a break.
   const paused = refuseDuringBreak(campaignId);
@@ -115,7 +117,7 @@ export async function POST(
   const encounter = getActiveBoard(campaignId);
   const map = encounter ? getBattleMapForEncounter(encounter.id) : null;
   if (!encounter || !map) {
-    return Response.json({ error: "No active battle map." }, { status: 404 });
+    return Response.json({ error: t("No active battle map.") }, { status: 404 });
   }
   const campaign = getCampaignById(campaignId);
   // The mover is the character acting now, whichever sheet the player has
@@ -123,7 +125,7 @@ export async function POST(
   const sheet = actingSheetFor(campaignId, user.id, undefined, encounter);
   const token = sheet ? getTokenByRef(map.id, sheet.id) : null;
   if (!sheet || !token) {
-    return Response.json({ error: "You have no token on this map." }, { status: 400 });
+    return Response.json({ error: t("You have no token on this map.") }, { status: 400 });
   }
   // A character somebody plays for its own player is theirs to walk.
   const lent = lentRefusal(sheet, user.id);
