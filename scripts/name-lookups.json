@@ -13,6 +13,7 @@
     "app/workshop/homebrew/FeatureUsesFields.tsx#partial": [["authoring",1,"a stored dice expression (\"2d6+1\") cut into the pickers' parts; no record named"]],
     "app/workshop/homebrew/FeatureUsesFields.tsx#number": [["authoring",2,"the digits a dice pattern already captured, for the pickers"]],
     "lib/sample-clip-logic.ts#partial": [["key",2,"the data: URL scheme and its base64 parameter (RFC 2397), fixed tokens"]],
+    "lib/battlemap/hand-weapon-spell.ts#whole": [["identity",1,"the weapon's own attack card by the id it is dealt under"]],
     "lib/srd/workshop-uses.ts#partial": [["key",7,"ODM's own workshop counter id (wu_<letters>__<tag>), tested by its prefix and cut at its separators into the uses it was made from"],["key",1,"a stored uses block's value against its closed list (recharge, action, effect, damage type, condition, save)"],["parse",1,"a background's feature held as \"Feature (Background)\", its bracket cut off to find the feature by its whole name"]],
     "lib/srd/workshop-uses.ts#whole": [["identity",1,"the feature or feat a workshop counter counts, its whole name (or a background feature's without its bracket) made into the tag the id was made from"]],
     "lib/srd/workshop-uses.ts#number": [["parse",3,"the digits a dice pattern already captured, a stored use count, and a base-36 index in ODM's own workshop counter id"]],
@@ -326,6 +327,9 @@
     "lib/dm/player-word-logic.ts#helper": [["search",2,"reads whether a player's own words hold still or name a fight action (a foe of the fight or a spell on the sheet, by containsPhrase, or where it stands, by phraseOffsets, to pass over one said after an article); no record is chosen by it, and a miss only means the AI waits for the player"]],
     "lib/dm/player-word-logic.ts#keyed": [["key",1,"a request_roll skill by its id against the three that sway (persuasion, deception, intimidation), textKey; a miss only means the roll is not held to the question rule"],["key",2,"a request_roll or group_check skill by its id against the deed skills, and a bare check's ability key against str and dex (deedCheck, issue 1189), textKey; a miss only means the roll is not held to the question rule"]],
     "lib/dm/player-word-logic.ts#partial": [["search",7,"the speech marks, quote apostrophes and a leading interjection (LEADING_INTERJECTION, ONLY_INTERJECTION) cut from a sentence before the sway guard reads whether it only hears someone out, and the words beside the invitation split and trimmed to be read by CALLED (sentenceKinds, issue #896); no record is chosen by it, and a miss only means a listener's Persuasion rolls as it did before"],["search",12,"reads whether a player's own words hold still, name a fight action (a foe of the fight or a spell on the sheet, by containsPhrase, or one only spoken of after an article, by phraseOffsets) or only turn one down (DECLINED, clause by clause); no record is chosen by it, and a miss only means the AI waits for the player"],["search",2,"the opening quote marks a question closed with, cut from the words after it that say who asks (onlyAsks); no record is chosen by it, and a miss only means a question rolls as it did before"],["search",4,"onlySpeaks: the quoted spans cut from a player's line to read whether anything is written outside them (issue 1108); no record is chosen by it, and a miss only means the line declares an action as it did before"]],
+    "lib/dm/asked-check-logic.ts#partial": [["pattern", 3, "reads whether a player's own line asks for dice or names a skill, in English, French, Spanish and German (ROLL_ASK and the skills a line names, issue 1219); no record is chosen by it: a skill it finds only lets the question gate pass the check the call already names, or sends the model back once to roll the check asked for, and a miss only means the gate and the turn act as they did before"]],
+    "lib/dm/pet-check-roll.ts#fallback": [["key", 1, "skill ids: a companion's kept skill bonus read under its id with spaces or underscores, and a check's ability from its skill's row before the call's own"]],
+    "lib/dm/pet-check-roll.ts#keyed": [["key", 2, "a pet's block skills and a companion's kept skills, by skill id (engine vocabulary)"]],
     "lib/dm/player-word-read.ts#keyed": [["key",1,"the kept readings, by a hash of the model route and the words"]],
     "lib/dm/player-word-read.ts#partial": [["parse",1,"the JSON object in the utility model's reply"]],
     "lib/dm/player-word.ts#keyed": [["key",1,"the current character's sheet by its id, handed to resolveSheetRef"]],
@@ -589,7 +593,7 @@
     "app/campaigns/[campaignId]/RollCard.tsx#first": [["key",1,"a roll's first die"]],
     "app/campaigns/[campaignId]/SequenceEditor.tsx#whole": [["key",1,"UI keys, ids, refs, view choices and documented defaults (a palette, a tile, a peer volume, the first sheet)"]],
     "app/campaigns/[campaignId]/SessionChatColumn.tsx#fallback": [["key",1,"UI keys, ids, refs, view choices and documented defaults (a palette, a tile, a peer volume, the first sheet)"]],
-    "app/campaigns/[campaignId]/SessionView.tsx#fallback": [["key",1,"UI keys, ids, refs, view choices and documented defaults (a palette, a tile, a peer volume, the first sheet)"]],
+    "app/campaigns/[campaignId]/SessionView.tsx#fallback": [["key",2,"UI keys, ids, refs, view choices and documented defaults (a palette, a tile, a peer volume, the first sheet)"]],
     "app/campaigns/[campaignId]/SessionView.tsx#first": [["key",1,"UI keys, ids, refs, view choices and documented defaults (a palette, a tile, a peer volume, the first sheet)"]],
     "app/campaigns/[campaignId]/SessionView.tsx#keyed": [["key",1,"addon view keys"]],
     "app/campaigns/[campaignId]/SessionView.tsx#partial": [["pattern",1,"a fixed pattern over text that reads no record's name: its English words are scripts/text-comparisons.json's to classify"]],
@@ -1720,7 +1724,7 @@
     "lib/dm/cast-guard.ts#whole": [["identity",1,"a cantrip by whole name"]],
     "lib/dm/cast-guard.ts#whole-single": [["identity",1,"concentration, spells, downtime subjects, relationships, trade lines and zones by textKey (zoneKey is textKey plus ODM's English spell aliases) or normalizeName; turn and order keys"]],
     "lib/dm/cast.ts#partial": [["key",1,"the cast's names as last seen, keyed (textKey), to tell which are new and read their earlier lines again (issue 1027)"]],
-    "lib/dm/companion-question-logic.ts#partial": [["search",1,"the addressed companion's whole name at the start of speech; the caster is already fixed by the tool, never chosen here"],["pattern",7,"speech punctuation, capability, polite request, aimed-cast and now syntax; no record named"]],
+    "lib/dm/companion-question-logic.ts#partial": [["search",3,"the addressed companion's whole name, or a capitalized part of it, at the start of speech, and the spell names on that companion's own sheet named in the question; the caster is already fixed by the tool, never chosen here"],["pattern",9,"speech punctuation, capitals, capability, polite request, aimed-cast and now syntax; no record named"]],
     "lib/dm/companion-question.ts#partial": [["key",1,"ODM's out-of-character marker, not a record name"]],
     "lib/dm/cast-logic.ts#partial": [["search",1,"NPC names in prose: a name as whole words of a passage's key, which a miss leaves unsent"]],
     "lib/dm/cast-materials.ts#bypass": [["authoring",1,"a spell's material words matched in item names"]],
@@ -1751,6 +1755,7 @@
     "lib/dm/check-tools.ts#fallback": [["key",1,"the one character tested, or none when several are (no text names one)"]],
     "lib/dm/check-tools.ts#first": [["key",1,"the one character tested, when only one is (no text names it)"]],
     "lib/dm/claims-logic.ts#first": [["search",1,"a speaker's one line in prose"],["parse",4,"a regex match's text"]],
+    "lib/dm/claims-logic.ts#keyed": [["key",1,"the actor a reader wrote for a settled claim against the second person (SECOND_PERSON) through textKey, in a party of one, whose only hero it then is (issue 1226): a closed list of pronouns, never a record's name"]],
     "lib/dm/claims-logic.ts#whole": [["identity",1,"a speaker claim's name against the listed people the passage names, by whole name (issue 1027)"]],
     "lib/dm/item-claims-logic.ts#partial": [["key",1,"a call's tool name in the engine's own list of the tools that eat or hand over without naming what (EATS)"],["parse",1,"the numbers of an amount the reader wrote in the coins' codes: no record is named"],["search",1,"whether a player's own words hold every word of a carried line's name, by stem (language.ts stems), so 'one of my rations' names 'Rations (1 day)': a yes or no about the line the reader's ref already picked out, never a choice of line, and a miss leaves the hand-off to the narrator (issue 1097)"]],
     "lib/dm/item-read-logic.ts#partial": [["parse",1,"the coins' codes in an amount the reader wrote: no record is named"],["search",1,"a claim's quote in the narration that was read (claims-logic.ts squash on both sides): a claim that quotes nothing of it is dropped"]],
@@ -2271,7 +2276,7 @@
     "lib/dm/relationship-tools.ts#whole": [["identity",2,"a player's character named among a deed's witnesses, by id or whole name (textKey)"],["identity",2,"a player's character named among those who objected to a deed, by id or whole name (textKey) (issue 563)"],["identity",2,"a player's character named among a deed's victims, by id or whole name (textKey) (issue 580)"]],
     "lib/dm/relationship-tools.ts#whole-single": [["identity",1,"concentration, spells, downtime subjects, relationships, trade lines and zones by textKey (zoneKey is textKey plus ODM's English spell aliases) or normalizeName; turn and order keys"]],
     "lib/dm/renarrate-logic.ts#partial": [["parse",1,"a take's prefix"]],
-    "lib/dm/resource-tools.ts#bypass": [["key",1,"the item's own name as a roll's label"],["identity",1,"removing the used line by its own name"]],
+    "lib/dm/resource-tools.ts#bypass": [["identity",1,"removing the used line by its own name"]],
     "lib/dm/resource-tools.ts#fallback": [["key",1,"a held unlimited feature's counter state when none was written (no text names a record)"]],
     "lib/dm/resource-tools.ts#keyed": [["key",5,"ids, refs, slugs, tool names, field names, env names, event kinds, UI keys, caches, door and map keys; a sheet's conditionMeta by the condition key it was written under; the usage route's gear map by the sheet's own stored item names (src/: every site read)"],["identity",1,"a Metamagic option's price by its whole name through textKey"]],
     "lib/dm/resource-tools.ts#whole": [["identity",6,"lines, options and conditions by whole name"],["identity",1,"a counter's own condition, or a rule's word, by its whole name (textKey on both sides)"]],
@@ -2361,7 +2366,7 @@
     "lib/dm/speech.ts#partial": [
       [
         "pattern",
-        18,
+        19,
         "a fixed pattern over text that reads no record's name: its English words are scripts/text-comparisons.json's to classify"
       ],
       [
@@ -2629,6 +2634,7 @@
     "lib/language/text-logic.ts#partial": [["parse",12,"the text helpers themselves (clipText, unquoted and asSentence among them)"],["search",1,"searchWords: words for a search"],["search",1,"searchWords: stop words dropped"],["pattern",3,"a fixed pattern over text that reads no record's name: its English words are scripts/text-comparisons.json's to classify"],["parse",1,"a digit-group mark checked against the table's grouping"],["parse",1,"splitWords"],["search",7,"nameSearch: a search box's words looked for in a name's words, and the finds put in order"]],
     "lib/language/text-logic.ts#whole": [["identity",1,"a record by any of its whole spellings"]],
     "lib/language/text-logic.ts#whole-single": [["search",1,"nameSearch: the name is what was typed, by searchKey"]],
+    "lib/lent-character-logic.ts#switch": [["key",1,"switches on tool names, event kinds, key names and kinds"]],
     "lib/login-throttle.ts#keyed": [["key",2,"ids, refs, slugs, tool names, field names, env names, event kinds, UI keys, caches, door and map keys; a sheet's conditionMeta by the condition key it was written under; the usage route's gear map by the sheet's own stored item names (src/: every site read)"]],
     "lib/login-throttle.ts#normalizer": [["key",2,"slugs, hosts, file names, ids, env values, display text, throttle keys, model ids (src/: every site read)"]],
     "lib/media-access.ts#keyed": [["key",1,"ids, refs, slugs, tool names, field names, env names, event kinds, UI keys, caches, door and map keys; a sheet's conditionMeta by the condition key it was written under; the usage route's gear map by the sheet's own stored item names (src/: every site read)"]],
@@ -3037,6 +3043,7 @@
     "lib/srd/spell-prep.ts#whole": [["identity",4,"spells by whole name"],["identity",2,"a wider spell list's spells by whole name and its class lists by key"]],
     "lib/srd/spell-scaling.ts#number": [["key",8,"digits a regex already captured, ids, headers, stored and form numbers (number inputs), dice parts, the pack's English text (\"1,000 feet\", a purse); src/: every site read"]],
     "lib/srd/spell-scaling.ts#partial": [["pattern",20,"a fixed pattern over text that reads no record's name: its English words are scripts/text-comparisons.json's to classify"],["key",8,"the SRD's or pack's English spell text and dice (a homebrew spell's text: authoring)"]],
+    "lib/srd/weapon-spell.ts#partial": [["pattern",4,"a fixed pattern over text that reads no record's name: its English words are scripts/text-comparisons.json's to classify"]],
     "lib/srd/spell-support.ts#partial": [["identity",1,"a spell's support row by its whole name or listed spellings"]],
     "lib/srd/srd-creatures.ts#partial": [["parse",3,"a trait line cut at its colon, or after its section's name (Reaction: Parry.), and tested for its closing stop (stat-block text)"]],
     "lib/srd/starting-kit.ts#bypass": [["identity",2,"kit lines merged by whole name"]],
@@ -3098,7 +3105,7 @@
     "lib/tts-render.ts#keyed": [["key",2,"ids, refs, slugs, tool names, field names, env names, event kinds, UI keys, caches, door and map keys; a sheet's conditionMeta by the condition key it was written under; the usage route's gear map by the sheet's own stored item names (src/: every site read)"]],
     "lib/tts-roster.ts#partial": [["key",7,"ODM's own roster keys"]],
     "lib/tts-segments.ts#keyed": [["identity",2,"a voice by textKey of the speaker's name or its base creature"]],
-    "lib/tts-segments.ts#partial": [["pattern",1,"a fixed pattern over text that reads no record's name: its English words are scripts/text-comparisons.json's to classify"],["parse",2,"segments located in the text they were cut from"]],
+    "lib/tts-segments.ts#partial": [["pattern",2,"a fixed pattern over text that reads no record's name: its English words are scripts/text-comparisons.json's to classify"],["parse",2,"segments located in the text they were cut from"]],
     "lib/tts-voices.ts#partial": [["pattern",1,"a fixed pattern over text that reads no record's name: its English words are scripts/text-comparisons.json's to classify"]],
     "lib/tts.ts#keyed": [["key",1,"ids, refs, slugs, tool names, field names, env names, event kinds, UI keys, caches, door and map keys; a sheet's conditionMeta by the condition key it was written under; the usage route's gear map by the sheet's own stored item names (src/: every site read)"]],
     "lib/tts.ts#partial": [["pattern",2,"a fixed pattern over text that reads no record's name: its English words are scripts/text-comparisons.json's to classify"]],
@@ -3715,7 +3722,7 @@
     "app/api/campaigns/[campaignId]/actions/route.ts#partial": [
       [
         "parse",
-        7,
+        8,
         "action route payload/text parsing"
       ]
     ],
@@ -3752,13 +3759,6 @@
         "key",
         1,
         "hand-play key normalizer"
-      ]
-    ],
-    "lib/battlemap/hand-play.ts#whole-single": [
-      [
-        "key",
-        1,
-        "hand-play kind comparison"
       ]
     ],
     "app/campaigns/[campaignId]/MarketPanel.tsx#keyed": [
@@ -3927,13 +3927,6 @@
         "key",
         1,
         "ready page state comparison"
-      ]
-    ],
-    "app/home/types.ts#whole-single": [
-      [
-        "key",
-        1,
-        "home types comparison"
       ]
     ],
     "lib/roll-labels.ts#whole-single": [

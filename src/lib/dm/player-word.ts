@@ -19,7 +19,8 @@ import { getActiveEncounter } from "@/lib/db/encounters";
 import { listRecentMessages } from "@/lib/db/messages";
 import { getSheetById } from "@/lib/db/sheets";
 import { canAct } from "@/lib/dm/can-act";
-import { aiPlaysSheet } from "@/lib/dm/companion-command";
+import { aiPlaysSheet, borrowerNow } from "@/lib/dm/companion-command";
+import { gearLeaving, lentGearRefusal } from "@/lib/lent-character-logic";
 import { claimedBy } from "@/lib/dm/narration-slot";
 import { isNarration, saidAloud } from "@/lib/dm/ooc-question";
 import { resolveSheetRef } from "@/lib/dm/rolls";
@@ -156,7 +157,9 @@ export function walkHeld(campaignId: string, actor: Pick<DmTurn, "actor"> | null
 // Persuasion toward the one talking (issue #896).
 // The AI's turn only, and never a character the AI plays; asked before
 // anything is rolled or spent.
-export function swayUnasked(campaignId: string, actor: Pick<DmTurn, "actor"> | null, sheet: Pick<CharacterSheet, "id" | "name">): ToolError | null {
+// `skill`: the check the call rolls; a question that asks for it by name is
+// a request (player-word-logic.ts asksForCheck).
+export function swayUnasked(campaignId: string, actor: Pick<DmTurn, "actor"> | null, sheet: Pick<CharacterSheet, "id" | "name">, skill?: string): ToolError | null {
   if (actor?.actor !== "ai") {
     return null;
   }
@@ -167,7 +170,7 @@ export function swayUnasked(campaignId: string, actor: Pick<DmTurn, "actor"> | n
   }
   const lines = ownWordsSinceDm(campaignId, sheet.id).map((line) => ({ content: line.content, card: line.intent?.card ?? null }));
   const english = (campaign.gameSettings.tableLanguage ?? "english") === "english";
-  return onlyAsked(lines, english) ? { error: askedSwayRefusal(full.name), retry: true } : null;
+  return onlyAsked(lines, english, skill) ? { error: askedSwayRefusal(full.name), retry: true } : null;
 }
 
 // The refusal of a deed's check (a climb, a leap, a sneak: player-word-logic.ts
@@ -181,7 +184,7 @@ export function swayUnasked(campaignId: string, actor: Pick<DmTurn, "actor"> | n
 // forced to a check by the scene. In a fight or out of one, for the AI's
 // turn only and never a character the AI plays; asked before anything is
 // rolled.
-export function deedUnasked(campaignId: string, actor: Pick<DmTurn, "actor"> | null, sheets: readonly Pick<CharacterSheet, "id" | "name">[]): ToolError | null {
+export function deedUnasked(campaignId: string, actor: Pick<DmTurn, "actor"> | null, sheets: readonly Pick<CharacterSheet, "id" | "name">[], skill?: string): ToolError | null {
   if (actor?.actor !== "ai") {
     return null;
   }
@@ -191,7 +194,7 @@ export function deedUnasked(campaignId: string, actor: Pick<DmTurn, "actor"> | n
   }
   const lines = wordsSinceDm(campaignId);
   const english = (campaign.gameSettings.tableLanguage ?? "english") === "english";
-  if (!onlyAsked(lines.map((line) => ({ content: line.content, card: line.intent?.card ?? null })), english)) {
+  if (!onlyAsked(lines.map((line) => ({ content: line.content, card: line.intent?.card ?? null })), english, skill)) {
     return null;
   }
   const askers = sheets.filter((sheet) => {
@@ -320,4 +323,29 @@ export function characterCallUnasked(
     return null;
   }
   return { error: unaskedRefusal(sheet.name, word), retry: true };
+}
+
+// Whether this person wrote any of the lines the GM's turn answers, table
+// talk included: what they asked for in play.
+function spokeSinceDm(campaignId: string, userId: string): boolean {
+  return sinceDm(campaignId).some((message) => message.authorType === "player" && message.userId === userId);
+}
+
+// The refusal of a call that would give away the gear of a character
+// another player stands in for, when that stand-in is who the turn answers
+// (issue 997, src/lib/lent-character-logic.ts gearLeaving): they play the
+// hero with what it carries, and its own player keeps it. Asked of the AI's
+// turn only (ai-gate.ts): a person at the console keeps a free hand. A turn
+// whose input holds no line of the stand-in's (the owner's table talk, the
+// enemies' turns) is not the stand-in asking. Null otherwise.
+export function lentGearHeld(campaign: Campaign, name: string, args: Record<string, unknown>, sheetsById: Map<string, CharacterSheet>): ToolError | null {
+  const ref = gearLeaving(name, args);
+  const named = ref ? resolveSheetRef(ref, [...sheetsById.values()], sheetsById) : null;
+  // Read fresh: the hand-over may have come after the turn read its sheets.
+  const sheet = named ? getSheetById(named.id) : null;
+  const holder = sheet ? borrowerNow(campaign, sheet) : null;
+  if (!sheet || !holder || !spokeSinceDm(campaign.id, holder)) {
+    return null;
+  }
+  return { error: lentGearRefusal(sheet.name), refused: "rules" };
 }

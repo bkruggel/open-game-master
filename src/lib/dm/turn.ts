@@ -137,6 +137,8 @@ import {
   unrolledEnemyBlowPrompt,
   unrolledFigure,
   unrolledDamagePrompt,
+  uncheckedAttempt,
+  uncheckedAttemptPrompt,
 } from "@/lib/dm/engine-boundary";
 import { withoutAsides, type PartRead } from "@/lib/dm/claims-logic";
 import {
@@ -180,6 +182,7 @@ import {
   warmNextTurn,
 } from "@/lib/dm/turn-warmup";
 import { directContextFor } from "@/lib/dm/direct-context";
+import { askedCheckPrompt, checksAskedUnrolled } from "@/lib/dm/asked-check-logic";
 import { castCarded, castDeclared, castRolled, castToolHint, namedCreature, slotlessCastCall, storedCastHint, unpaidCastPrompt, type CastCreature } from "@/lib/dm/slotless-cast-logic";
 import { storerHolding } from "@/lib/srd/spell-storing";
 import type { SlotlessCast } from "@/lib/dm/narration-guard";
@@ -332,7 +335,6 @@ import {
   relationshipRosterForPrompt,
   romanceEnabled,
 } from "@/lib/dm/relationship-tools";
-import { openToAdvanceNames } from "@/lib/dm/advance-logic";
 import { PARTY_TOOL_NAMES, partyTools } from "@/lib/dm/party-tools";
 import { SCENE_TOOL_NAMES, sceneTools } from "@/lib/dm/scene-tools";
 import { AMBIENCE_TOOL_NAMES, ambienceTools, followSceneAmbience } from "@/lib/dm/ambience-tools";
@@ -1769,7 +1771,8 @@ export function dmTurnTools(
   imageEnabled: boolean,
   leanTools: boolean,
 ): unknown[] {
-  return [
+  const sheets = listSheets(campaign.id);
+  const tools = [
     requestRollTool,
     requestPlayerInputTool,
     // One move_party from the first scene on. The list rides in the prompt's
@@ -1846,7 +1849,7 @@ export function dmTurnTools(
     handleItemTool,
     ...encounterTools(inEncounter),
     // Out of a fight a reaction answers only a fall (src/lib/dm/reaction-tools.ts).
-    ...(inEncounter || !partyCanSlowAFall(listSheets(campaign.id)) ? [] : actionTools.filter((tool) => tool.function.name === "use_reaction")),
+    ...(inEncounter || !partyCanSlowAFall(sheets) ? [] : actionTools.filter((tool) => tool.function.name === "use_reaction")),
     // The table's prepared fights, by name, when it has any (#154).
     ...(inEncounter ? [] : preparedEncounterTools(campaign)),
     castBuffTool,
@@ -1855,6 +1858,17 @@ export function dmTurnTools(
     ...(leanTools ? mutationTools.filter((tool) => keptWhenTrimmed(tool.function.name, inEncounter)) : mutationTools),
     ...(imageEnabled && !(leanTools && inEncounter) ? [generateImageTool] : []),
     ];
+  // A table with no pet is offered no pet's fields (tool-profiles.ts
+  // COMPACT_PET_FIELDS), on every profile: request_roll's petName (issue
+  // 1219) left a 48K window under the trimmed set's spare room. A call that
+  // names one anyway is still read.
+  return tableHasPets(sheets) ? tools : (tools as ToolDefLike[]).map(withoutPetFields);
+}
+
+// A pet bound to someone at the table, or a bond a feature owes and nobody
+// made yet (pet-build.ts owedBondLines), which opens the tools that make it.
+function tableHasPets(sheets: readonly CharacterSheet[]): boolean {
+  return sheets.some((sheet) => (sheet.pets?.length ?? 0) > 0 || owedBondLines(sheet).length > 0);
 }
 
 // What the tool definitions cost on a call, by the same chars/4 proxy as
@@ -1912,7 +1926,7 @@ export function profileSignals(campaign: Campaign, sheets: readonly CharacterShe
     trackedNpcs: !inEncounter && listNpcs(campaign.id).some((npc) => !npc.archived && !npc.companionSheetId),
     // A bond a feature owes and nobody made yet opens the tools that make it
     // (pet-build.ts owedBondLines).
-    pets: sheets.some((sheet) => (sheet.pets?.length ?? 0) > 0 || owedBondLines(sheet).length > 0),
+    pets: tableHasPets(sheets),
     scene: !inEncounter && Boolean(getSceneTracker(campaign.id)),
     quests: !inEncounter && listQuests(campaign.id).length > 0,
     legendary: encounter
@@ -2067,7 +2081,7 @@ function handleMoreTools(campaign: Campaign, turn: DmTurn, imageEnabled: boolean
       groupGuidance(group, tracksAmmunition(campaign)),
       group === "companions" && companions !== "off" ? companionRules(campaign, companions) : "",
       group === "relationships" && campaign.gameSettings.relationships !== "off"
-        ? `${relationshipRules(campaign.gameSettings.romance !== "off", openToAdvanceNames(campaign, listSheets(campaign.id)), souredLeaving(campaign))}\n\n${tableConscienceRules(campaign, listSheets(campaign.id))}`
+        ? `${relationshipRules(campaign.gameSettings.romance !== "off", souredLeaving(campaign))}\n\n${tableConscienceRules(campaign, listSheets(campaign.id))}`
         : "",
     ]
       .filter(Boolean)
@@ -2243,6 +2257,9 @@ async function runAdvance(context: TurnContext, turn: DmTurn) {
   // And for an attack resolved in prose alone during a fight: a hit or a
   // miss on an enemy no tool touched this turn (unrolledBlow).
   let attackNudged = false;
+  // And out of a fight for a deed the prose settled with no check: a sneak
+  // past watchers or a climb let through or failed with no die (issue 1226).
+  let attemptNudged = false;
   // What each kept reply was read for, by its persisted text, so the guard
   // at the end of the turn reads only what no read covered.
   const partReads = new Map<string, PartRead>();
@@ -2265,6 +2282,9 @@ async function runAdvance(context: TurnContext, turn: DmTurn) {
   // And for a thing or money the reply moved with no tool behind it, which
   // the engine does not settle itself (issue 1097, item-claims-logic.ts).
   let itemNudged = false;
+  // And for a check a player asked for by name that the reply told with no
+  // roll (issue 1219, asked-check-logic.ts).
+  let askedCheckNudged = false;
   // What each passage of the turn's narration was read as moving, by its
   // text, so the end of the turn reads only what no read covered. Read only
   // where it can matter (item-claims.ts itemsReadable), beside what the
@@ -2574,6 +2594,10 @@ async function runAdvance(context: TurnContext, turn: DmTurn) {
           encounterNudged,
           damageNudged,
           registering: registeringNames(structuredCalls),
+          // A deed is read for only while a correction can still roll it:
+          // the next call rolls and the one after narrates. The last call is
+          // sent with no tools, so a roll asked of it is never made.
+          attempts: !attemptNudged && turn.callIndex < MAX_MODEL_CALLS - 1,
         })
       : null;
     const claims = inEncounter ? read?.claims ?? [] : initiativeStartsFight(read?.claims ?? []);
@@ -3095,6 +3119,29 @@ async function runAdvance(context: TurnContext, turn: DmTurn) {
         saveDmTurn(turn);
         continue;
       }
+      // Out of a fight, a deed the prose let succeed or fail with no check of
+      // its character this turn was decided by nobody: the hero's sneak back
+      // into the searched camp went through on two check_notice calls and no
+      // Stealth roll (issue 1226). Held back and sent once to the dice, or to
+      // be told again as it was when nothing could have stopped it.
+      const attempt =
+        !finalCall && !attemptNudged && !inEncounter && read && narration && turn.narrationParts[turn.narrationParts.length - 1] === narration
+          ? uncheckedAttempt(claims, rollsMade(turn.conversation, sheets))
+          : null;
+      if (attempt) {
+        attemptNudged = true;
+        holdBack();
+        turn.conversation.push({
+          role: "assistant",
+          ...carried,
+          content: visibleText || "",
+          tool_calls: echoedToolCalls,
+        });
+        answerRanAbove(fightOwnsFloor(campaignId), false);
+        turn.conversation.push({ role: "user", content: uncheckedAttemptPrompt(attempt) });
+        saveDmTurn(turn);
+        continue;
+      }
       // A cast the reply narrated with no tool behind it, which its caster's
       // player asked for, has not happened either: the prose is held back
       // and the model is sent once to the spell's tool (issue 570,
@@ -3119,6 +3166,44 @@ async function runAdvance(context: TurnContext, turn: DmTurn) {
         const owedTool = castToolHint(owedMech, castFillsArea(campaign, owed.spell, owedMech));
         const owedRing = storerHolding(context.sheetsById.get(owed.casterId)?.equipment ?? [], owed.spell);
         turn.conversation.push({ role: "user", content: unpaidCastPrompt(owed, owedRing ? storedCastHint(owedRing, owed.spell, owedTool) : owedTool) });
+        saveDmTurn(turn);
+        continue;
+      }
+      // A check a player asked for by name ("Can I make a Stealth check?",
+      // "my wolf's Perception") that nothing this turn rolled has not been
+      // made: the reply told what the wolf noticed and moved the party on,
+      // with no dice (issue 1219). Held back, and the model is sent once to
+      // roll it and narrate from the result. A turn that rolled any die or
+      // called a check's tool answered it, with the dice or the engine's
+      // refusal; a character the AI plays asks nothing of it.
+      const checksOwed =
+        !finalCall && !askedCheckNudged && narration && turn.narrationParts[turn.narrationParts.length - 1] === narration
+          ? checksAskedUnrolled(
+              sheets
+                .filter((sheet) => !aiPlaysSheet(campaign, sheet))
+                .map((sheet) => ({
+                  characterId: sheet.id,
+                  name: sheet.name,
+                  lines: linesOf(context, turn, sheet.id).filter((line) => !line.intent?.card).map((line) => line.content),
+                })),
+              [
+                ...turn.conversation.flatMap((message) => (Array.isArray(message.tool_calls) ? (message.tool_calls as Array<{ function?: { name?: string } }>).map((call) => call.function?.name ?? "") : [])),
+                ...toolCalls.map((toolCall) => toolCall.name),
+              ],
+              turn.rollIds.length,
+            )
+          : [];
+      if (checksOwed.length) {
+        askedCheckNudged = true;
+        holdBack();
+        turn.conversation.push({
+          role: "assistant",
+          ...carried,
+          content: visibleText || "",
+          tool_calls: echoedToolCalls,
+        });
+        answerRanAbove(fightOwnsFloor(campaignId), false);
+        turn.conversation.push({ role: "user", content: askedCheckPrompt(checksOwed) });
         saveDmTurn(turn);
         continue;
       }
