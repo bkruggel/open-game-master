@@ -11737,7 +11737,15 @@
     "The line arrived, but the browser would not play sound yet. Click anywhere on the page, then test again.": "La réplique est arrivée, mais le navigateur ne lit pas encore le son. Clique n’importe où sur la page, puis réessaie.",
     "The line arrived, but it could not be played here: this device cannot play the audio the speech server sent.": "La réplique est arrivée, mais n’a pas pu être lue ici : cet appareil ne prend pas en charge l’audio envoyé par le serveur vocal.",
     "thieves' tools": "outils de voleur",
-    "5 or 2d4+2": "5 ou 2d4+2"
+    "5 or 2d4+2": "5 ou 2d4+2",
+    "Cast through a melee weapon, and you carry none.": "Lancé via une arme de mêlée, mais tu n’en portes aucune.",
+    "Cast through a ranged weapon, and you carry none.": "Lancé via une arme à distance, mais tu n’en portes aucune.",
+    "Cast through your {weapon}.": "Lancé via ton {weapon}.",
+    "No active battle map.": "Aucune carte de combat active.",
+    "You have no token on this map.": "Tu n’as aucun pion sur cette carte.",
+    "That move stands: something has happened since it was made, so it cannot be taken back.": "Ce déplacement est définitif : quelque chose s’est produit depuis, il ne peut donc plus être annulé.",
+    "This server has no image model to paint with. Upload a portrait instead.": "Ce serveur n’a aucun modèle d’image pour peindre. Téléverse plutôt un portrait.",
+    "Invalid roll request.": "Requête de jet invalide."
   },
   "contexts": {
     "Arcane": {

@@ -11737,7 +11737,15 @@
     "The line arrived, but the browser would not play sound yet. Click anywhere on the page, then test again.": "The line arrived, but the browser would not play sound yet. Click anywhere on the page, then test again.",
     "The line arrived, but it could not be played here: this device cannot play the audio the speech server sent.": "The line arrived, but it could not be played here: this device cannot play the audio the speech server sent.",
     "thieves' tools": "thieves' tools",
-    "5 or 2d4+2": "5 or 2d4+2"
+    "5 or 2d4+2": "5 or 2d4+2",
+    "Cast through a melee weapon, and you carry none.": "Cast through a melee weapon, and you carry none.",
+    "Cast through a ranged weapon, and you carry none.": "Cast through a ranged weapon, and you carry none.",
+    "Cast through your {weapon}.": "Cast through your {weapon}.",
+    "No active battle map.": "No active battle map.",
+    "You have no token on this map.": "You have no token on this map.",
+    "That move stands: something has happened since it was made, so it cannot be taken back.": "That move stands: something has happened since it was made, so it cannot be taken back.",
+    "This server has no image model to paint with. Upload a portrait instead.": "This server has no image model to paint with. Upload a portrait instead.",
+    "Invalid roll request.": "Invalid roll request."
   },
   "contexts": {
     "Arcane": {
