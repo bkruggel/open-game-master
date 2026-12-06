@@ -1,3 +1,4 @@
+import { nameTables } from "@/lib/i18n/fr-tables";
 import { soulOfArtificeBonus } from "@/lib/srd/mt-srd-artificer";
 import { subclassSpellsFor } from "@/lib/srd/features";
 import { FEAT_ONLY_SPEED, auraGranted, combatRiders, defenseRiders, halfProficiencyBonus } from "@/lib/srd/feature-effects";
@@ -45,13 +46,17 @@ export const SRD_SKILLS = skillsJson.skills as SrdSkill[];
 
 // A skill's name in the reader's language. The French names come from
 // Wizards of the Coast's official French SRD 5.1 (see skills.json's fr
-// field); a name the locale does not carry stays English.
+// field). Any other language reads the skills table installed with its
+// catalog (German's, src/lib/content/names-de.ts), so its names are fetched
+// only by its readers and another language adds a table and nothing here. A
+// name the locale does not carry stays English.
 export function skillLabel(skillId: string, locale: "en" | "fr" | "es" | "de"): string {
   const skill = SRD_SKILLS.find((entry) => entry.id === skillId.trim().toLowerCase());
   if (!skill) {
     return skillId;
   }
-  return locale === "fr" && skill.fr ? skill.fr : skill.name;
+  const said = locale === "fr" ? skill.fr : nameTables(locale)?.skills?.[skill.id];
+  return said || skill.name;
 }
 export const SRD_CLASSES = classesJson.classes as SrdClass[];
 export const SRD_RACES = racesJson.races as SrdRace[];

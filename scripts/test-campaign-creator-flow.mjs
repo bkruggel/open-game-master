@@ -11,7 +11,7 @@ const { test, finish } = suite("test-campaign-creator-flow");
 const { DEFAULT_DRAFT } = await import("../src/app/create-campaign/draft.ts");
 const { tableSheet } = await import("../src/app/create-campaign/table-sheet.ts");
 const { GROUP_STEP } = await import("../src/app/create-campaign/groups.ts");
-const { withCapabilities } = await import("../src/app/create-campaign/capabilities.ts");
+const { offersCampaignBackendProbe, withCapabilities } = await import("../src/app/create-campaign/capabilities.ts");
 const { campaignPayload } = await import("../src/app/create-campaign/payload.ts");
 const summaries = await import("../src/app/create-campaign/summaries.ts");
 const { translate } = await import("../src/lib/messages-logic.ts");
@@ -87,6 +87,22 @@ await test("the server's limits keep what the person wanted, and change nothing 
   const capable = withCapabilities(draft, { story: { configured: true, reachable: true }, images: { configured: true }, tts: { configured: true } });
   assert.equal(capable.draft, draft);
   assert.deepEqual(capable.wanted, {});
+});
+
+await test("the first step offers the existing backend probe to admins only while the storyteller is not answering", () => {
+  const withStory = (story) => ({ story, images: { configured: true }, tts: { configured: false } });
+  const down = withStory({ configured: true, reachable: false, backendProbe: true });
+  assert.equal(offersCampaignBackendProbe(true, down), true);
+  assert.equal(offersCampaignBackendProbe(false, down), false, "only an admin may run the test");
+  const healthy = withStory({ configured: true, reachable: true, backendProbe: true });
+  assert.equal(offersCampaignBackendProbe(true, healthy), false, "a healthy server adds nothing to the creator");
+  assert.equal(offersCampaignBackendProbe(false, healthy), false);
+  assert.equal(offersCampaignBackendProbe(true, withStory({ configured: true, reachable: false, backendProbe: false })), false, "agents do not use the HTTP probe");
+  assert.equal(offersCampaignBackendProbe(true, withStory({ configured: true, reachable: false })), false, "old hosts have not advertised the probe here");
+  assert.equal(offersCampaignBackendProbe(true, null), false);
+  const identity = read("IdentityFields.tsx");
+  assert.match(identity, /<BackendProbe which="story" baseUrl="" model="" onResult=\{setStoryProbePassed\} \/>/);
+  assert.match(identity, /storyUnreachable && \(aiNarrates \|\| showBackendProbe\) && !storyProbePassed/, "falling back to a human GM still shows the outage");
 });
 
 await test("the payload is normalized as it always was", () => {

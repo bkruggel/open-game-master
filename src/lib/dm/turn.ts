@@ -1,3 +1,4 @@
+import { sharedRitualOutcomes } from "@/lib/dm/ritual-outcome";
 import { getClock } from "@/lib/db/clock";
 import { mountOf, riderOf } from "@/lib/dm/enemy-riders";
 import { carryDroppedItems } from "@/lib/db/dropped-items";
@@ -90,6 +91,7 @@ import { heldNarrationSeq, narrationShown, takeNarrationSeq, takeNarrationSlot }
 import { getRoll, listRecentRolls, type StoredRoll } from "@/lib/db/rolls";
 import { getSheetById, listSheets } from "@/lib/db/sheets";
 import { forcerOfCall, holdBehindStop, parkForWatch, runWithForetold } from "@/lib/dm/foresight";
+import { carryReactionNote, runReactionAtStop } from "@/lib/dm/reaction-stop";
 import { beforeChoiceOf } from "@/lib/dm/foresight-before";
 import { slayersCounterAtStop } from "@/lib/dm/slayers-counter";
 import { layCloudTurn } from "@/lib/dm/cloud-rune";
@@ -1628,8 +1630,14 @@ async function runHeldCalls(context: TurnContext, turn: DmTurn, watcherId: strin
   const refused = new Set<HeldCall>();
   const ran: HeldCall[] = [];
   let waiting = false;
+  // The reaction picked at a reaction's stop runs before the calls it held
+  // (reaction-stop.ts), and the GM is told of it with the first answer it
+  // reads; one told at an earlier stop rides along until then.
+  const own = runReactionAtStop(campaign, turn, getSheetById(watcherId)?.name ?? "A character", stop);
+  let reactedFirst: Record<string, unknown> | null = own && stop.reactedFirst ? { ...own, earlier: stop.reactedFirst } : (own ?? stop.reactedFirst ?? null);
   for (const [at, toolCall] of stop.calls.entries()) {
     if (at > 0 && parkForWatch(campaign, turn, stop.calls.slice(at))) {
+      carryReactionNote(turn.id, reactedFirst);
       waiting = true;
       break;
     }
@@ -1677,6 +1685,7 @@ async function runHeldCalls(context: TurnContext, turn: DmTurn, watcherId: strin
     // behind that stop.
     if (typeof outcome[WATCH_HELD] === "string") {
       holdBehindStop(outcome[WATCH_HELD] as string, stop.calls.slice(at + 1));
+      carryReactionNote(turn.id, reactedFirst);
       waiting = true;
       break;
     }
@@ -1689,7 +1698,8 @@ async function runHeldCalls(context: TurnContext, turn: DmTurn, watcherId: strin
       ran.push(toolCall);
       waiting = true;
       if (Array.isArray(outcome.attacks)) {
-        turn.conversation.push({ role: "tool", ...(toolCall.id ? { tool_call_id: toolCall.id } : {}), content: JSON.stringify({ attacks: outcome.attacks }) });
+        turn.conversation.push({ role: "tool", ...(toolCall.id ? { tool_call_id: toolCall.id } : {}), content: JSON.stringify({ attacks: outcome.attacks, ...(reactedFirst ? { reactedFirst } : {}) }) });
+        reactedFirst = null;
       }
       continue;
     }
@@ -1700,7 +1710,8 @@ async function runHeldCalls(context: TurnContext, turn: DmTurn, watcherId: strin
     ("error" in outcome ? refused : accepted).add(credited);
     // A save Flash of Genius or Favored by the Gods answered: the line says which.
     const helpKey = stop.power === "chronal_shift" ? "chronalShift" : "savedWith";
-    const told = { ...outcome, ...(portent ? { portent } : {}), ...(chronalShift ? { [helpKey]: chronalShift } : {}), ...(happened.length ? { fightEvents: firedEventsNote(happened) } : {}) };
+    const told = { ...outcome, ...(portent ? { portent } : {}), ...(chronalShift ? { [helpKey]: chronalShift } : {}), ...(happened.length ? { fightEvents: firedEventsNote(happened) } : {}), ...(reactedFirst ? { reactedFirst } : {}) };
+    reactedFirst = null;
     turn.conversation.push({ role: "tool", ...(toolCall.id ? { tool_call_id: toolCall.id } : {}), content: JSON.stringify(told) });
     saveDmTurn(turn);
   }
@@ -3684,7 +3695,7 @@ async function resolveModelCall(
   const { name, rawArguments } = routed;
   // At a table in another language, the words of the character this call
   // names are read once before the gates below run (src/lib/dm/player-word.ts).
-  await prepareWordFor(campaign, turn, rawArguments);
+  await prepareWordFor(campaign, turn, rawArguments, name);
   // The model's damage, healing and binding conditions are the server's to
   // roll (src/lib/dm/ai-gate.ts). The encounter and mutation calls and
   // request_roll below run their handlers directly, so they are held to it
@@ -4856,6 +4867,15 @@ function finalize(context: TurnContext, turn: DmTurn, failed: string, spoken: re
   }
   clearParting(campaignId);
 
+  const ritualOutcomes = sharedRitualOutcomes(
+    turnCalls(turn.conversation, []),
+    new Set(context.sheets.map((sheet) => sheet.id)),
+    {
+      publicInput: playerLinesSinceDm(campaignId).length > 0,
+      playerWhispers: turn.playerWhisperIds.length > 0,
+      splitParty: elsewhereBySheet(campaignId, context.sheets).size > 0,
+    },
+  );
   const imageEnabled =
     context.campaign.settings.imageGenerationEnabled && context.campaign.settings.autoImages;
   const seq = claimed ?? allocateSeq(campaignId);
@@ -4882,6 +4902,7 @@ function finalize(context: TurnContext, turn: DmTurn, failed: string, spoken: re
     // turn's tools.
     dmTurnId: turn.id,
     speech: modelTextLines(context.campaign, content, spoken),
+    ritualOutcomes,
   });
   publishWithSeq(campaignId, claimed === null ? seq : allocateSeq(campaignId), "message_added", { message });
   setDmStatus(campaignId, "idle");

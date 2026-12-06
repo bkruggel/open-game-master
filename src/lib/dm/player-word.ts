@@ -28,7 +28,7 @@ import type { CharacterSheet } from "@/lib/schemas/sheet";
 import type { ToolError } from "@/lib/dm/tool-errors";
 import type { Campaign } from "@/lib/db/campaigns";
 import { listEnemies } from "@/lib/db/encounters";
-import { askedDeedRefusal, askedSwayRefusal, heldRefusal, onlyAsked, readPlayerWord, unaskedRefusal, type PlayerWord } from "@/lib/dm/player-word-logic";
+import { askedDeedRefusal, askedSwayRefusal, deedCheck, heldRefusal, onlyAsked, onlySpoke, readPlayerWord, spokenDeedRefusal, unaskedRefusal, type PlayerWord } from "@/lib/dm/player-word-logic";
 import { keptWordReading, readWords } from "@/lib/dm/player-word-read";
 import { LEAD_NOTE_PREFIX } from "@/lib/campaign-types";
 
@@ -189,26 +189,77 @@ export function deedUnasked(campaignId: string, actor: Pick<DmTurn, "actor"> | n
     return null;
   }
   const campaign = getCampaignById(campaignId);
-  if (!campaign || sinceDm(campaignId).some((message) => message.authorType === "system" && message.content.startsWith(LEAD_NOTE_PREFIX))) {
+  if (!campaign || leadDirected(campaignId)) {
     return null;
   }
   const lines = wordsSinceDm(campaignId);
   const english = (campaign.gameSettings.tableLanguage ?? "english") === "english";
-  if (!onlyAsked(lines.map((line) => ({ content: line.content, card: line.intent?.card ?? null })), english, skill)) {
+  const asked = onlyAsked(lines.map((line) => ({ content: line.content, card: line.intent?.card ?? null })), english, skill);
+  // Or they only spoke, in words the reader found no deed in (spokenOnly).
+  // With no reading kept (the reader failed) the check goes ahead as before.
+  const spoken = asked ? null : spokenOnly(campaign, skill);
+  if (!asked && !(spoken && keptWordReading(campaign, spoken)?.acts === false)) {
     return null;
   }
   const askers = sheets.filter((sheet) => {
     const full = getSheetById(sheet.id);
     return full && !aiPlaysSheet(campaign, full) && lines.some((line) => line.characterId === sheet.id);
   });
-  return askers.length ? { error: askedDeedRefusal(askers.map((sheet) => sheet.name)), retry: true } : null;
+  const names = askers.map((sheet) => sheet.name);
+  return askers.length ? { error: asked ? askedDeedRefusal(names) : spokenDeedRefusal(names), retry: true } : null;
+}
+
+// The lead's direction since the DM last spoke: the party's choice, made.
+function leadDirected(campaignId: string): boolean {
+  return sinceDm(campaignId).some((message) => message.authorType === "system" && message.content.startsWith(LEAD_NOTE_PREFIX));
+}
+
+// What the players said since the DM last spoke when every line of it is
+// only speech (the Say box's line, or one typed whole between quotation
+// marks) and not all of it asks, or null: the words the reader is asked
+// whether anyone does something in (PR 1264). A question with its mark is
+// onlyAsked's already, and a Hand card, a typed deed or the lead's direction
+// is a choice made.
+function spokenOnly(campaign: Campaign, skill?: string): string | null {
+  // Out of a fight only: in one, a character's turn is already held to their
+  // player's word (characterCallUnasked), and a check the enemies force on
+  // someone who shouted across the field is not theirs to choose.
+  const encounter = getActiveEncounter(campaign.id);
+  if (leadDirected(campaign.id) || (encounter && encounter.kind !== "scene")) {
+    return null;
+  }
+  const lines = wordsSinceDm(campaign.id);
+  const english = (campaign.gameSettings.tableLanguage ?? "english") === "english";
+  const said = lines.map((line) => ({ content: line.content, card: line.intent?.card ?? null }));
+  return !onlyAsked(said, english, skill) && onlySpoke(said, english, skill) ? lines.map((line) => line.content).join("\n\n") : null;
 }
 
 // Reads the words of the character a call names at a table in another
 // language, once, before the synchronous gates run (playerWord finds the
 // reading kept). English needs no reading. Only the AI's calls are gated.
-export async function prepareWordFor(campaign: Campaign, actor: Pick<DmTurn, "actor"> | null, rawArguments: string): Promise<void> {
-  if (actor?.actor !== "ai" || (campaign.gameSettings.tableLanguage ?? "english") === "english") {
+// `name`: a deed's check (request_roll, group_check) asked while the players
+// only spoke has their words read in every language, English too, so
+// deedUnasked knows whether anyone chose the deed (PR 1264). One short read,
+// kept, and only on such a call.
+export async function prepareWordFor(campaign: Campaign, actor: Pick<DmTurn, "actor"> | null, rawArguments: string, name?: string): Promise<void> {
+  if (actor?.actor !== "ai") {
+    return;
+  }
+  if (name === "request_roll" || name === "group_check") {
+    let check: Record<string, unknown> = {};
+    try {
+      check = JSON.parse(rawArguments || "{}") as Record<string, unknown>;
+    } catch {
+      // The handler says what is wrong with the arguments.
+    }
+    const skill = typeof check.skill === "string" ? check.skill : undefined;
+    const kind = name === "group_check" ? (skill ? "skill_check" : "ability_check") : typeof check.kind === "string" ? check.kind : undefined;
+    const spoken = deedCheck({ kind, skill, ability: typeof check.ability === "string" ? check.ability : undefined }) ? spokenOnly(campaign, skill) : null;
+    if (spoken) {
+      await readWords(campaign, spoken);
+    }
+  }
+  if ((campaign.gameSettings.tableLanguage ?? "english") === "english") {
     return;
   }
   const encounter = getActiveEncounter(campaign.id);
