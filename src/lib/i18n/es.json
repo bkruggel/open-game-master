@@ -11934,7 +11934,26 @@
     "You have no token on this map.": "You have no token on this map.",
     "That move stands: something has happened since it was made, so it cannot be taken back.": "That move stands: something has happened since it was made, so it cannot be taken back.",
     "This server has no image model to paint with. Upload a portrait instead.": "This server has no image model to paint with. Upload a portrait instead.",
-    "Invalid roll request.": "Invalid roll request."
+    "Invalid roll request.": "Invalid roll request.",
+    "remove": "remove",
+    "Leaves the party": "Leaves the party",
+    "Still cares for": "Still cares for",
+    "Invalid question.": "Invalid question.",
+    "Invalid proposal.": "Invalid proposal.",
+    "Proposal not found.": "Proposal not found.",
+    "That is not a companion at this table.": "That is not a companion at this table.",
+    "Say which character.": "Say which character.",
+    "Romance is off at this table, so there is no Romance cue.": "Romance is off at this table, so there is no Romance cue.",
+    "Already settled.": "Already settled.",
+    "That dispute is already settled.": "That dispute is already settled.",
+    "Only whoever raised it can withdraw it.": "Only whoever raised it can withdraw it.",
+    "There is no vote open on that dispute.": "There is no vote open on that dispute.",
+    "Say uphold or overrule.": "Say uphold or overrule.",
+    "You have no vote on this one.": "You have no vote on this one.",
+    "Only whoever steers the story can rule on that.": "Only whoever steers the story can rule on that.",
+    "There is no vote to count.": "There is no vote to count.",
+    "Invalid fact.": "Invalid fact.",
+    "Unknown table language.": "Unknown table language."
   },
   "contexts": {
     "Arcane": {
