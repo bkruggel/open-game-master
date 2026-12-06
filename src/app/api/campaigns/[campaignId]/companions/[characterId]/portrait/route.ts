@@ -27,7 +27,7 @@ export async function POST(
   const t = requestT(request);
   const sheet = getSheetById(characterId);
   if (!sheet || sheet.campaignId !== campaignId || !sheet.isCompanion) {
-    return Response.json({ error: "That is not a companion at this table." }, { status: 404 });
+    return Response.json({ error: t("That is not a companion at this table.") }, { status: 404 });
   }
   if (!(await imagesAvailable())) {
     return Response.json(

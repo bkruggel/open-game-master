@@ -53,11 +53,11 @@ export async function POST(
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) {
-    return Response.json({ error: "Say which character." }, { status: 400 });
+    return Response.json({ error: t("Say which character.") }, { status: 400 });
   }
   const sheet = getSheetById(parsed.data.sheetId);
   if (!sheet || sheet.campaignId !== campaignId) {
-    return Response.json({ error: "That character is not at this table." }, { status: 404 });
+    return Response.json({ error: t("That character is not at this table.") }, { status: 404 });
   }
   if (sheet.isCompanion) {
     return Response.json({ error: `${sheet.name} is already an ally the GM plays.` }, { status: 409 });

@@ -37,7 +37,7 @@ export async function POST(
   const t = requestT(request);
   const parsed = choiceSchema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) {
-    return Response.json({ error: "Invalid choice." }, { status: 400 });
+    return Response.json({ error: t("Invalid choice.") }, { status: 400 });
   }
   const paused = refuseDuringBreak(campaignId);
   if (paused) {
@@ -45,10 +45,10 @@ export async function POST(
   }
   const pending = getPendingRoll(pendingRollId);
   if (!pending || pending.campaignId !== campaignId) {
-    return Response.json({ error: "Roll not found." }, { status: 404 });
+    return Response.json({ error: t("Roll not found.") }, { status: 404 });
   }
   if (pending.status !== "pending") {
-    return Response.json({ error: "That roll was already resolved." }, { status: 409 });
+    return Response.json({ error: t("That roll was already resolved.") }, { status: 409 });
   }
   if (pending.userId !== context.user.id) {
     return Response.json({ error: t("This is not your roll.") }, { status: 403 });
@@ -78,7 +78,7 @@ export async function POST(
     if (changed) {
       setPendingAdvantage(pending.id, pending.expression, pending.advantage);
     }
-    return Response.json({ error: "That roll was already resolved." }, { status: 409 });
+    return Response.json({ error: t("That roll was already resolved.") }, { status: 409 });
   }
   const encounter = getActiveEncounter(campaignId);
   if (encounter) {
