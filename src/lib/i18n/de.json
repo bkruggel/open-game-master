@@ -11986,7 +11986,18 @@
     "Only whoever steers the story can rule on that.": "Only whoever steers the story can rule on that.",
     "There is no vote to count.": "There is no vote to count.",
     "Invalid fact.": "Invalid fact.",
-    "Unknown table language.": "Unknown table language."
+    "Unknown table language.": "Unknown table language.",
+    "Pack it away": "Pack it away",
+    "Take it in hand": "Take it in hand",
+    "Take it off your mount": "Take it off your mount",
+    "Put it on your mount": "Put it on your mount",
+    "Nothing to arm.": "Nothing to arm.",
+    "Dispute not found.": "Dispute not found.",
+    "The vote is already open.": "The vote is already open.",
+    "Invalid message.": "Invalid message.",
+    "That is not one of your characters at this table.": "That is not one of your characters at this table.",
+    "You need a character to whisper to the GM.": "You need a character to whisper to the GM.",
+    "The GM has not answered your last private messages yet.": "The GM has not answered your last private messages yet."
   },
   "contexts": {
     "autumn": {
