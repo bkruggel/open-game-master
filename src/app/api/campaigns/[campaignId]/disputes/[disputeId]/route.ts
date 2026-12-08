@@ -44,11 +44,11 @@ export async function POST(
   const t = requestT(request);
   const parsed = actionSchema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) {
-    return Response.json({ error: "Invalid action." }, { status: 400 });
+    return Response.json({ error: t("Invalid action.") }, { status: 400 });
   }
   const dispute = getDispute(disputeId);
   if (!dispute || dispute.campaignId !== campaignId) {
-    return Response.json({ error: "Dispute not found." }, { status: 404 });
+    return Response.json({ error: t("Dispute not found.") }, { status: 404 });
   }
   if (dispute.status !== "open" && dispute.status !== "voting") {
     return Response.json({ error: t("That dispute is already settled.") }, { status: 400 });
@@ -88,7 +88,7 @@ export async function POST(
   }
   if (action === "vote") {
     if (dispute.status !== "open") {
-      return Response.json({ error: "The vote is already open." }, { status: 400 });
+      return Response.json({ error: t("The vote is already open.") }, { status: 400 });
     }
     // Every seat with a party slot votes; the DM seats are who called it.
     const voterIds = listMembers(campaignId)

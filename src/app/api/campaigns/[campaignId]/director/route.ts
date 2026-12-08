@@ -98,7 +98,7 @@ export async function POST(
   const raw = await request.json().catch(() => ({}));
   const parsed = armSchema.safeParse(raw);
   if (!parsed.success) {
-    return Response.json({ error: "Nothing to arm." }, { status: 400 });
+    return Response.json({ error: t("Nothing to arm.") }, { status: 400 });
   }
 
   // Clamp before storing, not just before prompting, so what the lead reads

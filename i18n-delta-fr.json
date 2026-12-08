@@ -1,0 +1,17 @@
+{
+  "messages": {
+    "Pack it away": "Range-le",
+    "Take it in hand": "Prends-le en main",
+    "Take it off your mount": "Retire-le de ta monture",
+    "Put it on your mount": "Place-le sur ta monture",
+    "Nothing to arm.": "Rien à préparer.",
+    "Invalid action.": "Action invalide.",
+    "Dispute not found.": "Litige introuvable.",
+    "The vote is already open.": "Le vote est déjà ouvert.",
+    "The adventure has not started yet.": "L’aventure n’a pas encore commencé.",
+    "Invalid message.": "Message invalide.",
+    "That is not one of your characters at this table.": "Ce personnage ne fait pas partie des tiens à cette table.",
+    "You need a character to whisper to the GM.": "Il te faut un personnage pour chuchoter au MJ.",
+    "The GM has not answered your last private messages yet.": "Le MJ n’a pas encore répondu à tes derniers messages privés."
+  }
+}
