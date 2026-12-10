@@ -12025,7 +12025,98 @@
     "Invalid message.": "Invalid message.",
     "That is not one of your characters at this table.": "That is not one of your characters at this table.",
     "You need a character to whisper to the GM.": "You need a character to whisper to the GM.",
-    "The GM has not answered your last private messages yet.": "The GM has not answered your last private messages yet."
+    "The GM has not answered your last private messages yet.": "The GM has not answered your last private messages yet.",
+    "The GM replied in English, so that narration is not shown. Rolls and changes from this turn still stand.": "The GM replied in English, so that narration is not shown. Rolls and changes from this turn still stand.",
+    "A GM personality also sets the narrator's voice, except at a table in another language Kokoro has voices of its own for{tail}. Lines and veils are separated by commas.": "A GM personality also sets the narrator's voice, except at a table in another language Kokoro has voices of its own for{tail}. Lines and veils are separated by commas.",
+    "Share online and friends anywhere can join with the link below.": "Share online and friends anywhere can join with the link below.",
+    "Menu": "Menu",
+    "Back home": "Back home",
+    "Home": "Home",
+    "Close settings": "Close settings",
+    "User guide": "User guide",
+    "Close the guide": "Close the guide",
+    "Add a server": "Add a server",
+    "Begin your world": "Begin your world",
+    "Start playing": "Start playing",
+    "Story AI for this device's world": "Story AI for this device's world",
+    "No AI": "No AI",
+    "Your OpenAI API key": "Your OpenAI API key",
+    "An agent you already have": "An agent you already have",
+    "Local AI on this machine": "Local AI on this machine",
+    "Pick your storyteller": "Pick your storyteller",
+    "Could not change the app language.": "Could not change the app language.",
+    "Your world on this computer": "Your world on this computer",
+    "This computer": "This computer",
+    "Hide offline": "Hide offline",
+    "Campaign settings": "Campaign settings",
+    "Start adventure": "Start adventure",
+    "Server language": "Server language",
+    "No": "No",
+    "Import": "Import",
+    "Filter": "Filter",
+    "Start session": "Start session",
+    "Dice tray": "Dice tray",
+    "Difficulty Class": "Difficulty Class",
+    "Start combat": "Start combat",
+    "End combat": "End combat",
+    "Next turn": "Next turn",
+    "Movement": "Movement",
+    "Distance": "Distance",
+    "Short rest": "Short rest",
+    "Long rest": "Long rest",
+    "Rest": "Rest",
+    "Maximum hit points": "Maximum hit points",
+    "Armour class": "Armour class",
+    "Armor Class": "Armor Class",
+    "Character sheet": "Character sheet",
+    "Inventory": "Inventory",
+    "Currency": "Currency",
+    "Acrobatics": "Acrobatics",
+    "Animal Handling": "Animal Handling",
+    "Arcana": "Arcana",
+    "Athletics": "Athletics",
+    "Insight": "Insight",
+    "Intimidation": "Intimidation",
+    "Medicine": "Medicine",
+    "Performance": "Performance",
+    "Persuasion": "Persuasion",
+    "Survival": "Survival",
+    "Barbarian": "Barbarian",
+    "Bard": "Bard",
+    "Cleric": "Cleric",
+    "Druid": "Druid",
+    "Fighter": "Fighter",
+    "Monk": "Monk",
+    "Paladin": "Paladin",
+    "Ranger": "Ranger",
+    "Rogue": "Rogue",
+    "Sorcerer": "Sorcerer",
+    "Warlock": "Warlock",
+    "Wizard": "Wizard",
+    "Human": "Human",
+    "Elf": "Elf",
+    "Dwarf": "Dwarf",
+    "Gnome": "Gnome",
+    "Dragonborn": "Dragonborn",
+    "Tiefling": "Tiefling",
+    "Half-Elf": "Half-Elf",
+    "Half-Orc": "Half-Orc",
+    "NPCs": "NPCs",
+    "Fog of war": "Fog of war",
+    "Tokens": "Tokens",
+    "Select": "Select",
+    "Pan": "Pan",
+    "Centre map": "Centre map",
+    "Chapter": "Chapter",
+    "Logs": "Logs",
+    "Handouts": "Handouts",
+    "World map": "World map",
+    "Settings saved.": "Settings saved.",
+    "What does {character} do?": "What does {character} do?",
+    "Playing as {name}": "Playing as {name}",
+    "My dice: {label}": "My dice: {label}",
+    "Natural 1!": "Natural 1!",
+    "contest": "contest"
   },
   "contexts": {
     "Arcane": {
@@ -12476,14 +12567,16 @@
       "lorecheck.title": "Comprobación de lore"
     },
     "Arrange the table": {
-      "help.panel.layout.span2": "Organizar la mesa"
+      "help.panel.layout.span2": "Organizar la mesa",
+      "tour": "Arrange the table"
     },
     "Lead": {
       "admin.usage.th.lead": "Líder"
     },
     "Waiting on you": {
       "friends.requests.ribbon": "Esperando por ti",
-      "dm.console.queueTitle": "Esperando por ti"
+      "dm.console.queueTitle": "Esperando por ti",
+      "tour": "Waiting on you"
     },
     "Roll dice": {
       "table.tray.title": "Tirar dados"
@@ -12741,7 +12834,8 @@
     },
     "ready": {
       "board.hud.budget.actionReady": "lista",
-      "board.hud.budget.reactionReady": "lista"
+      "board.hud.budget.reactionReady": "lista",
+      "table.lobby.readyBadge": "ready"
     },
     "Next session": {
       "session.hold.next": "Próxima sesión"
@@ -12993,6 +13087,159 @@
     },
     "Culture": {
       "world.type": "Culture"
+    },
+    "autumn": {
+      "calendar.season": "autumn"
+    },
+    "summer": {
+      "calendar.season": "summer"
+    },
+    "spring": {
+      "calendar.season": "spring"
+    },
+    "winter": {
+      "calendar.season": "winter"
+    },
+    "night": {
+      "calendar.dayPart": "night"
+    },
+    "evening": {
+      "calendar.dayPart": "evening"
+    },
+    "afternoon": {
+      "calendar.dayPart": "afternoon"
+    },
+    "midday": {
+      "calendar.dayPart": "midday"
+    },
+    "morning": {
+      "calendar.dayPart": "morning"
+    },
+    "before dawn": {
+      "calendar.dayPart": "before dawn"
+    },
+    "deep night": {
+      "calendar.dayPart": "deep night"
+    },
+    "Month": {
+      "calendar.add": "Month"
+    },
+    "Moons": {
+      "calendar.add": "Moons"
+    },
+    "Festival": {
+      "calendar.add": "Festival"
+    },
+    "Remove {title}": {
+      "calendar.event": "Remove {title}"
+    },
+    "You run the table": {
+      "tour": "You run the table"
+    },
+    "You narrate in your own words; the app keeps the sheets, the dice, the maps and the record straight underneath you. This tour shows your console. Replay it any time from Help.": {
+      "tour": "You narrate in your own words; the app keeps the sheets, the dice, the maps and the record straight underneath you. This tour shows your console. Replay it any time from Help."
+    },
+    "Narrate and OOC": {
+      "tour": "Narrate and OOC"
+    },
+    "Narrate writes into the story as the Game Master. OOC is table talk. Player actions arrive as intents for you to answer. Type @ to pick a name: your whole cast is offered, and anyone the table has not met yet is marked.": {
+      "tour": "Narrate writes into the story as the Game Master. OOC is table talk. Player actions arrive as intents for you to answer. Type @ to pick a name: your whole cast is offered, and anyone the table has not met yet is marked."
+    },
+    "Your console": {
+      "tour": "Your console"
+    },
+    "Only the GM seats have this tab. It holds the floor, the story beats, the hand-over switches when an assistant is on, the queue of intents waiting on you, and every tool underneath.": {
+      "tour": "Only the GM seats have this tab. It holds the floor, the story beats, the hand-over switches when an assistant is on, the queue of intents waiting on you, and every tool underneath."
+    },
+    "Who may act": {
+      "tour": "Who may act"
+    },
+    "Open the floor to everyone or hold it while you set a scene. During a fight the initiative order holds it for you.": {
+      "tour": "Open the floor to everyone or hold it while you set a scene. During a fight the initiative order holds it for you."
+    },
+    "Write down what happened": {
+      "tour": "Write down what happened"
+    },
+    "Because you narrate out loud, jot a line or two here every so often. Beats are what chapter summaries, recaps and the exported story are built from. Draft it for me writes one from the recent play.": {
+      "tour": "Because you narrate out loud, jot a line or two here every so often. Beats are what chapter summaries, recaps and the exported story are built from. Draft it for me writes one from the recent play."
+    },
+    "Hand it over": {
+      "tour": "Hand it over"
+    },
+    "Let the assistant take the monsters' turn, or cover the table for a counted stretch of answers while you step away.": {
+      "tour": "Let the assistant take the monsters' turn, or cover the table for a counted stretch of answers while you step away."
+    },
+    "Player actions that need a ruling gather here. What should I press? suggests the tool and fills it in.": {
+      "tour": "Player actions that need a ruling gather here. What should I press? suggests the tool and fills it in."
+    },
+    "Your tools": {
+      "tour": "Your tools"
+    },
+    "Assist for stat blocks, DCs and odds. Combat, Party, World, Social, Story and Table for every ruling the engine can apply. Maps, Cast, Bestiary, Storyboard and Tables for prep.": {
+      "tour": "Assist for stat blocks, DCs and odds. Combat, Party, World, Social, Story and Table for every ruling the engine can apply. Maps, Cast, Bestiary, Storyboard and Tables for prep."
+    },
+    "The world, at the table": {
+      "tour": "The world, at the table"
+    },
+    "Whoever runs the story has this tab: the campaign's own copy of its WorldForge world, so a change here stays at this table. Reveal to the party turns a secret into lore the players read, and the GM can put it on every screen as a handout. An Atlas map reaches the players' Map tab only once you show it to the party.": {
+      "tour": "Whoever runs the story has this tab: the campaign's own copy of its WorldForge world, so a change here stays at this table. Reveal to the party turns a secret into lore the players read, and the GM can put it on every screen as a handout. An Atlas map reaches the players' Map tab only once you show it to the party."
+    },
+    "The party at a glance": {
+      "tour": "The party at a glance"
+    },
+    "Every hero's face, hit points and class, down the left of the table, the one whose turn it is glowing. Select a card to open the party.": {
+      "tour": "Every hero's face, hit points and class, down the left of the table, the one whose turn it is glowing. Select a card to open the party."
+    },
+    "Whose turn it is": {
+      "tour": "Whose turn it is"
+    },
+    "During a fight the turn order runs along the top bar, with whoever is acting lit in gold. Select a face to open the party.": {
+      "tour": "During a fight the turn order runs along the top bar, with whoever is acting lit in gold. Select a face to open the party."
+    },
+    "The party": {
+      "tour": "The party"
+    },
+    "Sheets, hit points and conditions for everyone, and during combat the initiative order you can reorder.": {
+      "tour": "Sheets, hit points and conditions for everyone, and during combat the initiative order you can reorder."
+    },
+    "Maps and the board": {
+      "tour": "Maps and the board"
+    },
+    "The scene map and the overworld. While a fight with a map is running, the battle board takes the middle of a wide screen with the chronicle beside it, or its own tab on a phone. Enlarge spreads the board across the whole screen with the chronicle and a box to keep narrating on its left, and the turn order down its right.": {
+      "tour": "The scene map and the overworld. While a fight with a map is running, the battle board takes the middle of a wide screen with the chronicle beside it, or its own tab on a phone. Enlarge spreads the board across the whole screen with the chronicle and a box to keep narrating on its left, and the turn order down its right."
+    },
+    "Board or story": {
+      "tour": "Board or story"
+    },
+    "While a fight with a map is on, this switch picks what fills the middle of the table: the board with the chronicle beside it, or the story as usual with the board in its tab. This browser remembers your choice.": {
+      "tour": "While a fight with a map is on, this switch picks what fills the middle of the table: the board with the chronicle beside it, or the story as usual with the board in its tab. This browser remembers your choice."
+    },
+    "On a wide screen this menu lets you move and resize the panels: drag the lines between them, give a tab such as Party, Story or Notes a pane of its own so several show at once, float one over the table or maximize it. Lock keeps it as it is, Reset brings back this arrangement. Only this browser keeps it; nothing changes for anyone else.": {
+      "tour": "On a wide screen this menu lets you move and resize the panels: drag the lines between them, give a tab such as Party, Story or Notes a pane of its own so several show at once, float one over the table or maximize it. Lock keeps it as it is, Reset brings back this arrangement. Only this browser keeps it; nothing changes for anyone else."
+    },
+    "Whispers": {
+      "tour": "Whispers"
+    },
+    "Private lines to and from each player: a secret only one of them learns, or a question they did not want to ask aloud.": {
+      "tour": "Private lines to and from each player: a secret only one of them learns, or a question they did not want to ask aloud."
+    },
+    "The table's settings": {
+      "tour": "The table's settings"
+    },
+    "Settings holds everything this table can switch, in the campaign creator's named groups, beside the campaign's details and the Story AI. A change applies to everyone the moment you make it; the search finds a setting by its name.": {
+      "tour": "Settings holds everything this table can switch, in the campaign creator's named groups, beside the campaign's details and the Story AI. A change applies to everyone the moment you make it; the search finds a setting by its name."
+    },
+    "Every other tab": {
+      "tour": "Every other tab"
+    },
+    "On a phone the bar keeps your console and the tabs you use most. More lists the rest, the map, notes and settings among them, and lights up when one of them is waiting on you.": {
+      "tour": "On a phone the bar keeps your console and the tabs you use most. More lists the rest, the map, notes and settings among them, and lights up when one of them is waiting on you."
+    },
+    "Help and the way home": {
+      "tour": "Help and the way home"
+    },
+    "Help explains every button and replays this tour. On a phone it shares the table menu with narration, sound and the rulebook. The account menu beside it holds settings, log out and, inside the app, the way back to its home screen.": {
+      "tour": "Help explains every button and replays this tour. On a phone it shares the table menu with narration, sound and the rulebook. The account menu beside it holds settings, log out and, inside the app, the way back to its home screen."
     }
   },
   "plurals": {
