@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Scans src/ with the TypeScript AST for t(...) and tp(...) calls whose keys
-// are missing from src/lib/i18n/fr.json, checks for any keys present in
-// src/lib/i18n/es.json that are missing from fr.json, and emits compact
-// AST-based vicinity candidates (with +-2 line snippets) near missing keys and
-// git-diff hunks so downstream automation does not need to fetch full source
-// files just to audit surrounding code.
+// are missing from src/lib/i18n/fr.json, checks for any keys present in other
+// src/lib/i18n/*.json locale catalogs that are missing from fr.json, detects
+// multi-word/sentence keys left untranslated in fr.json that other locales
+// have translated, and emits compact AST-based vicinity candidates (with +-2
+// line snippets) near missing keys and git-diff hunks so downstream automation
+// does not need to fetch full source files just to audit surrounding code.
 //
 // Options:
 //   --diff <ref>  Also scan +-10 lines around git diff hunks since <ref> for
@@ -18,8 +19,8 @@ import { execFileSync } from "node:child_process";
 import ts from "typescript";
 
 const ROOT = process.cwd();
-const FR_PATH = path.join(ROOT, "src/lib/i18n/fr.json");
-const ES_PATH = path.join(ROOT, "src/lib/i18n/es.json");
+const I18N_DIR = path.join(ROOT, "src/lib/i18n");
+const FR_PATH = path.join(I18N_DIR, "fr.json");
 const SRC_DIR = path.join(ROOT, "src");
 
 const args = process.argv.slice(2);
@@ -29,13 +30,25 @@ const strict = args.includes("--strict");
 const jsonOut = args.includes("--json");
 
 const fr = JSON.parse(fs.readFileSync(FR_PATH, "utf8"));
-const es = fs.existsSync(ES_PATH) ? JSON.parse(fs.readFileSync(ES_PATH, "utf8")) : null;
+const otherLocales = fs
+  .readdirSync(I18N_DIR)
+  .filter((f) => f.endsWith(".json") && f !== "fr.json")
+  .sort()
+  .map((file) => ({
+    code: file.slice(0, -5),
+    file,
+    relPath: `src/lib/i18n/${file}`,
+    data: JSON.parse(fs.readFileSync(path.join(I18N_DIR, file), "utf8")),
+  }));
+
 const missing = [];
+const untranslatedFallbacks = [];
 const vicinityCandidates = [];
 
 const MISSING_WINDOW = 15;
 const DIFF_WINDOW = 10;
 const MAX_CANDIDATES = 60;
+const MAX_UNTRANSLATED = 80;
 
 function getContextProp(arg) {
   if (!arg || !ts.isObjectLiteralExpression(arg)) return undefined;
@@ -109,38 +122,109 @@ function scanMissingAst(sf, relPath) {
   return missingLines;
 }
 
-function scanEsParity() {
-  if (!es) return;
+function scanOtherLocaleParity() {
   const seen = new Set(missing.map((m) => `${m.fn}:${m.key}:${m.ctx ?? ""}`));
-  for (const key of Object.keys(es.messages ?? {})) {
-    if (!Object.hasOwn(fr.messages ?? {}, key)) {
-      const id = `t:${key}:`;
-      if (!seen.has(id)) {
-        seen.add(id);
-        missing.push({ file: "src/lib/i18n/es.json", line: 1, fn: "t", key });
-      }
-    }
-  }
-  for (const [key, ctxMap] of Object.entries(es.contexts ?? {})) {
-    for (const ctx of Object.keys(ctxMap ?? {})) {
-      if (!Object.hasOwn(fr.contexts?.[key] ?? {}, ctx)) {
-        const id = `t:${key}:${ctx}`;
+  for (const loc of otherLocales) {
+    for (const key of Object.keys(loc.data.messages ?? {})) {
+      if (!Object.hasOwn(fr.messages ?? {}, key)) {
+        const id = `t:${key}:`;
         if (!seen.has(id)) {
           seen.add(id);
-          missing.push({ file: "src/lib/i18n/es.json", line: 1, fn: "t", key, ctx });
+          missing.push({ file: loc.relPath, line: 1, fn: "t", key });
+        }
+      }
+    }
+    for (const [key, ctxMap] of Object.entries(loc.data.contexts ?? {})) {
+      for (const ctx of Object.keys(ctxMap ?? {})) {
+        if (!Object.hasOwn(fr.contexts?.[key] ?? {}, ctx)) {
+          const id = `t:${key}:${ctx}`;
+          if (!seen.has(id)) {
+            seen.add(id);
+            missing.push({ file: loc.relPath, line: 1, fn: "t", key, ctx });
+          }
+        }
+      }
+    }
+    for (const key of Object.keys(loc.data.plurals ?? {})) {
+      if (!Object.hasOwn(fr.plurals ?? {}, key)) {
+        const [singular, plural] = key.split("\u0000");
+        const formatted = plural !== undefined ? `${singular} | ${plural}` : singular;
+        const id = `tp:${formatted}:`;
+        if (!seen.has(id)) {
+          seen.add(id);
+          missing.push({ file: loc.relPath, line: 1, fn: "tp", key: formatted });
         }
       }
     }
   }
-  for (const key of Object.keys(es.plurals ?? {})) {
-    if (!Object.hasOwn(fr.plurals ?? {}, key)) {
-      const [singular, plural] = key.split("\u0000");
-      const formatted = plural !== undefined ? `${singular} | ${plural}` : singular;
-      const id = `tp:${formatted}:`;
-      if (!seen.has(id)) {
-        seen.add(id);
-        missing.push({ file: "src/lib/i18n/es.json", line: 1, fn: "tp", key: formatted });
+}
+
+function isLikelyTranslatablePhrase(key) {
+  const stripped = key.replace(/\{[^}]+\}/g, " ").trim();
+  const words = stripped.match(/[A-Za-z]{2,}/g) ?? [];
+  if (words.length >= 2) return true;
+  if (words.length === 1 && /[.?!…]$/.test(stripped)) return true;
+  return false;
+}
+
+function scanUntranslatedFallbacks() {
+  if (otherLocales.length === 0) return;
+  const minOtherTranslated = Math.min(2, otherLocales.length);
+
+  for (const [key, frVal] of Object.entries(fr.messages ?? {})) {
+    if (frVal !== key) continue;
+    if (!isLikelyTranslatablePhrase(key)) continue;
+    const translatedIn = {};
+    for (const loc of otherLocales) {
+      const val = loc.data.messages?.[key];
+      if (typeof val === "string" && val.length > 0 && val !== key) {
+        translatedIn[loc.code] = val;
       }
+    }
+    if (Object.keys(translatedIn).length >= minOtherTranslated) {
+      untranslatedFallbacks.push({ section: "messages", key, translatedIn });
+    }
+  }
+
+  for (const [key, ctxMap] of Object.entries(fr.contexts ?? {})) {
+    if (!ctxMap || typeof ctxMap !== "object") continue;
+    for (const [ctx, frVal] of Object.entries(ctxMap)) {
+      if (frVal !== key) continue;
+      if (!isLikelyTranslatablePhrase(key)) continue;
+      const translatedIn = {};
+      for (const loc of otherLocales) {
+        const val = loc.data.contexts?.[key]?.[ctx];
+        if (typeof val === "string" && val.length > 0 && val !== key) {
+          translatedIn[loc.code] = val;
+        }
+      }
+      if (Object.keys(translatedIn).length >= minOtherTranslated) {
+        untranslatedFallbacks.push({ section: "contexts", key, ctx, translatedIn });
+      }
+    }
+  }
+
+  for (const [key, frVal] of Object.entries(fr.plurals ?? {})) {
+    if (!Array.isArray(frVal) || frVal.length !== 2) continue;
+    const [singular, plural] = key.split("\u0000");
+    if (frVal[0] !== singular || frVal[1] !== (plural ?? singular)) continue;
+    const translatedIn = {};
+    for (const loc of otherLocales) {
+      const val = loc.data.plurals?.[key];
+      if (
+        Array.isArray(val) &&
+        val.length === 2 &&
+        (val[0] !== singular || val[1] !== (plural ?? singular))
+      ) {
+        translatedIn[loc.code] = val;
+      }
+    }
+    if (Object.keys(translatedIn).length >= minOtherTranslated) {
+      untranslatedFallbacks.push({
+        section: "plurals",
+        key: plural !== undefined ? `${singular} | ${plural}` : singular,
+        translatedIn,
+      });
     }
   }
 }
@@ -391,7 +475,8 @@ function walk(dir) {
 }
 
 walk(SRC_DIR);
-scanEsParity();
+scanOtherLocaleParity();
+scanUntranslatedFallbacks();
 
 // Prioritize candidates closest to missing keys first, then diff hunks.
 const REASON_ORDER = { "near-missing+diff": 0, "near-missing": 1, "in-diff": 2 };
@@ -402,12 +487,15 @@ vicinityCandidates.sort(
     a.line - b.line,
 );
 const cappedCandidates = vicinityCandidates.slice(0, MAX_CANDIDATES);
+const cappedUntranslated = untranslatedFallbacks.slice(0, MAX_UNTRANSLATED);
 
 if (jsonOut) {
   console.log(
     JSON.stringify(
       {
         missing,
+        untranslatedFallbacks: cappedUntranslated,
+        untranslatedTotal: untranslatedFallbacks.length,
         vicinityCandidates: cappedCandidates,
         vicinityTotal: vicinityCandidates.length,
         changedFiles,
@@ -421,6 +509,15 @@ if (jsonOut) {
   for (const m of missing) {
     console.log(
       `  - ${m.file}:${m.line} [${m.fn}] ${JSON.stringify(m.key)}${m.ctx ? ` (context: ${m.ctx})` : ""}`,
+    );
+  }
+  console.log(
+    `check-i18n-gaps: ${untranslatedFallbacks.length} untranslated FR fallbacks translated in other locales (${cappedUntranslated.length} shown)`,
+  );
+  for (const u of cappedUntranslated.slice(0, 40)) {
+    const locales = Object.keys(u.translatedIn).join(",");
+    console.log(
+      `  - [${u.section}] ${JSON.stringify(u.key)}${u.ctx ? ` (context: ${u.ctx})` : ""} (translated in: ${locales})`,
     );
   }
   console.log(
