@@ -51,12 +51,12 @@ jobs:
             git fetch origin i18n/fr-sync
             git checkout -B i18n/fr-sync FETCH_HEAD
             MERGE_BASE=$(git merge-base HEAD main)
-            git show "${MERGE_BASE}:src/lib/i18n/fr.json" > ../base-fr.json
-            cp src/lib/i18n/fr.json ../ours-fr.json
-            git show "${MERGE_BASE}:src/lib/i18n/es.json" > ../base-es.json 2>/dev/null || true
-            cp src/lib/i18n/es.json ../ours-es.json 2>/dev/null || true
-            git show "${MERGE_BASE}:src/lib/i18n/de.json" > ../base-de.json 2>/dev/null || true
-            cp src/lib/i18n/de.json ../ours-de.json 2>/dev/null || true
+            mkdir -p ../base-i18n ../ours-i18n
+            for f in src/lib/i18n/*.json; do
+              base_name=$(basename "$f")
+              git show "${MERGE_BASE}:$f" > "../base-i18n/$base_name" 2>/dev/null || rm -f "../base-i18n/$base_name"
+              cp "$f" "../ours-i18n/$base_name"
+            done
 
             if [ "$MERGE_BASE" != "$UPSTREAM_SHA" ]; then
               MERGE_OK=true
@@ -67,7 +67,7 @@ jobs:
                 echo "$CONFLICTS"
                 for f in $CONFLICTS; do
                   case "$f" in
-                    src/lib/i18n/fr.json|src/lib/i18n/es.json|src/lib/i18n/de.json|scripts/name-lookups.json|scripts/text-comparisons.json)
+                    src/lib/i18n/*.json|scripts/name-lookups.json|scripts/text-comparisons.json)
                       git checkout --theirs -- "$f"
                       ;;
                     *)
@@ -77,22 +77,16 @@ jobs:
                   esac
                 done
               fi
-              git checkout main -- src/lib/i18n/fr.json src/lib/i18n/es.json src/lib/i18n/de.json scripts/name-lookups.json scripts/text-comparisons.json 2>/dev/null || true
+              git checkout main -- 'src/lib/i18n/*.json' scripts/name-lookups.json scripts/text-comparisons.json 2>/dev/null || true
               npm install --no-save typescript
-              node ../automation/scripts/apply-i18n-delta.mjs --three-way ../base-fr.json ../ours-fr.json ../base-es.json ../ours-es.json ../base-de.json ../ours-de.json
-              git add src/lib/i18n/fr.json src/lib/i18n/es.json scripts/name-lookups.json scripts/text-comparisons.json
-              if [ -f "src/lib/i18n/de.json" ]; then
-                git add src/lib/i18n/de.json
-              fi
+              node ../automation/scripts/apply-i18n-delta.mjs --three-way ../base-i18n ../ours-i18n
+              git add 'src/lib/i18n/*.json' scripts/name-lookups.json scripts/text-comparisons.json
               git commit --no-edit -m "Merge upstream/main (${UPSTREAM_SHA:0:9}) into i18n/fr-sync"
               git push origin i18n/fr-sync
             else
-              node ../automation/scripts/apply-i18n-delta.mjs --upstream-only src/lib/i18n/fr.json src/lib/i18n/es.json src/lib/i18n/de.json
-              if ! git diff --quiet src/lib/i18n/es.json src/lib/i18n/de.json 2>/dev/null; then
-                git add src/lib/i18n/es.json
-                if [ -f "src/lib/i18n/de.json" ]; then
-                  git add src/lib/i18n/de.json
-                fi
+              node ../automation/scripts/apply-i18n-delta.mjs --upstream-only src/lib/i18n
+              if ! git diff --quiet 'src/lib/i18n/*.json' 2>/dev/null; then
+                git add 'src/lib/i18n/*.json'
                 git commit -m "i18n: backfill catalog parity on i18n/fr-sync"
                 git push origin i18n/fr-sync
               fi
