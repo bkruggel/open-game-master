@@ -1,3 +1,4 @@
+import { requestT } from "@/lib/request-locale";
 import { readiedReleaseFor } from "@/lib/dm/readied-release";
 import { noteRun } from "@/lib/dm/mt-fb-charge";
 import { endShadowInvisibility } from "@/lib/dm/one-with-shadows";
@@ -52,7 +53,6 @@ import { refuseDuringBreak } from "@/lib/dm/table-break";
 import { swallowWalk } from "@/lib/dm/swallow";
 import { beginHeldTurnOf, enemiesAhead, heldTurnLine } from "@/lib/dm/held-turn";
 import { heldMoveLine } from "@/lib/dm/turn-hold";
-import { requestT } from "@/lib/request-locale";
 
 export const runtime = "nodejs";
 
