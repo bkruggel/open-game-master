@@ -1,0 +1,260 @@
+{
+  "messages": {
+    "Fan-made": "Créé par des fans",
+    "The GM replied in English, so that narration is not shown. Rolls and changes from this turn still stand.": "Le MJ a répondu en anglais, donc cette narration n’est pas affichée. Les jets et les changements de ce tour restent valides.",
+    "A GM personality also sets the narrator's voice, except at a table in another language Kokoro has voices of its own for{tail}. Lines and veils are separated by commas.": "Une personnalité de MJ définit aussi la voix du narrateur, sauf à une table dans une autre langue pour laquelle Kokoro dispose de ses propres voix{tail}. Les lignes et les voiles sont séparés par des virgules.",
+    "Share online and friends anywhere can join with the link below.": "Partage en ligne et tes amis pourront rejoindre de n’importe où grâce au lien ci-dessous.",
+    "Menu": "Menu",
+    "Back home": "Retour à l’accueil",
+    "Home": "Accueil",
+    "Close settings": "Fermer les paramètres",
+    "User guide": "Guide d’utilisation",
+    "Close the guide": "Fermer le guide",
+    "Add a server": "Ajouter un serveur",
+    "Begin your world": "Crée ton monde",
+    "Start playing": "Commencer à jouer",
+    "Story AI for this device's world": "IA narrative pour le monde de cet appareil",
+    "No AI": "Sans IA",
+    "Your OpenAI API key": "Ta clé API OpenAI",
+    "An agent you already have": "Un agent que tu possèdes déjà",
+    "Local AI on this machine": "IA locale sur cette machine",
+    "Pick your storyteller": "Choisis ton conteur",
+    "Could not change the app language.": "Impossible de changer la langue de l’application.",
+    "Your world on this computer": "Ton monde sur cet ordinateur",
+    "This computer": "Cet ordinateur",
+    "Hide offline": "Masquer hors ligne",
+    "Campaign settings": "Paramètres de la campagne",
+    "Start adventure": "Lancer l’aventure",
+    "Server language": "Langue du serveur",
+    "No": "Non",
+    "Import": "Importer",
+    "Filter": "Filtrer",
+    "Start session": "Lancer la session",
+    "Dice tray": "Piste à dés",
+    "Difficulty Class": "Degré de difficulté",
+    "Start combat": "Lancer le combat",
+    "End combat": "Terminer le combat",
+    "Next turn": "Tour suivant",
+    "Movement": "Déplacement",
+    "Distance": "Distance",
+    "Short rest": "Repos court",
+    "Long rest": "Repos long",
+    "Rest": "Repos",
+    "Maximum hit points": "Points de vie maximum",
+    "Armour class": "Classe d’armure",
+    "Armor Class": "Classe d’armure",
+    "Character sheet": "Feuille de personnage",
+    "Inventory": "Inventaire",
+    "Currency": "Monnaie",
+    "Acrobatics": "Acrobaties",
+    "Animal Handling": "Dressage",
+    "Arcana": "Arcanes",
+    "Athletics": "Athlétisme",
+    "Insight": "Perspicacité",
+    "Intimidation": "Intimidation",
+    "Medicine": "Médecine",
+    "Performance": "Représentation",
+    "Persuasion": "Persuasion",
+    "Survival": "Survie",
+    "Barbarian": "Barbare",
+    "Bard": "Barde",
+    "Cleric": "Clerc",
+    "Druid": "Druide",
+    "Fighter": "Guerrier",
+    "Monk": "Moine",
+    "Paladin": "Paladin",
+    "Ranger": "Rôdeur",
+    "Rogue": "Roublard",
+    "Sorcerer": "Ensorceleur",
+    "Warlock": "Occultiste",
+    "Wizard": "Magicien",
+    "Human": "Humain",
+    "Elf": "Elfe",
+    "Dwarf": "Nain",
+    "Gnome": "Gnome",
+    "Dragonborn": "Drakéide",
+    "Tiefling": "Tieffelin",
+    "Half-Elf": "Demi-elfe",
+    "Half-Orc": "Demi-orque",
+    "NPCs": "PNJ",
+    "Fog of war": "Brouillard de guerre",
+    "Tokens": "Pions",
+    "Select": "Sélectionner",
+    "Pan": "Déplacer la vue",
+    "Centre map": "Centrer la carte",
+    "Chapter": "Chapitre",
+    "Logs": "Journaux",
+    "Handouts": "Aides de jeu",
+    "World map": "Carte du monde",
+    "Settings saved.": "Paramètres enregistrés.",
+    "What does {character} do?": "Que fait {character} ?",
+    "Playing as {name}": "Tu joues {name}",
+    "My dice: {label}": "Mes dés : {label}",
+    "Natural 1!": "1 naturel !",
+    "contest": "opposition"
+  },
+  "contexts": {
+    "autumn": {
+      "calendar.season": "automne"
+    },
+    "summer": {
+      "calendar.season": "été"
+    },
+    "spring": {
+      "calendar.season": "printemps"
+    },
+    "winter": {
+      "calendar.season": "hiver"
+    },
+    "night": {
+      "calendar.dayPart": "nuit"
+    },
+    "evening": {
+      "calendar.dayPart": "soirée"
+    },
+    "afternoon": {
+      "calendar.dayPart": "après-midi"
+    },
+    "midday": {
+      "calendar.dayPart": "midi"
+    },
+    "morning": {
+      "calendar.dayPart": "matin"
+    },
+    "before dawn": {
+      "calendar.dayPart": "avant l’aube"
+    },
+    "deep night": {
+      "calendar.dayPart": "nuit profonde"
+    },
+    "Arrange the table": {
+      "tour": "Organiser la table"
+    },
+    "Waiting on you": {
+      "tour": "En attente de toi"
+    },
+    "ready": {
+      "table.lobby.readyBadge": "prêt"
+    },
+    "Month": {
+      "calendar.add": "Mois"
+    },
+    "Moons": {
+      "calendar.add": "Lunes"
+    },
+    "Festival": {
+      "calendar.add": "Festival"
+    },
+    "Remove {title}": {
+      "calendar.event": "Supprimer {title}"
+    },
+    "You run the table": {
+      "tour": "Tu mènes la table"
+    },
+    "You narrate in your own words; the app keeps the sheets, the dice, the maps and the record straight underneath you. This tour shows your console. Replay it any time from Help.": {
+      "tour": "Tu racontes l’histoire avec tes propres mots ; l’application garde les feuilles, les dés, les cartes et le journal en ordre en coulisses. Cette visite présente ta console. Tu peux la relancer à tout moment depuis Aide."
+    },
+    "Narrate and OOC": {
+      "tour": "Narration et hors-jeu"
+    },
+    "Narrate writes into the story as the Game Master. OOC is table talk. Player actions arrive as intents for you to answer. Type @ to pick a name: your whole cast is offered, and anyone the table has not met yet is marked.": {
+      "tour": "Narration écrit dans l’histoire en tant que Maître du jeu. Hors-jeu sert aux discussions autour de la table. Les actions des joueurs arrivent sous forme d’intentions auxquelles répondre. Tape @ pour choisir un nom : toute ta distribution est proposée, et les personnages que la table n’a pas encore rencontrés sont signalés."
+    },
+    "Your console": {
+      "tour": "Ta console"
+    },
+    "Only the GM seats have this tab. It holds the floor, the story beats, the hand-over switches when an assistant is on, the queue of intents waiting on you, and every tool underneath.": {
+      "tour": "Seuls les sièges de MJ ont cet onglet. Il regroupe la prise de parole, les temps forts de l’histoire, les boutons de relais lorsqu’un assistant est actif, la file d’intentions en attente de ta réponse et tous les outils en dessous."
+    },
+    "Who may act": {
+      "tour": "Qui peut agir"
+    },
+    "Open the floor to everyone or hold it while you set a scene. During a fight the initiative order holds it for you.": {
+      "tour": "Ouvre la parole à tout le monde ou garde-la pendant que tu plantes le décor. Pendant un combat, l’ordre d’initiative s’en charge pour toi."
+    },
+    "Write down what happened": {
+      "tour": "Note ce qui s’est passé"
+    },
+    "Because you narrate out loud, jot a line or two here every so often. Beats are what chapter summaries, recaps and the exported story are built from. Draft it for me writes one from the recent play.": {
+      "tour": "Comme tu racontes à voix haute, note une ligne ou deux ici de temps en temps. Les temps forts servent à générer les résumés de chapitre, les récapitulatifs et l’histoire exportée. Rédige-le pour moi en écrit un à partir des événements récents."
+    },
+    "Hand it over": {
+      "tour": "Passe le relais"
+    },
+    "Let the assistant take the monsters' turn, or cover the table for a counted stretch of answers while you step away.": {
+      "tour": "Laisse l’assistant jouer le tour des monstres, ou tenir la table pendant un nombre défini de réponses si tu t’absentes."
+    },
+    "Player actions that need a ruling gather here. What should I press? suggests the tool and fills it in.": {
+      "tour": "Les actions des joueurs qui demandent une décision se rassemblent ici. Sur quoi dois-je appuyer ? suggère l’outil adapté et le préremplit."
+    },
+    "Your tools": {
+      "tour": "Tes outils"
+    },
+    "Assist for stat blocks, DCs and odds. Combat, Party, World, Social, Story and Table for every ruling the engine can apply. Maps, Cast, Bestiary, Storyboard and Tables for prep.": {
+      "tour": "Assistance pour les blocs de statistiques, les DD et les probabilités. Combat, Groupe, Monde, Social, Histoire et Table pour chaque décision que le moteur peut appliquer. Cartes, Distribution, Bestiaire, Scénario et Tables pour la préparation."
+    },
+    "The world, at the table": {
+      "tour": "Le monde, à la table"
+    },
+    "Whoever runs the story has this tab: the campaign's own copy of its WorldForge world, so a change here stays at this table. Reveal to the party turns a secret into lore the players read, and the GM can put it on every screen as a handout. An Atlas map reaches the players' Map tab only once you show it to the party.": {
+      "tour": "La personne qui mène l’histoire dispose de cet onglet : la copie propre à la campagne de son monde WorldForge, afin que toute modification reste à cette table. Révéler au groupe transforme un secret en savoir lisible par les joueurs, et le MJ peut l’afficher sur chaque écran comme aide de jeu. Une carte de l’Atlas n’apparaît dans l’onglet Carte des joueurs qu’une fois montrée au groupe."
+    },
+    "The party at a glance": {
+      "tour": "Le groupe en un coup d’œil"
+    },
+    "Every hero's face, hit points and class, down the left of the table, the one whose turn it is glowing. Select a card to open the party.": {
+      "tour": "Le portrait, les points de vie et la classe de chaque héros s’affichent à gauche de la table, avec une lueur sur celui dont c’est le tour. Sélectionne une carte pour ouvrir le groupe."
+    },
+    "Whose turn it is": {
+      "tour": "À qui le tour"
+    },
+    "During a fight the turn order runs along the top bar, with whoever is acting lit in gold. Select a face to open the party.": {
+      "tour": "Pendant un combat, l’ordre des tours défile dans la barre supérieure, et le personnage actif brille en doré. Sélectionne un portrait pour ouvrir le groupe."
+    },
+    "The party": {
+      "tour": "Le groupe"
+    },
+    "Sheets, hit points and conditions for everyone, and during combat the initiative order you can reorder.": {
+      "tour": "Feuilles, points de vie et états de tout le monde, et pendant le combat l’ordre d’initiative que tu peux réorganiser."
+    },
+    "Maps and the board": {
+      "tour": "Cartes et plateau"
+    },
+    "The scene map and the overworld. While a fight with a map is running, the battle board takes the middle of a wide screen with the chronicle beside it, or its own tab on a phone. Enlarge spreads the board across the whole screen with the chronicle and a box to keep narrating on its left, and the turn order down its right.": {
+      "tour": "La carte de scène et la carte du monde. Lorsqu’un combat avec carte est en cours, le plateau tactique occupe le centre sur grand écran avec la chronique à côté, ou son propre onglet sur téléphone. Agrandir étend le plateau sur tout l’écran avec la chronique et une zone pour continuer à raconter à gauche, et l’ordre des tours à droite."
+    },
+    "Board or story": {
+      "tour": "Plateau ou histoire"
+    },
+    "While a fight with a map is on, this switch picks what fills the middle of the table: the board with the chronicle beside it, or the story as usual with the board in its tab. This browser remembers your choice.": {
+      "tour": "Lorsqu’un combat avec carte est en cours, ce sélecteur choisit ce qui occupe le centre de la table : le plateau avec la chronique à côté, ou l’histoire comme d’habitude avec le plateau dans son onglet. Ce navigateur mémorise ton choix."
+    },
+    "On a wide screen this menu lets you move and resize the panels: drag the lines between them, give a tab such as Party, Story or Notes a pane of its own so several show at once, float one over the table or maximize it. Lock keeps it as it is, Reset brings back this arrangement. Only this browser keeps it; nothing changes for anyone else.": {
+      "tour": "Sur grand écran, ce menu te permet de déplacer et redimensionner les panneaux : fais glisser les séparateurs entre eux, donne à un onglet comme Groupe, Histoire ou Notes son propre volet pour en afficher plusieurs à la fois, fais-en flotter un au-dessus de la table ou agrandis-le. Verrouiller conserve cette disposition, Réinitialiser rétablit l’agencement d’origine. Seul ce navigateur la garde en mémoire ; rien ne change pour les autres."
+    },
+    "Whispers": {
+      "tour": "Chuchotements"
+    },
+    "Private lines to and from each player: a secret only one of them learns, or a question they did not want to ask aloud.": {
+      "tour": "Messages privés avec chaque joueur : un secret que seul l’un d’eux découvre, ou une question qu’il ne voulait pas poser à voix haute."
+    },
+    "The table's settings": {
+      "tour": "Les paramètres de la table"
+    },
+    "Settings holds everything this table can switch, in the campaign creator's named groups, beside the campaign's details and the Story AI. A change applies to everyone the moment you make it; the search finds a setting by its name.": {
+      "tour": "Paramètres regroupe tout ce que cette table peut ajuster, dans les catégories du créateur de campagne, aux côtés des détails de la campagne et de l’IA narrative. Chaque changement s’applique immédiatement à tout le monde ; la recherche permet de trouver un paramètre par son nom."
+    },
+    "Every other tab": {
+      "tour": "Tous les autres onglets"
+    },
+    "On a phone the bar keeps your console and the tabs you use most. More lists the rest, the map, notes and settings among them, and lights up when one of them is waiting on you.": {
+      "tour": "Sur téléphone, la barre garde ta console et tes onglets les plus utilisés. Plus liste le reste — carte, notes et paramètres — et s’allume quand l’un d’eux attend une action de ta part."
+    },
+    "Help and the way home": {
+      "tour": "Aide et retour à l’accueil"
+    },
+    "Help explains every button and replays this tour. On a phone it shares the table menu with narration, sound and the rulebook. The account menu beside it holds settings, log out and, inside the app, the way back to its home screen.": {
+      "tour": "Aide explique chaque bouton et relance cette visite. Sur téléphone, elle partage le menu de table avec la narration, le son et le livre de règles. Le menu du compte à côté contient les paramètres, la déconnexion et, dans l’application, le retour à l’écran d’accueil."
+    }
+  }
+}
