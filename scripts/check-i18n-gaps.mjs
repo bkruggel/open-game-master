@@ -41,6 +41,30 @@ const otherLocales = fs
     data: JSON.parse(fs.readFileSync(path.join(I18N_DIR, file), "utf8")),
   }));
 
+// Valid French cognates / established tabletop borrowings that legitimately
+// match their English source strings in fr.json.
+const FR_COGNATE_ALLOWLIST = new Set([
+  "Dark fantasy",
+  "dark fantasy",
+  "Second type",
+  "Rage +{bonus}.",
+  "ComfyUI (local)",
+  "Kokoro-FastAPI (local)",
+  "Initiative, round {n}",
+  "torture, gore",
+  "Lore, religion",
+  "Lore, culture",
+  "{count} faction\u0000{count} factions",
+  "{count} round\u0000{count} rounds",
+  "{count} minute\u0000{count} minutes",
+  "{count} table\u0000{count} tables",
+  "{count} trace\u0000{count} traces",
+  "({count} rd)\u0000({count} rd)",
+  "{count} action\u0000{count} actions",
+  "Faction\u0000Factions",
+  "{count} charge\u0000{count} charges",
+]);
+
 const missing = [];
 const untranslatedFallbacks = [];
 const vicinityCandidates = [];
@@ -173,6 +197,7 @@ function scanUntranslatedFallbacks() {
 
   for (const [key, frVal] of Object.entries(fr.messages ?? {})) {
     if (frVal !== key) continue;
+    if (FR_COGNATE_ALLOWLIST.has(key)) continue;
     if (!isLikelyTranslatablePhrase(key)) continue;
     const translatedIn = {};
     for (const loc of otherLocales) {
@@ -190,6 +215,7 @@ function scanUntranslatedFallbacks() {
     if (!ctxMap || typeof ctxMap !== "object") continue;
     for (const [ctx, frVal] of Object.entries(ctxMap)) {
       if (frVal !== key) continue;
+      if (FR_COGNATE_ALLOWLIST.has(key)) continue;
       if (!isLikelyTranslatablePhrase(key)) continue;
       const translatedIn = {};
       for (const loc of otherLocales) {
@@ -206,6 +232,7 @@ function scanUntranslatedFallbacks() {
 
   for (const [key, frVal] of Object.entries(fr.plurals ?? {})) {
     if (!Array.isArray(frVal) || frVal.length !== 2) continue;
+    if (FR_COGNATE_ALLOWLIST.has(key)) continue;
     const [singular, plural] = key.split("\u0000");
     if (frVal[0] !== singular || frVal[1] !== (plural ?? singular)) continue;
     const translatedIn = {};
