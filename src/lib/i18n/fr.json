@@ -136,6 +136,7 @@
     "Rules reference": "Référence des règles",
     "Terms of service": "Conditions d’utilisation",
     "Privacy policy": "Politique de confidentialité",
+    "Star on GitHub": "Mettre une étoile sur GitHub",
     "Licenses and attribution": "Licences et attributions",
     "Kept on this device. The board and its canvases draw at their own size whatever the scale.": "Conservé sur cet appareil. Le plateau et ses canevas se dessinent à leur propre taille, quelle que soit l’échelle.",
     "Theme": "Thème",
@@ -237,6 +238,8 @@
     "Number outline": "Contour des chiffres",
     "Outline colour": "Couleur du contour",
     "Outline the numbers": "Dessiner le contour des chiffres",
+    "These numbers get an outline anyway, so they can be read.": "Ces chiffres gardent un contour pour rester lisibles.",
+    "This outline is too close to the number colour to see, so the dice leave it out.": "Ce contour est trop proche de la couleur des chiffres pour se voir, les dés ne le dessinent donc pas.",
     "Pattern": "Motif",
     "Finish": "Finition",
     "The 3D preview needs WebGL. Your choices still apply at the table.": "L’aperçu 3D nécessite WebGL. Tes choix restent appliqués à la table.",
@@ -7401,7 +7404,7 @@
     "Sky": "Ciel",
     "Yours to invent": "À toi de les inventer",
     "weather table": "table météo",
-    "The Game Master writes the story in this language, and the server reads the story and your messages in it. The app and the rulebook read French, Spanish and German; the rules reference reads French. Any language but English needs a multilingual embedding model on the server (EMBEDDING_MODEL in the README).": "Le Maître du jeu écrit l’histoire dans cette langue, et le serveur lit le récit et tes messages dans celle-ci. L’application et le livre de règles s’affichent en français, en espagnol et en allemand ; la référence des règles, en français. Toute langue autre que l’anglais exige un modèle d’embedding multilingue sur le serveur (EMBEDDING_MODEL dans le README).",
+    "The Game Master writes the story in this language, and the server reads the story and your messages in it. The app and the rulebook read French, Spanish, German and Simplified Chinese; the rules reference reads French. Any language but English needs a multilingual embedding model on the server (EMBEDDING_MODEL in the README).": "Le Maître du jeu écrit l’histoire dans cette langue, et le serveur lit le récit et tes messages dans celle-ci. L’application et le livre de règles s’affichent en français, en espagnol, en allemand et en chinois simplifié ; la référence des règles, en français. Toute langue autre que l’anglais exige un modèle d’embedding multilingue sur le serveur (EMBEDDING_MODEL dans le README).",
     "The Storyteller": "Le Conteur",
     "Warm, generous, sweeping.": "Chaleureux, généreux, grandiose.",
     "The Referee": "L’Arbitre",
@@ -8618,6 +8621,28 @@
     "add your Intelligence modifier to a save that fails": "ajouter ton modificateur d’Intelligence à un jet de sauvegarde qui échoue",
     "add 2d4 to your save if it fails": "ajouter 2d4 à ta sauvegarde si elle échoue",
     "is deciding whether to use {feature}": "décide s’il utilise {feature}",
+    "{who} is about to attack.": "{who} est sur le point d’attaquer.",
+    "{who} is about to attack {target}.": "{who} est sur le point d’attaquer {target}.",
+    "{who} is about to make an attack roll.": "{who} est sur le point de faire un jet d’attaque.",
+    "{who} is about to make a saving throw.": "{who} est sur le point de faire un jet de sauvegarde.",
+    "{who} is about to make a saving throw against {source}.": "{who} est sur le point de faire un jet de sauvegarde contre {source}.",
+    "{count} creatures are about to make saving throws.": "{count} créatures sont sur le point de faire des jets de sauvegarde.",
+    "{count} creatures are about to make saving throws against {source}.": "{count} créatures sont sur le point de faire des jets de sauvegarde contre {source}.",
+    "{count} characters are about to make saving throws.": "{count} personnages sont sur le point de faire des jets de sauvegarde.",
+    "{count} characters are about to make saving throws against {source}.": "{count} personnages sont sur le point de faire des jets de sauvegarde contre {source}.",
+    "{who} is about to make an ability check.": "{who} est sur le point de faire un test de caractéristique.",
+    "{count} characters are about to make ability checks.": "{count} personnages sont sur le point de faire des tests de caractéristique.",
+    "{who} is about to cast {spell} at {targets}.": "{who} est sur le point de lancer {spell} sur {targets}.",
+    "{who} is about to roll a saving throw.": "{who} est sur le point de lancer un jet de sauvegarde.",
+    "{who} is about to roll a skill check.": "{who} est sur le point de lancer un test de compétence.",
+    "{who} is about to roll an ability check.": "{who} est sur le point de lancer un test de caractéristique.",
+    "{leaving}'s turn is ending: {who} is about to make a saving throw.": "Le tour de {leaving} se termine : {who} est sur le point de faire un jet de sauvegarde.",
+    "{leaving}'s turn is ending: {count} creatures are about to make saving throws.": "Le tour de {leaving} se termine : {count} créatures sont sur le point de faire des jets de sauvegarde.",
+    "{who} is about to take a legendary action.": "{who} est sur le point d’effectuer une action légendaire.",
+    "{who} is about to move.": "{who} est sur le point de se déplacer.",
+    "{who} is casting {spell}.": "{who} lance {spell}.",
+    "Your turn is ending: it passes once {who} has answered the roll it brings.": "Ton tour se termine : il passera dès que {who} aura répondu au jet qu’il entraîne.",
+    "The turn is ending: it passes once {who} has answered the roll it brings.": "Le tour se termine : il passera dès que {who} aura répondu au jet qu’il entraîne.",
     "Go ahead": "Poursuivre",
     "Whose roll it answers": "Quel jet la réponse règle",
     "Whose roll:": "Le jet de :",
@@ -10746,6 +10771,10 @@
     "Black glass, magenta and cyan tube signs, and brushed steel.": "Verre noir, enseignes au néon magenta et cyan, et acier brossé.",
     "Roll-cage tube, tyre tread and chain: the desert road by day, the convoy's fires by night.": "Arceau d’acier, pneus crantés et chaînes : la route du désert le jour, les feux du convoi la nuit.",
     "Dark walnut, polished brass, and green baize by gaslight.": "Noyer sombre, laiton poli et feutre vert à la lueur du gaz.",
+    "Lightning bottled in glass, between coils of copper wire.": "La foudre mise en bouteille, entre des bobines de fil de cuivre.",
+    "Black lacquer and nickel, light through the blinds, and one red rose.": "Laque noire et nickel, la lumière à travers les stores, et une seule rose rouge.",
+    "Dark house timber crowded with bloodshot eyes, faces screaming through nailed black cloth, and faded rose wallpaper.": "Boiseries sombres couvertes d’yeux injectés de sang, visages qui hurlent sous un drap noir cloué, et papier peint aux roses fanées.",
+    "Black cloth, tallow candles, and a rope of dead arms clutching screaming skulls with sickly green fire in their eyes.": "Drap noir, chandelles de suif et une corde de bras morts agrippés à des crânes hurlants, un feu vert et blafard dans les orbites.",
     "Rolls {expression}": "Jet de {expression}",
     "{duration} passes:": "{duration} s’écoule :",
     "{duration} passes.": "{duration} s’écoule.",
@@ -10770,7 +10799,6 @@
     "I end my turn.": "Je termine mon tour.",
     "An unconfirmed item was not added to the inventory.": "Un objet non confirmé n’a pas été ajouté à l’inventaire.",
     "The item still awaits your confirmation.": "L’objet attend toujours ta confirmation.",
-    "The GM replied in English, so that narration is not shown. Rolls and changes from this turn still stand.": "Le MJ a répondu en anglais, ce récit n’est donc pas affiché. Les jets et les changements de ce tour restent valables.",
     "Quest log (saved state)": "Journal de quêtes (état enregistré)",
     "No quests in the party log.": "Aucune quête dans le journal du groupe.",
     "No open quests in the party log.": "Aucune quête en cours dans le journal du groupe.",
@@ -12044,6 +12072,18 @@
     },
     "Gaslight": {
       "appearance.theme.gaslight": "Bec de gaz"
+    },
+    "Galvanic": {
+      "appearance.theme.galvanic": "Galvanique"
+    },
+    "Noir": {
+      "appearance.theme.noir": "Film noir"
+    },
+    "Haunted Manor": {
+      "appearance.theme.manor": "Manoir hanté"
+    },
+    "Ossuary": {
+      "appearance.theme.ossuary": "Ossuaire"
     },
     "Light": {
       "appearance.brightness.light": "Clair"

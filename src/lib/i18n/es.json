@@ -136,6 +136,7 @@
     "Rules reference": "Referencia de reglas",
     "Terms of service": "Términos de servicio",
     "Privacy policy": "Política de privacidad",
+    "Star on GitHub": "Dar una estrella en GitHub",
     "Licenses and attribution": "Licencias y atribución",
     "Kept on this device. The board and its canvases draw at their own size whatever the scale.": "Se guarda en este dispositivo. El tablero y sus lienzos se dibujan a su propio tamaño, sea cual sea la escala.",
     "Theme": "Tema",
@@ -237,6 +238,8 @@
     "Number outline": "Contorno de los números",
     "Outline colour": "Color del contorno",
     "Outline the numbers": "Contornear los números",
+    "These numbers get an outline anyway, so they can be read.": "Estos números llevan contorno de todos modos, para que se lean.",
+    "This outline is too close to the number colour to see, so the dice leave it out.": "Este contorno se parece demasiado al color de los números para verse, así que los dados lo omiten.",
     "Pattern": "Patrón",
     "Finish": "Acabado",
     "The 3D preview needs WebGL. Your choices still apply at the table.": "La vista previa 3D necesita WebGL. Tus elecciones se siguen aplicando en la mesa.",
@@ -7401,7 +7404,7 @@
     "Sky": "Cielo",
     "Yours to invent": "Para que los inventes tú",
     "weather table": "tabla del tiempo",
-    "The Game Master writes the story in this language, and the server reads the story and your messages in it. The app and the rulebook read French, Spanish and German; the rules reference reads French. Any language but English needs a multilingual embedding model on the server (EMBEDDING_MODEL in the README).": "El Game Master escribe la historia en este idioma, y el servidor lee la historia y tus mensajes en él. La aplicación y el reglamento se leen en francés, en español y en alemán; la referencia de reglas, en francés. Cualquier idioma que no sea el inglés necesita un modelo de embeddings multilingüe en el servidor (EMBEDDING_MODEL en el README).",
+    "The Game Master writes the story in this language, and the server reads the story and your messages in it. The app and the rulebook read French, Spanish, German and Simplified Chinese; the rules reference reads French. Any language but English needs a multilingual embedding model on the server (EMBEDDING_MODEL in the README).": "El Game Master escribe la historia en este idioma, y el servidor lee la historia y tus mensajes en él. La aplicación y el reglamento se leen en francés, en español, en alemán y en chino simplificado; la referencia de reglas, en francés. Cualquier idioma que no sea el inglés necesita un modelo de embeddings multilingüe en el servidor (EMBEDDING_MODEL en el README).",
     "The Storyteller": "El Narrador",
     "Warm, generous, sweeping.": "Cálido, generoso, grandioso.",
     "The Referee": "El Árbitro",
@@ -8618,6 +8621,28 @@
     "add your Intelligence modifier to a save that fails": "añadir tu modificador por Inteligencia a una salvación que falle",
     "add 2d4 to your save if it fails": "añadir 2d4 a tu salvación si falla",
     "is deciding whether to use {feature}": "está decidiendo si usar {feature}",
+    "{who} is about to attack.": "{who} está a punto de atacar.",
+    "{who} is about to attack {target}.": "{who} está a punto de atacar a {target}.",
+    "{who} is about to make an attack roll.": "{who} está a punto de hacer una tirada de ataque.",
+    "{who} is about to make a saving throw.": "{who} está a punto de hacer una tirada de salvación.",
+    "{who} is about to make a saving throw against {source}.": "{who} está a punto de hacer una tirada de salvación contra {source}.",
+    "{count} creatures are about to make saving throws.": "{count} criaturas están a punto de hacer tiradas de salvación.",
+    "{count} creatures are about to make saving throws against {source}.": "{count} criaturas están a punto de hacer tiradas de salvación contra {source}.",
+    "{count} characters are about to make saving throws.": "{count} personajes están a punto de hacer tiradas de salvación.",
+    "{count} characters are about to make saving throws against {source}.": "{count} personajes están a punto de hacer tiradas de salvación contra {source}.",
+    "{who} is about to make an ability check.": "{who} está a punto de hacer una prueba de característica.",
+    "{count} characters are about to make ability checks.": "{count} personajes están a punto de hacer pruebas de característica.",
+    "{who} is about to cast {spell} at {targets}.": "{who} está a punto de lanzar {spell} sobre {targets}.",
+    "{who} is about to roll a saving throw.": "{who} está a punto de realizar una tirada de salvación.",
+    "{who} is about to roll a skill check.": "{who} está a punto de realizar una prueba de habilidad.",
+    "{who} is about to roll an ability check.": "{who} está a punto de realizar una prueba de característica.",
+    "{leaving}'s turn is ending: {who} is about to make a saving throw.": "El turno de {leaving} termina: {who} está a punto de hacer una tirada de salvación.",
+    "{leaving}'s turn is ending: {count} creatures are about to make saving throws.": "El turno de {leaving} termina: {count} criaturas están a punto de hacer tiradas de salvación.",
+    "{who} is about to take a legendary action.": "{who} está a punto de realizar una acción legendaria.",
+    "{who} is about to move.": "{who} está a punto de moverse.",
+    "{who} is casting {spell}.": "{who} está lanzando {spell}.",
+    "Your turn is ending: it passes once {who} has answered the roll it brings.": "Tu turno está terminando: pasará cuando {who} haya respondido a la tirada que trae.",
+    "The turn is ending: it passes once {who} has answered the roll it brings.": "El turno está terminando: pasará cuando {who} haya respondido a la tirada que trae.",
     "Go ahead": "Adelante",
     "Whose roll it answers": "De quién es la tirada a la que responde",
     "Whose roll:": "De quién es la tirada:",
@@ -10746,6 +10771,10 @@
     "Black glass, magenta and cyan tube signs, and brushed steel.": "Vidrio negro, rótulos de tubo magenta y cian, y acero cepillado.",
     "Roll-cage tube, tyre tread and chain: the desert road by day, the convoy's fires by night.": "Tubos de jaula antivuelco, huellas de neumático y cadenas: la carretera del desierto de día, las hogueras del convoy de noche.",
     "Dark walnut, polished brass, and green baize by gaslight.": "Nogal oscuro, latón pulido y paño verde a la luz de gas.",
+    "Lightning bottled in glass, between coils of copper wire.": "El rayo embotellado en vidrio, entre bobinas de hilo de cobre.",
+    "Black lacquer and nickel, light through the blinds, and one red rose.": "Laca negra y níquel, la luz a través de las persianas y una sola rosa roja.",
+    "Dark house timber crowded with bloodshot eyes, faces screaming through nailed black cloth, and faded rose wallpaper.": "Madera oscura cubierta de ojos inyectados en sangre, rostros que gritan tras una tela negra clavada y papel pintado de rosas desvaídas.",
+    "Black cloth, tallow candles, and a rope of dead arms clutching screaming skulls with sickly green fire in their eyes.": "Paño negro, velas de sebo y una soga de brazos muertos que aferran calaveras que gritan, con un fuego verde enfermizo en los ojos.",
     "Rolls {expression}": "Tira {expression}",
     "{duration} passes:": "{duration} pasa:",
     "{duration} passes.": "{duration} pasa.",
@@ -10770,7 +10799,6 @@
     "I end my turn.": "Termino mi turno.",
     "An unconfirmed item was not added to the inventory.": "Un objeto sin confirmar no se añadió al inventario.",
     "The item still awaits your confirmation.": "El objeto aún está pendiente de tu confirmación.",
-    "The GM replied in English, so that narration is not shown. Rolls and changes from this turn still stand.": "El GM respondió en inglés, así que esa narración no se muestra. Las tiradas y los cambios de este turno siguen en pie.",
     "Quest log (saved state)": "Diario de misiones (estado guardado)",
     "No quests in the party log.": "No hay misiones en el diario del grupo.",
     "No open quests in the party log.": "No hay misiones abiertas en el diario del grupo.",
@@ -12044,6 +12072,18 @@
     },
     "Gaslight": {
       "appearance.theme.gaslight": "Luz de gas"
+    },
+    "Galvanic": {
+      "appearance.theme.galvanic": "Galvánico"
+    },
+    "Noir": {
+      "appearance.theme.noir": "Cine negro"
+    },
+    "Haunted Manor": {
+      "appearance.theme.manor": "Mansión encantada"
+    },
+    "Ossuary": {
+      "appearance.theme.ossuary": "Osario"
     },
     "Light": {
       "appearance.brightness.light": "Claro"

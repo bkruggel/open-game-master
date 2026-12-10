@@ -171,6 +171,7 @@
     "Rules reference": "Regelreferenz",
     "Terms of service": "Nutzungsbedingungen",
     "Privacy policy": "Datenschutzerklärung",
+    "Star on GitHub": "Auf GitHub einen Stern geben",
     "Licenses and attribution": "Lizenzen und Quellenangaben",
     "Kept on this device. The board and its canvases draw at their own size whatever the scale.": "Wird auf diesem Gerät gespeichert. Das Spielbrett und seine Zeichenflächen werden unabhängig von der Skalierung in ihrer eigenen Größe gezeichnet.",
     "Theme": "Design",
@@ -272,6 +273,8 @@
     "Number outline": "Zahlenumriss",
     "Outline colour": "Umrissfarbe",
     "Outline the numbers": "Zahlen umranden",
+    "These numbers get an outline anyway, so they can be read.": "Diese Zahlen bekommen trotzdem einen Umriss, damit sie lesbar sind.",
+    "This outline is too close to the number colour to see, so the dice leave it out.": "Dieser Umriss liegt zu nah an der Zahlenfarbe, um sichtbar zu sein, deshalb lassen die Würfel ihn weg.",
     "Pattern": "Muster",
     "Finish": "Oberfläche",
     "The 3D preview needs WebGL. Your choices still apply at the table.": "Die 3D-Vorschau benötigt WebGL. Deine Auswahl gilt trotzdem am Tisch.",
@@ -7429,7 +7432,7 @@
     "Sky": "Himmel",
     "Yours to invent": "Dir zum Erfinden überlassen",
     "weather table": "Wettertabelle",
-    "The Game Master writes the story in this language, and the server reads the story and your messages in it. The app and the rulebook read French, Spanish and German; the rules reference reads French. Any language but English needs a multilingual embedding model on the server (EMBEDDING_MODEL in the README).": "Der Spielleiter schreibt die Geschichte in dieser Sprache, und der Server liest die Geschichte und deine Nachrichten in ihr. Die App und das Regelbuch gibt es auf Französisch, Spanisch und Deutsch; die Regelreferenz auf Französisch. Jede andere Sprache als Englisch braucht ein mehrsprachiges Embedding-Modell auf dem Server (EMBEDDING_MODEL in der README).",
+    "The Game Master writes the story in this language, and the server reads the story and your messages in it. The app and the rulebook read French, Spanish, German and Simplified Chinese; the rules reference reads French. Any language but English needs a multilingual embedding model on the server (EMBEDDING_MODEL in the README).": "Der Spielleiter schreibt die Geschichte in dieser Sprache, und der Server liest die Geschichte und deine Nachrichten in ihr. Die App und das Regelbuch gibt es auf Französisch, Spanisch, Deutsch und vereinfachtem Chinesisch; die Regelreferenz auf Französisch. Jede andere Sprache als Englisch braucht ein mehrsprachiges Embedding-Modell auf dem Server (EMBEDDING_MODEL in der README).",
     "The Storyteller": "Der Geschichtenerzähler",
     "Warm, generous, sweeping.": "Warm, großzügig, ausladend.",
     "The Referee": "Der Schiedsrichter",
@@ -8646,6 +8649,28 @@
     "add your Intelligence modifier to a save that fails": "deinen Intelligenzmodifikator auf einen misslungenen Rettungswurf addieren",
     "add 2d4 to your save if it fails": "2d4 auf deinen Rettungswurf addieren, wenn er misslingt",
     "is deciding whether to use {feature}": "entscheidet, ob {feature} eingesetzt wird",
+    "{who} is about to attack.": "{who} greift gleich an.",
+    "{who} is about to attack {target}.": "{who} greift gleich {target} an.",
+    "{who} is about to make an attack roll.": "{who} macht gleich einen Angriffswurf.",
+    "{who} is about to make a saving throw.": "{who} macht gleich einen Rettungswurf.",
+    "{who} is about to make a saving throw against {source}.": "{who} macht gleich einen Rettungswurf gegen {source}.",
+    "{count} creatures are about to make saving throws.": "{count} Kreaturen machen gleich Rettungswürfe.",
+    "{count} creatures are about to make saving throws against {source}.": "{count} Kreaturen machen gleich Rettungswürfe gegen {source}.",
+    "{count} characters are about to make saving throws.": "{count} Charaktere machen gleich Rettungswürfe.",
+    "{count} characters are about to make saving throws against {source}.": "{count} Charaktere machen gleich Rettungswürfe gegen {source}.",
+    "{who} is about to make an ability check.": "{who} macht gleich einen Attributswurf.",
+    "{count} characters are about to make ability checks.": "{count} Charaktere machen gleich Attributswürfe.",
+    "{who} is about to cast {spell} at {targets}.": "{who} wirkt gleich {spell} auf {targets}.",
+    "{who} is about to roll a saving throw.": "{who} würfelt gleich einen Rettungswurf.",
+    "{who} is about to roll a skill check.": "{who} würfelt gleich einen Fertigkeitswurf.",
+    "{who} is about to roll an ability check.": "{who} würfelt gleich einen Attributswurf.",
+    "{leaving}'s turn is ending: {who} is about to make a saving throw.": "Der Zug von {leaving} endet: {who} macht gleich einen Rettungswurf.",
+    "{leaving}'s turn is ending: {count} creatures are about to make saving throws.": "Der Zug von {leaving} endet: {count} Kreaturen machen gleich Rettungswürfe.",
+    "{who} is about to take a legendary action.": "{who} führt gleich eine legendäre Aktion aus.",
+    "{who} is about to move.": "{who} bewegt sich gleich.",
+    "{who} is casting {spell}.": "{who} wirkt {spell}.",
+    "Your turn is ending: it passes once {who} has answered the roll it brings.": "Dein Zug endet: Er geht weiter, sobald {who} auf den Wurf geantwortet hat, den er mit sich bringt.",
+    "The turn is ending: it passes once {who} has answered the roll it brings.": "Der Zug endet: Er geht weiter, sobald {who} auf den Wurf geantwortet hat, den er mit sich bringt.",
     "Go ahead": "Los geht's",
     "Whose roll it answers": "Auf wessen Wurf es antwortet",
     "Whose roll:": "Wessen Wurf:",
@@ -10774,6 +10799,10 @@
     "Black glass, magenta and cyan tube signs, and brushed steel.": "Schwarzes Glas, magentafarbene und cyanfarbene Leuchtröhrenschilder und gebürsteter Stahl.",
     "Roll-cage tube, tyre tread and chain: the desert road by day, the convoy's fires by night.": "Überrollkäfig-Rohre, Reifenprofil und Kette: die Wüstenstraße bei Tag, die Feuer des Konvois bei Nacht.",
     "Dark walnut, polished brass, and green baize by gaslight.": "Dunkles Nussbaumholz, polierte Messingteile und grünes Tuch bei Gaslicht.",
+    "Lightning bottled in glass, between coils of copper wire.": "Blitze in Glas gefangen, zwischen Spulen aus Kupferdraht.",
+    "Black lacquer and nickel, light through the blinds, and one red rose.": "Schwarzer Lack und Nickel, Licht durch die Jalousien und eine einzige rote Rose.",
+    "Dark house timber crowded with bloodshot eyes, faces screaming through nailed black cloth, and faded rose wallpaper.": "Dunkles Holz voller blutunterlaufener Augen, Gesichter, die durch angenageltes schwarzes Tuch schreien, und verblichene Rosentapete.",
+    "Black cloth, tallow candles, and a rope of dead arms clutching screaming skulls with sickly green fire in their eyes.": "Schwarzes Tuch, Talgkerzen und ein Strang toter Arme, die schreiende Schädel umklammern, in deren Augen fahlgrünes Feuer brennt.",
     "Rolls {expression}": "Würfelt {expression}",
     "{duration} passes:": "{duration} vergehen:",
     "{duration} passes.": "{duration} vergeht.",
@@ -10798,7 +10827,6 @@
     "I end my turn.": "Ich beende meinen Zug.",
     "An unconfirmed item was not added to the inventory.": "Ein nicht bestätigter Gegenstand wurde nicht ins Inventar übernommen.",
     "The item still awaits your confirmation.": "Der Gegenstand wartet noch auf deine Bestätigung.",
-    "The GM replied in English, so that narration is not shown. Rolls and changes from this turn still stand.": "Der Spielleiter hat auf Englisch geantwortet, daher wird diese Erzählung nicht angezeigt. Würfe und Änderungen aus diesem Zug bleiben bestehen.",
     "Quest log (saved state)": "Questlog (gespeicherter Stand)",
     "No quests in the party log.": "Keine Aufträge im Questlog der Gruppe.",
     "No open quests in the party log.": "Keine offenen Aufträge im Questlog der Gruppe.",
@@ -12077,6 +12105,18 @@
     },
     "Gaslight": {
       "appearance.theme.gaslight": "Gaslicht"
+    },
+    "Galvanic": {
+      "appearance.theme.galvanic": "Galvanisch"
+    },
+    "Noir": {
+      "appearance.theme.noir": "Film noir"
+    },
+    "Haunted Manor": {
+      "appearance.theme.manor": "Spukhaus"
+    },
+    "Ossuary": {
+      "appearance.theme.ossuary": "Beinhaus"
     },
     "Light": {
       "appearance.brightness.light": "Hell"

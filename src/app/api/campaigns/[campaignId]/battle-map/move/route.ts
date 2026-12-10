@@ -53,6 +53,9 @@ import { refuseDuringBreak } from "@/lib/dm/table-break";
 import { swallowWalk } from "@/lib/dm/swallow";
 import { beginHeldTurnOf, enemiesAhead, heldTurnLine } from "@/lib/dm/held-turn";
 import { heldMoveLine } from "@/lib/dm/turn-hold";
+import { turnAllSpent } from "@/lib/dm/turn-spent";
+import { endOwnTurn } from "@/lib/dm/encounter-tools";
+import { requestDmTurn } from "@/lib/dm/loop";
 
 export const runtime = "nodejs";
 
@@ -95,6 +98,8 @@ const moveSchema = z.object({
 // and the turn's remaining speed budget are enforced here, and moving is
 // only allowed on an open floor or the player's own initiative turn.
 // Movement never wakes the DM; it reads fresh positions at its next turn.
+// The one exception is a walk that leaves the turn with nothing to spend,
+// which ends it (endSpentTurn below).
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ campaignId: string }> },
@@ -260,6 +265,26 @@ export async function POST(
       view.undoMove = { feet: step.feet };
     }
   };
+  // The walk that spends the last of the turn's movement, with its action and
+  // bonus action already gone, ends the turn as the End Turn button ends it
+  // (src/lib/dm/turn-spent.ts), and the GM wakes for whoever acts next. The
+  // walk can no longer be taken back once the turn has moved on.
+  const endSpentTurn = (): boolean => {
+    if (scene || readied || !campaign || !turnAllSpent(campaignId, sheet.id)) {
+      return false;
+    }
+    const ended = endOwnTurn(campaignId, user.id);
+    if (!ended) {
+      return false;
+    }
+    forgetMoves(encounter.id);
+    // Held for a watcher's stop, the GM's turn follows once the stop closes
+    // (src/lib/dm/turn-hold.ts), as after the button.
+    if (ended === true) {
+      requestDmTurn(campaignId);
+    }
+    return true;
+  };
   // Frightened: a jump may not carry them closer to what they fear either.
   const feared = scene ? [] : fearSourcesAt(map.id, sheet.conditions, sheet.conditionMeta as Record<string, ConditionMeta>);
   if (parsed.data.jump && campaign) {
@@ -280,8 +305,10 @@ export async function POST(
       leap.lasting || leap.opportunity.notes.length > 0 || leap.zoneEffects.length > 0 || Boolean(leap.opportunity.downedAt),
       { from: { x: token.x, y: token.y }, movedBefore: token.movedThisRound, carried: [], stood: null, feet: leap.jump.feet },
     );
+    const over = endSpentTurn();
     return Response.json({
-      view: leapt,
+      view: over ? buildPlayerMapView(campaignId, user.id, { enemyNumbers: capsFor(context).enemyNumbers }) : leapt,
+      ...(over ? { turnEnded: true } : {}),
       jump: leap.jump,
       ...(leap.opportunity.notes.length ? { opportunityAttacks: leap.opportunity.notes } : {}),
       ...(leap.zoneEffects.length ? { zoneEffects: leap.zoneEffects } : {}),
@@ -505,8 +532,10 @@ export async function POST(
     stood: stands ? { conditions: sheet.conditions, conditionMeta: sheet.conditionMeta } : null,
     feet: stepFeet(spend),
   });
+  const over = endSpentTurn();
   return Response.json({
-    view,
+    view: over ? buildPlayerMapView(campaignId, user.id, { enemyNumbers: capsFor(context).enemyNumbers }) : view,
+    ...(over ? { turnEnded: true } : {}),
     ...(released ? { released: true } : {}),
     ...(opportunity.notes.length ? { opportunityAttacks: opportunity.notes } : {}),
     ...(zoneEffects.length ? { zoneEffects } : {}),
