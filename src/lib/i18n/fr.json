@@ -12128,7 +12128,13 @@
     "Personality (optional)": "Personnalité (facultatif)",
     "Pick from the {background}'s suggestions or write your own.": "Choisis parmi les suggestions de {background} ou écris les tiennes.",
     "Pick from the suggestions or write your own.": "Choisis parmi les suggestions ou écris les tiennes.",
-    "Leave any of them blank. The party can read these, and you can change them later from your character sheet.": "Tu peux laisser n’importe quel champ vide. Le groupe peut les lire, et tu pourras les modifier plus tard depuis ta feuille de personnage."
+    "Leave any of them blank. The party can read these, and you can change them later from your character sheet.": "Tu peux laisser n’importe quel champ vide. Le groupe peut les lire, et tu pourras les modifier plus tard depuis ta feuille de personnage.",
+    "Lay on Hands": "Imposition des mains",
+    "Lay on Hands (HP pool)": "Imposition des mains (réserve de PV)",
+    "Great Weapon Fighting": "Arme à deux mains",
+    "Artificer": "Artificier",
+    "You prepare a small list and cast with Intelligence, using your tools as a focus. Your infusions matter as much as your spells.": "Tu prépares une petite liste et lances tes sorts avec l’Intelligence, en utilisant tes outils comme focaliseur. Tes infusions comptent autant que tes sorts.",
+    "Magical Tinkering": "Bricolage magique"
   },
   "contexts": {
     "Arcane": {
@@ -13253,6 +13259,741 @@
     },
     "Help explains every button and replays this tour. On a phone it shares the table menu with narration, sound and the rulebook. The account menu beside it holds settings, log out and, inside the app, the way back to its home screen.": {
       "tour": "Aide explique chaque bouton et relance cette visite. Sur téléphone, elle partage le menu de table avec la narration, le son et le livre de règles. Le menu du compte à côté contient les paramètres, la déconnexion et, dans l’application, le retour à l’écran d’accueil."
+    },
+    "Archery": {
+      "builder.fightingStyle.name": "Archerie"
+    },
+    "+2 to attack rolls with ranged weapons.": {
+      "builder.fightingStyle.description": "+2 aux jets d’attaque avec les armes à distance."
+    },
+    "Defense": {
+      "builder.fightingStyle.name": "Défense"
+    },
+    "+1 AC while wearing armor.": {
+      "builder.fightingStyle.description": "+1 à la CA lorsque tu portes une armure."
+    },
+    "Dueling": {
+      "builder.fightingStyle.name": "Duel"
+    },
+    "+2 damage with a one-handed melee weapon and no other weapon in hand.": {
+      "builder.fightingStyle.description": "+2 aux dégâts avec une arme de corps à corps à une main et aucune autre arme en main."
+    },
+    "Reroll 1s and 2s on damage with a two-handed or versatile melee weapon.": {
+      "builder.fightingStyle.description": "Relance les 1 et les 2 aux dés de dégâts avec une arme de corps à corps à deux mains ou polyvalente."
+    },
+    "Protection": {
+      "builder.fightingStyle.name": "Protection"
+    },
+    "Reaction: impose disadvantage on an attack against an ally within 5 ft, using your shield.": {
+      "builder.fightingStyle.description": "Réaction : impose un désavantage à une attaque contre un allié à 1,5 m (5 pi) ou moins, à l’aide de ton bouclier."
+    },
+    "Two-Weapon Fighting": {
+      "builder.fightingStyle.name": "Combat à deux armes"
+    },
+    "Add your ability modifier to the damage of your off-hand attack.": {
+      "builder.fightingStyle.description": "Ajoute ton modificateur de caractéristique aux dégâts de ton attaque avec la main secondaire."
+    },
+    "I find a lesson from scripture in almost everything that happens.": {
+      "builder.persona.suggestion": "Je trouve une leçon des écritures dans presque tout ce qui arrive."
+    },
+    "I keep my voice low and my hands folded, the way the temple taught me.": {
+      "builder.persona.suggestion": "Je parle à voix basse et garde les mains jointes, comme on me l’a appris au temple."
+    },
+    "I offer a blessing to strangers whether they want one or not.": {
+      "builder.persona.suggestion": "J’offre une bénédiction aux inconnus, qu’ils en veuillent une ou non."
+    },
+    "Quiet unsettles me, so I fill it with prayer.": {
+      "builder.persona.suggestion": "Le silence m’inquiète, alors je le comble par la prière."
+    },
+    "Devotion. The rites matter, and I will keep them even on the road. (Lawful)": {
+      "builder.persona.suggestion": "Dévotion. Les rites comptent, et je les respecterai même sur la route. (Loyal)"
+    },
+    "Compassion. My faith means nothing if I walk past someone in need. (Good)": {
+      "builder.persona.suggestion": "Compassion. Ma foi ne vaut rien si je passe devant quelqu’un dans le besoin. (Bon)"
+    },
+    "Renewal. The old order of the temple must change, and I will help change it. (Chaotic)": {
+      "builder.persona.suggestion": "Renouveau. L’ancien ordre du temple doit changer, et j’y contribuerai. (Chaotique)"
+    },
+    "Purpose. I trust that my god has a task for me, and I mean to find it. (Any)": {
+      "builder.persona.suggestion": "Dessein. Je sais que mon dieu a une mission pour moi, et je compte la découvrir. (Tout alignement)"
+    },
+    "I carry a relic from my temple and would die before letting it be defiled.": {
+      "builder.persona.suggestion": "Je porte une relique de mon temple et je mourrais plutôt que de la laisser profaner."
+    },
+    "The priest who raised me vanished, and I am searching for them.": {
+      "builder.persona.suggestion": "Le prêtre qui m’a élevé a disparu, et je suis à sa recherche."
+    },
+    "I owe my life to a stranger who shared my faith, and I mean to repay it.": {
+      "builder.persona.suggestion": "Je dois la vie à un inconnu qui partageait ma foi, et je compte m’acquitter de cette dette."
+    },
+    "A rival temple slandered mine, and I will clear its name.": {
+      "builder.persona.suggestion": "Un temple rival a calomnié le mien, et je laverai son honneur."
+    },
+    "I judge those who do not share my faith more harshly than I should.": {
+      "builder.persona.suggestion": "Je juge ceux qui ne partagent pas ma foi plus sévèrement que je ne le devrais."
+    },
+    "I trust anyone who wears the holy symbol of my god.": {
+      "builder.persona.suggestion": "J’accorde ma confiance à quiconque porte le symbole sacré de mon dieu."
+    },
+    "I hide a doubt about my god that I have never spoken aloud.": {
+      "builder.persona.suggestion": "Je dissimule un doute sur mon dieu que je n’ai jamais exprimé à voix haute."
+    },
+    "Once I decide something is sacred, I will not bend on it.": {
+      "builder.persona.suggestion": "Une fois que j’ai décidé qu’une chose est sacrée, je ne fléchis jamais."
+    },
+    "I have a new name and a new story for every town.": {
+      "builder.persona.suggestion": "J’ai un nouveau nom et une nouvelle histoire pour chaque ville."
+    },
+    "I flatter people out of habit, even when I want nothing from them.": {
+      "builder.persona.suggestion": "Je flatte les gens par habitude, même quand je n’attends rien d’eux."
+    },
+    "I always know where the nearest exit is.": {
+      "builder.persona.suggestion": "Je sais toujours où se trouve la sortie la plus proche."
+    },
+    "I laugh at my own jokes before anyone else can.": {
+      "builder.persona.suggestion": "Je ris de mes propres blagues avant que quiconque puisse le faire."
+    },
+    "Freedom. Nobody gets to tell me who I am. (Chaotic)": {
+      "builder.persona.suggestion": "Liberté. Personne n’a le droit de me dicter qui je suis. (Chaotique)"
+    },
+    "Fairness. I only fleece people who can afford it, or who deserve it. (Good)": {
+      "builder.persona.suggestion": "Équité. Je ne plume que ceux qui peuvent se le permettre, ou qui le méritent. (Bon)"
+    },
+    "Comfort. A soft bed and a full purse are worth a few lies. (Neutral)": {
+      "builder.persona.suggestion": "Confort. Un lit douillet et une bourse pleine valent bien quelques mensonges. (Neutre)"
+    },
+    "Craft. A con done well is a work of art. (Any)": {
+      "builder.persona.suggestion": "Artisanat. Une arnaque bien ficelée est une œuvre d’art. (Tout alignement)"
+    },
+    "I once swindled the wrong person, and they are still looking for me.": {
+      "builder.persona.suggestion": "J’ai un jour escroqué la mauvaise personne, et elle me cherche encore."
+    },
+    "My old partner went to prison in my place. I owe them everything.": {
+      "builder.persona.suggestion": "Mon ancien complice est allé en prison à ma place. Je lui dois tout."
+    },
+    "I send part of every take to a family who thinks I am a merchant.": {
+      "builder.persona.suggestion": "J’envoie une part de chaque gain à une famille qui me croit marchand."
+    },
+    "There is one mark I could never fool, and I will try again.": {
+      "builder.persona.suggestion": "Il y a une cible que je n’ai jamais réussi à duper, et je tenterai de nouveau ma chance."
+    },
+    "I cannot pass up a gullible target, even when it puts us all at risk.": {
+      "builder.persona.suggestion": "Je ne résiste pas à une cible crédule, même si cela nous met tous en danger."
+    },
+    "I lie when the truth would serve me better.": {
+      "builder.persona.suggestion": "Je mens alors même que la vérité me servirait mieux."
+    },
+    "Coin in front of me is coin I already think of as mine.": {
+      "builder.persona.suggestion": "L’or devant moi est déjà mien dans mon esprit."
+    },
+    "I panic when someone sees through one of my stories.": {
+      "builder.persona.suggestion": "Je panique dès que quelqu’un perce à jour l’une de mes histoires."
+    },
+    "I size up every room for what is worth taking.": {
+      "builder.persona.suggestion": "J’évalue chaque pièce pour repérer ce qui vaut la peine d’être volé."
+    },
+    "I keep my back to the wall and my voice down.": {
+      "builder.persona.suggestion": "Je garde le dos au mur et la voix basse."
+    },
+    "I talk my way around a problem before I reach for a knife.": {
+      "builder.persona.suggestion": "J’essaie de me sortir d’affaire par la parole avant de dégainer."
+    },
+    "I never forget a face, or a debt.": {
+      "builder.persona.suggestion": "Je n’oublie jamais un visage, ni une dette."
+    },
+    "Loyalty. I do not sell out my crew, ever. (Lawful)": {
+      "builder.persona.suggestion": "Loyauté. Je ne trahis jamais mon équipe, quoi qu’il arrive. (Loyal)"
+    },
+    "Freedom. Laws are chains made by rich people. (Chaotic)": {
+      "builder.persona.suggestion": "Liberté. Les lois sont des chaînes forgées par les riches. (Chaotique)"
+    },
+    "Redemption. I want to be more than what I have done. (Good)": {
+      "builder.persona.suggestion": "Rédemption. Je veux valoir mieux que mes actes passés. (Bon)"
+    },
+    "Greed. I will do whatever it takes to get rich. (Evil)": {
+      "builder.persona.suggestion": "Cupidité. Je ferai tout ce qu’il faut pour devenir riche. (Mauvais)"
+    },
+    "My old gang is in trouble, and I am the only one who got out.": {
+      "builder.persona.suggestion": "Mon ancienne bande a des ennuis, et je suis le seul à m’en être sorti."
+    },
+    "I am saving every coin to buy a better life for someone I love.": {
+      "builder.persona.suggestion": "J’économise chaque pièce pour offrir une vie meilleure à un être cher."
+    },
+    "A guard captain ruined my life, and one day I will return the favor.": {
+      "builder.persona.suggestion": "Un capitaine de la garde a brisé ma vie, et un jour je lui rendrai la pareille."
+    },
+    "I stole something I should not have, and its owner wants it back.": {
+      "builder.persona.suggestion": "J’ai volé quelque chose que je n’aurais pas dû prendre, et son propriétaire le veut en retour."
+    },
+    "When I see something valuable, I start planning how to take it.": {
+      "builder.persona.suggestion": "Dès que je vois un objet de valeur, je commence à échafauder un plan pour le dérober."
+    },
+    "I would rather run than fight fair.": {
+      "builder.persona.suggestion": "Je préfère fuir plutôt que de me battre à armes égales."
+    },
+    "I assume everyone is working an angle, because I always am.": {
+      "builder.persona.suggestion": "Je pars du principe que tout le monde a une arrière-pensée, car c’est toujours mon cas."
+    },
+    "An innocent died because of a job I did, and I hide it.": {
+      "builder.persona.suggestion": "Un innocent est mort à cause d’un coup que j’ai fait, et je le cache."
+    },
+    "I turn every meal into an audience.": {
+      "builder.persona.suggestion": "Je transforme chaque repas en spectacle."
+    },
+    "I know a song for every occasion, and some for no occasion at all.": {
+      "builder.persona.suggestion": "Je connais une chanson pour chaque occasion, et d’autres sans aucune raison."
+    },
+    "I change my voice to fit whoever I am talking to.": {
+      "builder.persona.suggestion": "Je change de voix pour m’adapter à mon interlocuteur."
+    },
+    "Applause is the best thing in the world, and silence the worst.": {
+      "builder.persona.suggestion": "Les applaudissements sont la plus belle chose au monde, et le silence la pire."
+    },
+    "Joy. The world is grim enough; people need something to smile about. (Good)": {
+      "builder.persona.suggestion": "Joie. Le monde est déjà assez sombre ; les gens ont besoin de sourire. (Bon)"
+    },
+    "Expression. Art should say what others are afraid to. (Chaotic)": {
+      "builder.persona.suggestion": "Expression. L’art doit dire ce que les autres craignent d’exprimer. (Chaotique)"
+    },
+    "Fame. I will be remembered long after I am gone. (Any)": {
+      "builder.persona.suggestion": "Gloire. On se souviendra de moi longtemps après ma mort. (Tout alignement)"
+    },
+    "Tradition. The old songs keep the old truths alive. (Lawful)": {
+      "builder.persona.suggestion": "Tradition. Les vieux chants gardent les anciennes vérités vivantes. (Loyal)"
+    },
+    "My first instrument belonged to my teacher, and I would never part with it.": {
+      "builder.persona.suggestion": "Mon premier instrument appartenait à mon maître, et je ne m’en séparerai jamais."
+    },
+    "A rival performer stole my best work, and I want it back.": {
+      "builder.persona.suggestion": "Un artiste rival m’a volé ma meilleure œuvre, et je la veux en retour."
+    },
+    "I perform to honor a troupe that was lost on the road.": {
+      "builder.persona.suggestion": "Je joue pour honorer une troupe perdue sur les routes."
+    },
+    "Someone in my audience once saved my life. I still look for their face.": {
+      "builder.persona.suggestion": "Quelqu’un dans mon public m’a sauvé la vie un jour. Je cherche encore son visage."
+    },
+    "I cannot resist a dramatic gesture, however badly timed.": {
+      "builder.persona.suggestion": "Je ne résiste pas à un geste théâtral, même au pire moment."
+    },
+    "I need to be the center of attention, and I sulk when I am not.": {
+      "builder.persona.suggestion": "J’ai besoin d’être au centre de l’attention, et je boude quand ce n’est pas le cas."
+    },
+    "I spend money as fast as I earn it.": {
+      "builder.persona.suggestion": "Je dépense l’argent aussi vite que je le gagne."
+    },
+    "I fall in love with someone new in every town.": {
+      "builder.persona.suggestion": "Je tombe amoureux de quelqu’un de nouveau dans chaque ville."
+    },
+    "I judge people by what they do, not who their parents were.": {
+      "builder.persona.suggestion": "Je juge les gens à leurs actes, pas à leur naissance."
+    },
+    "When someone is in trouble, I step in before I think.": {
+      "builder.persona.suggestion": "Quand quelqu’un a des ennuis, j’interviens avant même de réfléchir."
+    },
+    "I speak plainly and expect others to do the same.": {
+      "builder.persona.suggestion": "Je parle franc et j’attends des autres qu’ils en fassent autant."
+    },
+    "I still work with my hands to keep them honest.": {
+      "builder.persona.suggestion": "Je travaille toujours de mes mains pour rester honnête."
+    },
+    "Justice. The powerful should answer for what they do. (Good)": {
+      "builder.persona.suggestion": "Justice. Les puissants doivent répondre de leurs actes. (Bon)"
+    },
+    "Independence. Common folk can rule themselves. (Chaotic)": {
+      "builder.persona.suggestion": "Indépendance. Les gens du peuple peuvent se gouverner eux-mêmes. (Chaotique)"
+    },
+    "Duty. My village trusted me, and I will not let them down. (Lawful)": {
+      "builder.persona.suggestion": "Devoir. Mon village m’a fait confiance, et je ne le décevrai pas. (Loyal)"
+    },
+    "Destiny. I was meant for something more than the fields. (Any)": {
+      "builder.persona.suggestion": "Destinée. J’étais destiné à plus grand que les champs. (Tout alignement)"
+    },
+    "My home village still tells the story of what I did, and I mean to deserve it.": {
+      "builder.persona.suggestion": "Mon village natal raconte encore ce que j’ai accompli, et je compte mériter cette réputation."
+    },
+    "A lord took everything from my family, and I will see it returned.": {
+      "builder.persona.suggestion": "Un seigneur a tout pris à ma famille, et je ferai en sorte qu’il le rende."
+    },
+    "I protect the people who cannot protect themselves.": {
+      "builder.persona.suggestion": "Je protège ceux qui ne peuvent pas se défendre."
+    },
+    "I carry a token from the first person I saved.": {
+      "builder.persona.suggestion": "Je garde un souvenir de la première personne que j’ai sauvée."
+    },
+    "I am convinced I can win any fight, however bad the odds.": {
+      "builder.persona.suggestion": "Je suis convaincu de pouvoir gagner n’importe quel combat, quelles que soient les chances."
+    },
+    "I do not trust anyone with fine clothes and soft hands.": {
+      "builder.persona.suggestion": "Je me méfie de quiconque porte de beaux habits et a les mains douces."
+    },
+    "My stubborn pride keeps me from asking for help.": {
+      "builder.persona.suggestion": "Mon orgueil têtu m’empêche de demander de l’aide."
+    },
+    "I believe my own legend a little too much.": {
+      "builder.persona.suggestion": "Je crois un peu trop à ma propre légende."
+    },
+    "I judge everything by how well it was made.": {
+      "builder.persona.suggestion": "Je juge toute chose à la qualité de sa fabrication."
+    },
+    "I always have a price in mind, even for a kindness.": {
+      "builder.persona.suggestion": "J’ai toujours un prix en tête, même pour un service rendu."
+    },
+    "I talk shop with anyone who stands still long enough.": {
+      "builder.persona.suggestion": "Je parle métier avec quiconque reste assez longtemps devant moi."
+    },
+    "I keep careful records of every deal I make.": {
+      "builder.persona.suggestion": "Je tiens un registre précis de chaque marché que je conclus."
+    },
+    "Community. A guild protects its own, and so do I. (Lawful)": {
+      "builder.persona.suggestion": "Communauté. Une guilde protège les siens, et moi aussi. (Loyal)"
+    },
+    "Excellence. Good enough never is. (Any)": {
+      "builder.persona.suggestion": "Excellence. « Assez bien » ne l’est jamais. (Tout alignement)"
+    },
+    "Generosity. My skill is a gift I should share. (Good)": {
+      "builder.persona.suggestion": "Générosité. Mon savoir-faire est un don que je dois partager. (Bon)"
+    },
+    "Ambition. One day I will run the guild. (Evil)": {
+      "builder.persona.suggestion": "Ambition. Un jour, je dirigerai la guilde. (Mauvais)"
+    },
+    "The workshop where I learned my craft means everything to me.": {
+      "builder.persona.suggestion": "L’atelier où j’ai appris mon métier compte plus que tout pour moi."
+    },
+    "I made something for a patron who never paid, and I will collect.": {
+      "builder.persona.suggestion": "J’ai fabriqué une pièce pour un commanditaire qui ne m’a jamais payé, et je récupérerai mon dû."
+    },
+    "My guild sponsored my travels, and I owe them a return.": {
+      "builder.persona.suggestion": "Ma guilde a financé mes voyages, et je lui dois un retour sur investissement."
+    },
+    "I am searching for a lost technique my master spoke of.": {
+      "builder.persona.suggestion": "Je recherche une technique perdue dont parlait mon maître."
+    },
+    "I will do almost anything to get my hands on something rare.": {
+      "builder.persona.suggestion": "Je ferais presque n’importe quoi pour mettre la main sur un objet rare."
+    },
+    "I look down on anyone who works carelessly.": {
+      "builder.persona.suggestion": "Je méprise quiconque travaille avec négligence."
+    },
+    "I cannot let an insult to my work pass.": {
+      "builder.persona.suggestion": "Je ne peux pas laisser passer une insulte à mon travail."
+    },
+    "I am sure there is a better deal around the next corner.": {
+      "builder.persona.suggestion": "Je suis sûr qu’une meilleure affaire m’attend au prochain tournant."
+    },
+    "I am comfortable with long silences, and other people are not.": {
+      "builder.persona.suggestion": "Les longs silences ne me gênent pas, contrairement aux autres."
+    },
+    "I talk to animals as if they were old friends.": {
+      "builder.persona.suggestion": "Je parle aux animaux comme à de vieux amis."
+    },
+    "I take my time before I answer anything.": {
+      "builder.persona.suggestion": "Je prends toujours le temps de réfléchir avant de répondre."
+    },
+    "Crowds and noise wear on me quickly.": {
+      "builder.persona.suggestion": "La foule et le bruit m’épuisent rapidement."
+    },
+    "Knowledge. The truth I found in solitude must be understood. (Neutral)": {
+      "builder.persona.suggestion": "Connaissance. La vérité trouvée dans la solitude doit être comprise. (Neutre)"
+    },
+    "Peace. Most quarrels are not worth having. (Good)": {
+      "builder.persona.suggestion": "Paix. La plupart des querelles ne valent pas la peine d’être menées. (Bon)"
+    },
+    "Self-reliance. I answer to no one but my own conscience. (Chaotic)": {
+      "builder.persona.suggestion": "Autonomie. Je ne réponds qu’à ma propre conscience. (Chaotique)"
+    },
+    "Discipline. Mind and body must be kept in order. (Lawful)": {
+      "builder.persona.suggestion": "Discipline. L’esprit et le corps doivent rester ordonnés. (Loyal)"
+    },
+    "The discovery I made in isolation must reach the right ears.": {
+      "builder.persona.suggestion": "La découverte que j’ai faite dans mon isolement doit parvenir aux bonnes oreilles."
+    },
+    "I left my retreat to find the one person I still care about.": {
+      "builder.persona.suggestion": "J’ai quitté ma retraite pour retrouver la seule personne qui compte encore pour moi."
+    },
+    "I keep a journal of everything I have seen since I came back to the world.": {
+      "builder.persona.suggestion": "Je tiens un journal de tout ce que j’ai vu depuis mon retour dans le monde."
+    },
+    "Something terrible drove me into hiding, and I mean to face it.": {
+      "builder.persona.suggestion": "Quelque chose de terrible m’a poussé à me cacher, et je compte bien l’affronter."
+    },
+    "I forget the manners other people expect.": {
+      "builder.persona.suggestion": "J’oublie les bonnes manières que les autres attendent."
+    },
+    "I hold secrets so tightly that I hurt those around me.": {
+      "builder.persona.suggestion": "Je garde si jalousement mes secrets que je blesse ceux qui m’entourent."
+    },
+    "I am sure my insight puts me above ordinary concerns.": {
+      "builder.persona.suggestion": "Je suis certain que ma clairvoyance me place au-dessus des soucis ordinaires."
+    },
+    "I let my curiosity lead me into danger.": {
+      "builder.persona.suggestion": "Je laisse ma curiosité me mener droit au danger."
+    },
+    "My manners are flawless, even in a muddy tavern.": {
+      "builder.persona.suggestion": "Mes manières sont irréprochables, même dans une taverne boueuse."
+    },
+    "I expect to be listened to, and I usually am.": {
+      "builder.persona.suggestion": "Je m’attends à être écouté, et c’est généralement le cas."
+    },
+    "I am quick to praise good service and slow to forgive bad.": {
+      "builder.persona.suggestion": "Je loue promptement le bon service et pardonne difficilement le mauvais."
+    },
+    "I hide my worries behind a polite smile.": {
+      "builder.persona.suggestion": "Je cache mes inquiétudes derrière un sourire poli."
+    },
+    "Responsibility. Privilege means duty to those below me. (Lawful)": {
+      "builder.persona.suggestion": "Responsabilité. Le privilège implique un devoir envers ceux qui sont en dessous de moi. (Loyal)"
+    },
+    "Nobility. True worth is shown by deeds, not by birth. (Good)": {
+      "builder.persona.suggestion": "Noblesse. La vraie valeur se prouve par les actes, pas par la naissance. (Bon)"
+    },
+    "Power. Influence is the only thing that lasts. (Evil)": {
+      "builder.persona.suggestion": "Pouvoir. L’influence est la seule chose qui dure. (Mauvais)"
+    },
+    "Family. The honor of my house comes first. (Any)": {
+      "builder.persona.suggestion": "Famille. L’honneur de ma maison passe avant tout. (Tout alignement)"
+    },
+    "My house has fallen on hard times, and I will restore it.": {
+      "builder.persona.suggestion": "Ma maison traverse une période difficile, et je lui rendrai sa gloire."
+    },
+    "I am promised in marriage to someone I have never met.": {
+      "builder.persona.suggestion": "Je suis promis en mariage à quelqu’un que je n’ai jamais rencontré."
+    },
+    "A servant raised me more than my parents did, and I would do anything for them.": {
+      "builder.persona.suggestion": "Un serviteur m’a élevé plus que mes parents, et je ferais n’importe quoi pour lui."
+    },
+    "A rival house wronged mine, and I will see it humbled.": {
+      "builder.persona.suggestion": "Une maison rivale a fait du tort à la mienne, et je la verrai humiliée."
+    },
+    "I secretly think I am better than everyone else.": {
+      "builder.persona.suggestion": "Je pense secrètement valoir mieux que tout le monde."
+    },
+    "I cannot stand to be seen doing menial work.": {
+      "builder.persona.suggestion": "Je ne supporte pas d’être vu en train de faire des tâches subalternes."
+    },
+    "I hide a scandal that could ruin my family.": {
+      "builder.persona.suggestion": "Je cache un scandale qui pourrait ruiner ma famille."
+    },
+    "I spend coin as if it will never run out.": {
+      "builder.persona.suggestion": "Je dépense l’or comme s’il était inépuisable."
+    },
+    "I am more at home under the stars than under a roof.": {
+      "builder.persona.suggestion": "Je me sens plus chez moi sous les étoiles que sous un toit."
+    },
+    "I measure people by how they treat the land.": {
+      "builder.persona.suggestion": "Je juge les gens à la façon dont ils traitent la terre."
+    },
+    "I would rather track a beast than make small talk.": {
+      "builder.persona.suggestion": "Je préfère pister une bête plutôt que de faire la conversation."
+    },
+    "I eat whatever is put in front of me and ask what else there is.": {
+      "builder.persona.suggestion": "Je mange tout ce qu’on pose devant moi et j’en redemande."
+    },
+    "Change. Life is a river, and I go where it carries me. (Chaotic)": {
+      "builder.persona.suggestion": "Changement. La vie est un fleuve, et je vais où son courant me porte. (Chaotique)"
+    },
+    "Harmony. Take only what the wild can spare. (Good)": {
+      "builder.persona.suggestion": "Harmonie. Ne prends à la nature que ce qu’elle peut offrir. (Bon)"
+    },
+    "Strength. The weak are protected by the strong, or they perish. (Evil)": {
+      "builder.persona.suggestion": "Force. Les faibles sont protégés par les forts, ou périssent. (Mauvais)"
+    },
+    "Kin. My people's ways must survive. (Lawful)": {
+      "builder.persona.suggestion": "Lignée. Les traditions de mon peuple doivent survivre. (Loyal)"
+    },
+    "My tribe was scattered, and I will bring them back together.": {
+      "builder.persona.suggestion": "Ma tribu a été dispersée, et je la rassemblerai."
+    },
+    "I carry the bones of an ancestor to their proper resting place.": {
+      "builder.persona.suggestion": "Je porte les ossements d’un ancêtre jusqu’à sa dernière demeure."
+    },
+    "A beast I raised was taken from me, and I will find it.": {
+      "builder.persona.suggestion": "On m’a enlevé une bête que j’avais élevée, et je la retrouverai."
+    },
+    "I swore to guard a sacred place in the wild.": {
+      "builder.persona.suggestion": "J’ai juré de veiller sur un lieu sacré en pleine nature."
+    },
+    "I do not trust towns, or the people who live in them.": {
+      "builder.persona.suggestion": "Je me méfie des villes et de ceux qui y vivent."
+    },
+    "I solve problems with force when patience would do.": {
+      "builder.persona.suggestion": "Je règle les problèmes par la force là où la patience suffirait."
+    },
+    "I drink too deeply when the hunt is over.": {
+      "builder.persona.suggestion": "Je bois beaucoup trop une fois la chasse terminée."
+    },
+    "I will not back down from a challenge, however foolish.": {
+      "builder.persona.suggestion": "Je ne recule jamais devant un défi, aussi insensé soit-il."
+    },
+    "I quote books that nobody else has read.": {
+      "builder.persona.suggestion": "Je cite des livres que personne d’autre n’a lus."
+    },
+    "I lose track of time whenever I find something new to study.": {
+      "builder.persona.suggestion": "Je perds la notion du temps dès que je trouve un nouveau sujet d’étude."
+    },
+    "I correct other people's facts, kindly but always.": {
+      "builder.persona.suggestion": "Je corrige les erreurs factuelles des autres, gentiment mais systématiquement."
+    },
+    "I take notes on everything, including conversations.": {
+      "builder.persona.suggestion": "Je prends des notes sur tout, y compris les conversations."
+    },
+    "Knowledge. Understanding is the path to everything worth having. (Neutral)": {
+      "builder.persona.suggestion": "Connaissance. Comprendre est la voie vers tout ce qui mérite d’être acquis. (Neutre)"
+    },
+    "Sharing. Knowledge locked away does no good. (Good)": {
+      "builder.persona.suggestion": "Partage. Un savoir enfermé ne sert à rien. (Bon)"
+    },
+    "Order. The world makes sense once it is properly catalogued. (Lawful)": {
+      "builder.persona.suggestion": "Ordre. Le monde prend tout son sens une fois dûment catalogué. (Loyal)"
+    },
+    "Mastery. Knowing more than others is power over them. (Evil)": {
+      "builder.persona.suggestion": "Maîtrise. En savoir plus que les autres donne du pouvoir sur eux. (Mauvais)"
+    },
+    "I am searching for a book that may not exist.": {
+      "builder.persona.suggestion": "Je recherche un livre qui n’existe peut-être même pas."
+    },
+    "My old library burned, and I will learn what started the fire.": {
+      "builder.persona.suggestion": "Mon ancienne bibliothèque a brûlé, et je découvrirai ce qui a déclenché l’incendie."
+    },
+    "My mentor left a question unanswered, and I will answer it.": {
+      "builder.persona.suggestion": "Mon mentor a laissé une question sans réponse, et j’y répondrai."
+    },
+    "I guard a secret that scholars would kill for.": {
+      "builder.persona.suggestion": "Je garde un secret pour lequel des érudits tueraient."
+    },
+    "I overlook obvious answers while I chase clever ones.": {
+      "builder.persona.suggestion": "Je passe à côté des réponses évidentes à force de chercher des solutions ingénieuses."
+    },
+    "I am easily distracted by the promise of new knowledge.": {
+      "builder.persona.suggestion": "La promesse d’un nouveau savoir me distrait facilement."
+    },
+    "I talk down to people who know less than I do.": {
+      "builder.persona.suggestion": "Je parle avec condescendance à ceux qui en savent moins que moi."
+    },
+    "I would risk a great deal to read a forbidden text.": {
+      "builder.persona.suggestion": "Je prendrais de grands risques pour lire un texte interdit."
+    },
+    "I have a sea story for every situation, and most are true.": {
+      "builder.persona.suggestion": "J’ai une histoire de mer pour chaque situation, et la plupart sont vraies."
+    },
+    "I work hard and play harder.": {
+      "builder.persona.suggestion": "Je travaille dur et je profite encore plus."
+    },
+    "Storms do not frighten me; still water does.": {
+      "builder.persona.suggestion": "Les tempêtes ne m’effraient pas ; les eaux calmes, oui."
+    },
+    "I curse like a deckhand when I am angry, and often when I am not.": {
+      "builder.persona.suggestion": "Je jure comme un matelot quand je suis en colère, et souvent même quand je ne le suis pas."
+    },
+    "Crew. We live or drown together. (Lawful)": {
+      "builder.persona.suggestion": "Équipage. On vit ou on coule ensemble. (Loyal)"
+    },
+    "Freedom. The open sea answers to no king. (Chaotic)": {
+      "builder.persona.suggestion": "Liberté. La haute mer ne répond à aucun roi. (Chaotique)"
+    },
+    "Mastery. I will captain my own ship one day. (Any)": {
+      "builder.persona.suggestion": "Maîtrise. Je serai un jour capitaine de mon propre navire. (Tout alignement)"
+    },
+    "Fairness. Every hand gets an honest share. (Good)": {
+      "builder.persona.suggestion": "Équité. Chaque matelot reçoit sa juste part. (Bon)"
+    },
+    "My first ship sank, and I want to know why.": {
+      "builder.persona.suggestion": "Mon premier navire a sombré, et je veux savoir pourquoi."
+    },
+    "I left someone waiting in a port, and I mean to go back.": {
+      "builder.persona.suggestion": "J’ai laissé quelqu’un m’attendre dans un port, et je compte bien revenir."
+    },
+    "A captain once spared me when they should not have, and I owe them.": {
+      "builder.persona.suggestion": "Un capitaine m’a épargné un jour alors qu’il n’aurait pas dû, et j’ai une dette envers lui."
+    },
+    "I am hunting the pirates who took my shipmates.": {
+      "builder.persona.suggestion": "Je traque les pirates qui ont enlevé mes compagnons d’équipage."
+    },
+    "I follow orders only when I like who gives them.": {
+      "builder.persona.suggestion": "Je n’obéis aux ordres que lorsque j’apprécie celui qui les donne."
+    },
+    "I gamble away my wages faster than I earn them.": {
+      "builder.persona.suggestion": "Je perds ma solde au jeu plus vite que je ne la gagne."
+    },
+    "I cannot resist a bet, or a dare.": {
+      "builder.persona.suggestion": "Je ne résiste ni à un pari, ni à un défi."
+    },
+    "I believe every sailor's superstition and act on them.": {
+      "builder.persona.suggestion": "Je crois à toutes les superstitions de marin et j’agis en conséquence."
+    },
+    "I keep my gear clean and ready, even when we are resting.": {
+      "builder.persona.suggestion": "Je garde mon équipement propre et prêt, même au repos."
+    },
+    "I am polite to officers and blunt with everyone else.": {
+      "builder.persona.suggestion": "Je suis poli avec les officiers et direct avec tout le monde."
+    },
+    "I can sleep anywhere and wake at the smallest sound.": {
+      "builder.persona.suggestion": "Je peux dormir n’importe où et me réveiller au moindre bruit."
+    },
+    "I tell war stories that make the battles sound smaller than they were.": {
+      "builder.persona.suggestion": "Je raconte des récits de guerre qui font paraître les batailles moins rudes qu’elles ne l’étaient."
+    },
+    "Duty. Orders exist for a reason. (Lawful)": {
+      "builder.persona.suggestion": "Devoir. Les ordres existent pour une raison. (Loyal)"
+    },
+    "Protection. I fight so others do not have to. (Good)": {
+      "builder.persona.suggestion": "Protection. Je me bats pour que d’autres n’aient pas à le faire. (Bon)"
+    },
+    "Glory. A soldier's name should be remembered. (Any)": {
+      "builder.persona.suggestion": "Gloire. Le nom d’un soldat doit rester dans les mémoires. (Tout alignement)"
+    },
+    "Might. The strong decide, and I intend to be strong. (Evil)": {
+      "builder.persona.suggestion": "Puissance. Les forts décident, et j’ai bien l’intention d’être fort. (Mauvais)"
+    },
+    "I will never forget the comrade who died beside me.": {
+      "builder.persona.suggestion": "Je n’oublierai jamais le camarade tombé à mes côtés."
+    },
+    "My old unit still counts on me, wherever I am.": {
+      "builder.persona.suggestion": "Mon ancienne unité compte toujours sur moi, où que je sois."
+    },
+    "I carry the banner of a company that no longer exists.": {
+      "builder.persona.suggestion": "Je porte la bannière d’une compagnie qui n’existe plus."
+    },
+    "An officer sent us into a slaughter, and I will see them answer for it.": {
+      "builder.persona.suggestion": "Un officier nous a envoyés au massacre, et je m’assurerai qu’il en réponde."
+    },
+    "Nightmares of a battle long past still keep me up.": {
+      "builder.persona.suggestion": "Les cauchemars d’une bataille lointaine m’empêchent encore de dormir."
+    },
+    "I obey anyone who sounds like they are in command.": {
+      "builder.persona.suggestion": "J’obéis à quiconque prend le ton d’un commandant."
+    },
+    "I cannot admit when I am beaten.": {
+      "builder.persona.suggestion": "Je suis incapable d’admettre que je suis vaincu."
+    },
+    "I have little patience for those who have never seen a fight.": {
+      "builder.persona.suggestion": "J’ai peu de patience envers ceux qui n’ont jamais connu le combat."
+    },
+    "I keep a little food hidden, just in case.": {
+      "builder.persona.suggestion": "Je garde un peu de nourriture cachée, au cas où."
+    },
+    "I fidget when I have to sit still.": {
+      "builder.persona.suggestion": "Je ne tiens pas en place quand je dois rester assis."
+    },
+    "I know the shortcuts through every alley in town.": {
+      "builder.persona.suggestion": "Je connais les raccourcis de chaque ruelle de la ville."
+    },
+    "I trust kids and animals more than grown folk.": {
+      "builder.persona.suggestion": "Je fais plus confiance aux enfants et aux animaux qu’aux adultes."
+    },
+    "Respect. Everyone deserves dignity, especially the poor. (Good)": {
+      "builder.persona.suggestion": "Respect. Tout le monde mérite la dignité, surtout les plus pauvres. (Bon)"
+    },
+    "Community. The street looks after its own. (Lawful)": {
+      "builder.persona.suggestion": "Communauté. La rue veille sur les siens. (Loyal)"
+    },
+    "Change. The city's rich should know what hunger feels like. (Chaotic)": {
+      "builder.persona.suggestion": "Changement. Les riches de la ville devraient savoir ce que la faim fait ressentir. (Chaotique)"
+    },
+    "Survival. I do what I must to see tomorrow. (Neutral)": {
+      "builder.persona.suggestion": "Survie. Je fais ce qu’il faut pour voir le lendemain. (Neutre)"
+    },
+    "I look after the street kids who are still where I was.": {
+      "builder.persona.suggestion": "Je veille sur les enfants des rues qui sont encore là où j’étais."
+    },
+    "A kind stranger fed me once, and I want to find them.": {
+      "builder.persona.suggestion": "Un inconnu bienveillant m’a nourri un jour, et je veux le retrouver."
+    },
+    "I am saving to buy a home of my own.": {
+      "builder.persona.suggestion": "J’économise pour m’acheter un toit à moi."
+    },
+    "A gang boss still thinks I owe them, and maybe I do.": {
+      "builder.persona.suggestion": "Un chef de bande pense encore que je lui dois quelque chose, et il a peut-être raison."
+    },
+    "I take things that are not mine without thinking.": {
+      "builder.persona.suggestion": "Je prends ce qui ne m’appartient pas sans même y réfléchir."
+    },
+    "I run from a fight I cannot win, and leave others behind.": {
+      "builder.persona.suggestion": "Je fuis un combat perdu d’avance en laissant les autres derrière moi."
+    },
+    "I do not trust anyone who offers help for free.": {
+      "builder.persona.suggestion": "Je me méfie de quiconque propose son aide gratuitement."
+    },
+    "I would sell out a stranger to keep my friends fed.": {
+      "builder.persona.suggestion": "Je vendrais un inconnu pour nourrir mes amis."
+    },
+    "I am curious about everything, and I ask too many questions.": {
+      "builder.persona.suggestion": "Je suis curieux de tout, et je pose trop de questions."
+    },
+    "I keep calm when everyone else is shouting.": {
+      "builder.persona.suggestion": "Je garde mon calme quand tout le monde crie."
+    },
+    "I make friends quickly and remember every one of them.": {
+      "builder.persona.suggestion": "Je me fais vite des amis et je me souviens de chacun d’eux."
+    },
+    "I speak little, but I mean every word.": {
+      "builder.persona.suggestion": "Je parle peu, mais je pèse chacun de mes mots."
+    },
+    "I always have a joke ready, especially when things look grim.": {
+      "builder.persona.suggestion": "J’ai toujours une blague prête, surtout quand la situation s’assombrit."
+    },
+    "I am fiercely organized, down to how I pack my bag.": {
+      "builder.persona.suggestion": "Je suis d’une organisation redoutable, jusque dans la façon de faire mon sac."
+    },
+    "I tell the truth even when it costs me.": {
+      "builder.persona.suggestion": "Je dis la vérité même quand cela me coûte."
+    },
+    "I hum or whistle when I think nobody is listening.": {
+      "builder.persona.suggestion": "Je fredonne ou sifflote quand je pense que personne n’écoute."
+    },
+    "Kindness. A little help changes more than people think. (Good)": {
+      "builder.persona.suggestion": "Bonté. Un peu d’aide change plus de choses qu’on ne le croit. (Bon)"
+    },
+    "Honor. My word is the one thing nobody can take from me. (Lawful)": {
+      "builder.persona.suggestion": "Honneur. Ma parole est la seule chose que personne ne peut me prendre. (Loyal)"
+    },
+    "Freedom. Everyone should choose their own road. (Chaotic)": {
+      "builder.persona.suggestion": "Liberté. Chacun devrait choisir sa propre route. (Chaotique)"
+    },
+    "Balance. Extremes break things; the middle path holds. (Neutral)": {
+      "builder.persona.suggestion": "Équilibre. Les extrêmes brisent tout ; la voie du milieu tient bon. (Neutre)"
+    },
+    "Ambition. I will make something of myself, whatever it takes. (Any)": {
+      "builder.persona.suggestion": "Ambition. Je ferai quelque chose de ma vie, quoi qu’il en coûte. (Tout alignement)"
+    },
+    "Knowledge. Understanding the world is worth any risk. (Neutral)": {
+      "builder.persona.suggestion": "Connaissance. Comprendre le monde vaut tous les risques. (Neutre)"
+    },
+    "My family is everything to me, even the ones I fight with.": {
+      "builder.persona.suggestion": "Ma famille est tout pour moi, même ceux avec qui je me dispute."
+    },
+    "I owe a debt to someone who saved my life.": {
+      "builder.persona.suggestion": "J’ai une dette envers quelqu’un qui m’a sauvé la vie."
+    },
+    "I am searching for someone I lost long ago.": {
+      "builder.persona.suggestion": "Je recherche quelqu’un que j’ai perdu il y a longtemps."
+    },
+    "My hometown is in danger, and I left to find a way to save it.": {
+      "builder.persona.suggestion": "Ma ville natale est en danger, et je suis parti chercher un moyen de la sauver."
+    },
+    "I made a promise to a dying friend, and I will keep it.": {
+      "builder.persona.suggestion": "J’ai fait une promesse à un ami mourant, et je la tiendrai."
+    },
+    "An enemy from my past is hunting me.": {
+      "builder.persona.suggestion": "Un ennemi de mon passé me traque."
+    },
+    "I am quick to anger and slow to forgive.": {
+      "builder.persona.suggestion": "Je m’emporte vite et je pardonne lentement."
+    },
+    "I cannot keep a secret to save my life.": {
+      "builder.persona.suggestion": "Je suis incapable de garder un secret."
+    },
+    "I trust too easily, and I have paid for it before.": {
+      "builder.persona.suggestion": "Je fais confiance trop facilement, et j’en ai déjà payé le prix."
+    },
+    "I am too proud to admit when I am wrong.": {
+      "builder.persona.suggestion": "Je suis trop fier pour admettre quand j’ai tort."
+    },
+    "I take foolish risks to prove that I am brave.": {
+      "builder.persona.suggestion": "Je prends des risques insensés pour prouver mon courage."
+    },
+    "Greed gets the better of me when there is treasure in sight.": {
+      "builder.persona.suggestion": "La cupidité prend le dessus dès qu’un trésor est en vue."
     }
   },
   "plurals": {
