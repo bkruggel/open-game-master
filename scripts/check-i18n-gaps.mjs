@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Scans src/ with the TypeScript AST for t(...) and tp(...) calls whose keys
-// are missing from src/lib/i18n/fr.json, checks for any keys present in other
-// src/lib/i18n/*.json locale catalogs that are missing from fr.json, detects
-// multi-word/sentence keys left untranslated in fr.json that other locales
-// have translated, and emits compact AST-based vicinity candidates (with +-2
-// line snippets) near missing keys and git-diff hunks so downstream automation
-// does not need to fetch full source files just to audit surrounding code.
+// are missing from src/lib/i18n/fr.json, checks for any keys present in at
+// least two other src/lib/i18n/*.json locale catalogs that are missing from
+// fr.json (skipping single-locale experimental catalogs like zh-only gated
+// features), detects multi-word/sentence keys left untranslated in fr.json
+// that other locales have translated, and emits compact AST-based vicinity
+// candidates (with +-2 line snippets) near missing keys and git-diff hunks so
+// downstream automation does not need to fetch full source files just to audit
+// surrounding code.
 //
 // Options:
 //   --diff <ref>  Also scan +-10 lines around git diff hunks since <ref> for
@@ -147,38 +149,65 @@ function scanMissingAst(sf, relPath) {
 }
 
 function scanOtherLocaleParity() {
+  if (otherLocales.length === 0) return;
+  const minOther = Math.min(2, otherLocales.length);
   const seen = new Set(missing.map((m) => `${m.fn}:${m.key}:${m.ctx ?? ""}`));
+
+  const msgCounts = new Map();
+  const ctxCounts = new Map();
+  const pluralCounts = new Map();
+
   for (const loc of otherLocales) {
     for (const key of Object.keys(loc.data.messages ?? {})) {
       if (!Object.hasOwn(fr.messages ?? {}, key)) {
-        const id = `t:${key}:`;
-        if (!seen.has(id)) {
-          seen.add(id);
-          missing.push({ file: loc.relPath, line: 1, fn: "t", key });
-        }
+        const entry = msgCounts.get(key) ?? { count: 0, file: loc.relPath };
+        entry.count++;
+        msgCounts.set(key, entry);
       }
     }
     for (const [key, ctxMap] of Object.entries(loc.data.contexts ?? {})) {
       for (const ctx of Object.keys(ctxMap ?? {})) {
         if (!Object.hasOwn(fr.contexts?.[key] ?? {}, ctx)) {
-          const id = `t:${key}:${ctx}`;
-          if (!seen.has(id)) {
-            seen.add(id);
-            missing.push({ file: loc.relPath, line: 1, fn: "t", key, ctx });
-          }
+          const id = `${key}\u0000${ctx}`;
+          const entry = ctxCounts.get(id) ?? { count: 0, key, ctx, file: loc.relPath };
+          entry.count++;
+          ctxCounts.set(id, entry);
         }
       }
     }
     for (const key of Object.keys(loc.data.plurals ?? {})) {
       if (!Object.hasOwn(fr.plurals ?? {}, key)) {
-        const [singular, plural] = key.split("\u0000");
-        const formatted = plural !== undefined ? `${singular} | ${plural}` : singular;
-        const id = `tp:${formatted}:`;
-        if (!seen.has(id)) {
-          seen.add(id);
-          missing.push({ file: loc.relPath, line: 1, fn: "tp", key: formatted });
-        }
+        const entry = pluralCounts.get(key) ?? { count: 0, file: loc.relPath };
+        entry.count++;
+        pluralCounts.set(key, entry);
       }
+    }
+  }
+
+  for (const [key, info] of msgCounts) {
+    if (info.count < minOther) continue;
+    const id = `t:${key}:`;
+    if (!seen.has(id)) {
+      seen.add(id);
+      missing.push({ file: info.file, line: 1, fn: "t", key });
+    }
+  }
+  for (const info of ctxCounts.values()) {
+    if (info.count < minOther) continue;
+    const id = `t:${info.key}:${info.ctx}`;
+    if (!seen.has(id)) {
+      seen.add(id);
+      missing.push({ file: info.file, line: 1, fn: "t", key: info.key, ctx: info.ctx });
+    }
+  }
+  for (const [key, info] of pluralCounts) {
+    if (info.count < minOther) continue;
+    const [singular, plural] = key.split("\u0000");
+    const formatted = plural !== undefined ? `${singular} | ${plural}` : singular;
+    const id = `tp:${formatted}:`;
+    if (!seen.has(id)) {
+      seen.add(id);
+      missing.push({ file: info.file, line: 1, fn: "tp", key: formatted });
     }
   }
 }

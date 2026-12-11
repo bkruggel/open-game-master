@@ -2,8 +2,9 @@
 // Merges a small i18n-delta-fr.json file (and optionally upstream main's
 // src/lib/i18n/*.json catalogs) into src/lib/i18n/fr.json (and keeps all other
 // src/lib/i18n/*.json locale catalogs in key parity per
-// scripts/test-i18n-gettext.mjs), calibrates display-only static audit counts
-// for MessageParts.tsx in scripts/name-lookups.json and
+// scripts/test-i18n-gettext.mjs), supports optional `prune` removal of keys not
+// present in upstream main, calibrates display-only static audit counts for
+// MessageParts.tsx in scripts/name-lookups.json and
 // scripts/text-comparisons.json, and removes the delta file.
 //
 // Usage:
@@ -81,6 +82,51 @@ function mergeCatalog(target, source) {
     }
   }
   return count;
+}
+
+function pruneCatalog(target, prune, upstreamCatalog) {
+  if (!prune || typeof prune !== "object") return 0;
+  let removed = 0;
+  if (Array.isArray(prune.messages) && target.messages) {
+    for (const key of prune.messages) {
+      if (
+        Object.hasOwn(target.messages, key) &&
+        !Object.hasOwn(upstreamCatalog?.messages ?? {}, key)
+      ) {
+        delete target.messages[key];
+        removed++;
+      }
+    }
+  }
+  if (prune.contexts && typeof prune.contexts === "object" && target.contexts) {
+    for (const [key, ctxList] of Object.entries(prune.contexts)) {
+      if (!Array.isArray(ctxList) || !target.contexts[key]) continue;
+      for (const ctx of ctxList) {
+        if (
+          Object.hasOwn(target.contexts[key], ctx) &&
+          !Object.hasOwn(upstreamCatalog?.contexts?.[key] ?? {}, ctx)
+        ) {
+          delete target.contexts[key][ctx];
+          removed++;
+        }
+      }
+      if (Object.keys(target.contexts[key]).length === 0) {
+        delete target.contexts[key];
+      }
+    }
+  }
+  if (Array.isArray(prune.plurals) && target.plurals) {
+    for (const key of prune.plurals) {
+      if (
+        Object.hasOwn(target.plurals, key) &&
+        !Object.hasOwn(upstreamCatalog?.plurals ?? {}, key)
+      ) {
+        delete target.plurals[key];
+        removed++;
+      }
+    }
+  }
+  return removed;
 }
 
 function diffCatalog(base, ours) {
@@ -230,23 +276,32 @@ if (!fs.existsSync(DELTA_PATH)) {
 const delta = JSON.parse(fs.readFileSync(DELTA_PATH, "utf8"));
 let applied = 0;
 
-if (UPSTREAM_DIR) {
-  const upstreamFr = readJsonIfValid(path.join(UPSTREAM_DIR, "fr.json"));
-  if (upstreamFr) {
-    const synced = mergeCatalog(fr, upstreamFr);
-    console.log(`apply-i18n-delta: synced ${synced} upstream FR translation(s)`);
-    applied += synced;
-  }
+const upstreamFr = UPSTREAM_DIR ? readJsonIfValid(path.join(UPSTREAM_DIR, "fr.json")) : null;
+if (upstreamFr) {
+  const synced = mergeCatalog(fr, upstreamFr);
+  console.log(`apply-i18n-delta: synced ${synced} upstream FR translation(s)`);
+  applied += synced;
+}
+
+if (delta.prune) {
+  const prunedFr = pruneCatalog(fr, delta.prune, upstreamFr);
+  console.log(`apply-i18n-delta: pruned ${prunedFr} FR key(s)`);
+  applied += prunedFr;
 }
 
 applied += mergeCatalog(fr, delta);
 
 for (const loc of otherLocales) {
   let updated = 0;
-  if (UPSTREAM_DIR) {
-    const upstreamLoc = readJsonIfValid(path.join(UPSTREAM_DIR, loc.file));
-    if (upstreamLoc) {
-      updated += mergeCatalog(loc.data, upstreamLoc);
+  const upstreamLoc = UPSTREAM_DIR ? readJsonIfValid(path.join(UPSTREAM_DIR, loc.file)) : null;
+  if (upstreamLoc) {
+    updated += mergeCatalog(loc.data, upstreamLoc);
+  }
+  if (delta.prune) {
+    const prunedLoc = pruneCatalog(loc.data, delta.prune, upstreamLoc);
+    if (prunedLoc > 0) {
+      console.log(`apply-i18n-delta: pruned ${prunedLoc} ${loc.code.toUpperCase()} key(s)`);
+      updated += prunedLoc;
     }
   }
   if (delta[loc.code] && typeof delta[loc.code] === "object") {
@@ -255,7 +310,7 @@ for (const loc of otherLocales) {
   updated += ensureParity(fr, loc.data);
   if (updated > 0) {
     fs.writeFileSync(loc.path, JSON.stringify(loc.data, null, 2) + "\n");
-    console.log(`apply-i18n-delta: synced/backfilled ${updated} ${loc.code.toUpperCase()} key(s) for parity`);
+    console.log(`apply-i18n-delta: updated ${updated} ${loc.code.toUpperCase()} key(s)`);
   }
 }
 
@@ -275,4 +330,4 @@ calibrateDisplayAudit("scripts/test-text-comparisons.mjs", "scripts/text-compari
 
 fs.writeFileSync(FR_PATH, JSON.stringify(fr, null, 2) + "\n");
 fs.unlinkSync(DELTA_PATH);
-console.log(`apply-i18n-delta: applied ${applied} FR translation(s) to src/lib/i18n/fr.json and removed ${path.basename(DELTA_PATH)}`);
+console.log(`apply-i18n-delta: applied ${applied} FR change(s) to src/lib/i18n/fr.json and removed ${path.basename(DELTA_PATH)}`);
