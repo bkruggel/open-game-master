@@ -88,7 +88,7 @@ export type RollPurpose = "concentration" | "surprise";
 // harm the GM's own dice deal a creature kept off the board
 // (src/lib/dm/ai-gate.ts), whose words have always called it so for every
 // seat, the GM's too.
-export type RollTarget = { kind: "sheet" | "enemy" | "pet" | "mount" | "npc"; id?: string; name: string } | { kind: "object"; name?: string } | { kind: "unseen" } | { kind: "unnamed" };
+export type RollTarget = { kind: "sheet" | "enemy" | "pet" | "mount" | "npc"; id?: string; name: string } | { kind: "object"; name?: string } | { kind: "unseen"; front?: true } | { kind: "unnamed" };
 
 // A target that is a creature with a name: what the builders below return.
 export type NamedTarget = Extract<RollTarget, { name: string }>;
@@ -416,6 +416,15 @@ export function featureOnParts(feature: string, target: RollTarget): WordedParts
   return wordedParts(featureUsed(feature), [target], "on", []);
 }
 
+// Healing the GM's dice roll, with no feature behind it: "Healing on Aria",
+// or the words the GM gave for it, "a healing draught on Aria". It says
+// "on", as a feature's healing does ("Lay on Hands: healing on Aria"):
+// "vs" reads as an attack (upstream issue #1275). A row stored while it
+// said "vs" is read by the aim it was stored with.
+export function healingOnParts(healing: RollUsed, target: RollTarget): WordedParts {
+  return wordedParts(healing, [target], "on", []);
+}
+
 // A zone that is no spell (gear such as caltrops, a creature's own cloud)
 // as what a roll was made with: it has no key and is shown as its row names
 // it. So is a poison a save is against, by the name its row or its workshop
@@ -605,27 +614,48 @@ export function dicedParts(from: RollUsed, dice: string, target: NamedTarget | n
   return more.by ? namedAfter(parts, more.by) : parts;
 }
 
-// The attack on a hit's record, as what a roll was made with: a creature's by
-// the action its stat block names, read through the creature attack names; a
-// character's or a trap's by the name the record kept, shown as written. A
-// record is read back from storage, so one whose attacker is of no kind
-// known here is shown as written too.
+// The attack on a hit's record, as what a roll was made with. A record that
+// kept what was used (`used`: a character's weapon by its row, a creature's
+// opportunity attack by its action) says it, so its words read as the
+// attack's own did. One that kept a name alone is read by who made it: a
+// creature's by the action its stat block names, read through the creature
+// attack names; a character's or a trap's shown as written, as is every
+// record written before `used` was kept. A record is read back from storage,
+// so one whose attacker is of no kind known here is shown as written too.
+// `swing`: the swing rolled again, where a routine of several attacks kept
+// one for each: what the record kept is its own attack's, never another's.
+type RecordedAttack = { attacker: { kind: "enemy" | "sheet" | "hazard" }; attack: string; used?: RollUsed; note?: RollNoteId };
 const SWUNG: Record<"enemy" | "sheet" | "hazard", (name: string) => RollUsed> = {
   enemy: (name) => actionUsed({ name }),
   sheet: namedUsed,
   hazard: namedUsed,
 };
-export function recordedUsed(by: { kind: "enemy" | "sheet" | "hazard" }, attack: string): RollUsed {
-  return (Object.hasOwn(SWUNG, by.kind) ? SWUNG[by.kind] : namedUsed)(attack);
+const recordsOwn = (record: RecordedAttack, swing?: { attack?: string } | null) => swing?.attack === undefined || swing.attack === record.attack;
+export function recordedUsed(record: RecordedAttack, swing?: { attack?: string } | null): RollUsed {
+  if (record.used && recordsOwn(record, swing)) {
+    return record.used;
+  }
+  const by = record.attacker.kind;
+  return (Object.hasOwn(SWUNG, by) ? SWUNG[by] : namedUsed)(swing?.attack ?? record.attack);
+}
+
+// The engine's note that record kept beside what was used ("opportunity
+// attack"), which its name alone said before: none on a record that kept no
+// `used`, whose name still says it.
+export function recordedNote(record: RecordedAttack, swing?: { attack?: string } | null): RollNoteId | null {
+  return record.used && record.note && recordsOwn(record, swing) ? record.note : null;
 }
 
 // The d20 of an attack a feature has rolled again: how it is said and the
 // attack (dieSaid: "again", or "again_disadvantage" where the new die is
 // rolled to keep the lower), the feature after it as it is named, and whom
 // the attack is against, joined as an attack's target is ("Bite again, at
-// disadvantage (Protection) vs Aria").
-export function rolledAgainParts(said: RollDie, feature: string, target: RollTarget): WordedParts {
-  return built({ ...namedAfter(dieParts(said, null, [target]), feature), aim: "vs" });
+// disadvantage (Protection) vs Aria"). `note`: the engine's note the attack
+// was rolled under, said before the feature ("Longsword again (opportunity
+// attack) (Runic Shield) vs Borin").
+export function rolledAgainParts(said: RollDie, feature: string, target: RollTarget, note?: RollNoteId | null): WordedParts {
+  const parts = dieParts(said, null, [target]);
+  return built({ ...namedAfter(note ? noted(parts, note) : parts, feature), aim: "vs" });
 }
 
 // What a site says a source threw (a trap's damage, a fall's, a draught's),

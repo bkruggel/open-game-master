@@ -783,6 +783,34 @@ export const STORY_ADJUDICATIONS: CatalogEntry[] = [
         kind: "characters",
         help: "Two at most: their portraits are passed as references.",
       },
+      {
+        name: "scare",
+        label: "Pop scare",
+        kind: "boolean",
+        help: "Lands on every screen at once when it is painted, with no warning under the passage.",
+        // Only at a table that plays them (scare-logic.ts scaresOn), and only
+        // on a host that reads the field: an older one paints it quietly.
+        variant: "popScares",
+        host: { feature: "popScares" },
+      },
+      {
+        name: "sting",
+        label: "Sound with the scare",
+        kind: "select",
+        options: cueOptions("sting"),
+        variant: "popScares",
+        host: { feature: "popScares" },
+        onlyWhen: { field: "scare", equals: ["true"] },
+      },
+      {
+        name: "calm",
+        label: "Calm view first",
+        kind: "text",
+        variant: "popScares",
+        host: { feature: "popScares" },
+        onlyWhen: { field: "scare", equals: ["true"] },
+        help: "With a pop scare, where the picture backend can change a picture (OpenAI, or Grok as the server's agent program): the same view with nothing wrong in it. It is shown first, then turns into the picture above.",
+      },
     ],
   },
 ];

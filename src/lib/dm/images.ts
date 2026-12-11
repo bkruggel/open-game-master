@@ -1,4 +1,4 @@
-import { generateStoryImage, imageProducerReady } from "@/lib/image-generate";
+import { editStoryImage, generateStoryImage, imageEditsReady, imageProducerReady } from "@/lib/image-generate";
 import { imagesAvailable } from "@/lib/capabilities";
 import {
   getCampaignMessage,
@@ -16,6 +16,8 @@ import { artDirection, scenePrompt, typedStyle } from "@/lib/art-direction";
 import { presetFor } from "@/lib/worlds/preset";
 import type { AspectPreset, GeneratedImage, ImageRequest, StorySettings } from "@/lib/types";
 import { badArguments, type ToolResult } from "@/lib/dm/tool-errors";
+import { publishScare, scareForRequest, scaresStillOn } from "@/lib/dm/scare";
+import { SWAP_DWELL_MS, SWAP_SETTLE_MS, scaresOn, swapPrompt } from "@/lib/dm/scare-logic";
 
 // Ephemeral progress refinements for the pending-media placeholders. The
 // durable truth stays derivable (a message with imageRequest and no
@@ -63,6 +65,9 @@ export function fulfillMessageImage(
     return Promise.resolve();
   }
   publishMediaStatus(campaignId, "image", messageId, "queued");
+  // The passage's picture as it is asked for, to tell whether a person hung
+  // one of their own while this one waited and painted.
+  const hungBefore = getCampaignMessage(messageId)?.generatedImage?.id;
   return enqueueMediaJob(`image ${messageId}`, async () => {
     publishMediaStatus(campaignId, "image", messageId, "generating");
     try {
@@ -79,16 +84,77 @@ export function fulfillMessageImage(
       const typed = typedStyle(campaign.settings, "scene");
       // The AI DM writes its prompt in English, a human DM may not.
       const english = await toEnglishForImage(campaign, { prompt, style: typed });
-      const image = await generateStoryImage(settings, {
-        prompt: scenePrompt(typed ? english.style : look.scene, english.prompt),
-        mode: request.mode ?? settings.imageMode,
-        aspect: request.aspect ?? settings.aspect,
-        negative: boundaryNegativeTerms(boundaries),
-      });
+      const style = typed ? english.style : look.scene;
+      const paint = (subject: string) =>
+        generateStoryImage(settings, {
+          prompt: scenePrompt(style, subject),
+          mode: request.mode ?? settings.imageMode,
+          aspect: request.aspect ?? settings.aspect,
+          negative: boundaryNegativeTerms(boundaries),
+        });
+      // A scare that changes: the calm view is painted and hung first, as an
+      // ordinary picture, and the rest happens behind it.
+      const calm = request.scare?.calm && imageEditsReady(settings) ? request.scare.calm : "";
+      if (calm) {
+        const calmEnglish = await toEnglishForImage(campaign, { prompt: calm, style: "" });
+        const before = await paint(calmEnglish.prompt);
+        if (!setMessageGeneratedImage(messageId, before)) {
+          return;
+        }
+        publishPersisted(campaignId, "image_ready", { messageId, image: before });
+        const hung = Date.now();
+        // From here nothing may fail the picture the table already has. The
+        // edit refused or broken (a proxy with no edit door, a moderation
+        // refusal) leaves the scare as the one still, painted from words.
+        let after: GeneratedImage | null = null;
+        let from: GeneratedImage | undefined = before;
+        try {
+          after = await editStoryImage(settings, {
+            source: before,
+            prompt: swapPrompt(english.prompt),
+            mode: request.mode ?? settings.imageMode,
+            aspect: request.aspect ?? settings.aspect,
+            negative: boundaryNegativeTerms(boundaries),
+          });
+        } catch {
+          from = undefined;
+          after = await paint(english.prompt).catch(() => null);
+        }
+        if (!after) {
+          return;
+        }
+        // The calm picture is looked at before it turns.
+        await new Promise((resolve) => setTimeout(resolve, Math.max(0, SWAP_DWELL_MS - (Date.now() - hung))));
+        // Still that passage's picture: one a person replaced meanwhile stays.
+        if (getCampaignMessage(messageId)?.generatedImage?.id !== before.id || !setMessageGeneratedImage(messageId, after)) {
+          return;
+        }
+        // A table that switched scares off meanwhile sees the picture change
+        // under its passage, and nothing jumps.
+        if (!scaresStillOn(campaignId)) {
+          publishPersisted(campaignId, "image_ready", { messageId, image: after });
+          return;
+        }
+        publishScare(campaignId, messageId, after, request.scare ?? {}, from);
+        // The passage's own picture changes once the moment has played, so
+        // the small one does not give the big one away.
+        const landed = after;
+        setTimeout(() => publishPersisted(campaignId, "image_ready", { messageId, image: landed }), SWAP_SETTLE_MS).unref?.();
+        return;
+      }
+      const image = await paint(english.prompt);
+      // One a person hung meanwhile already landed as the scare (the
+      // message image route), so this one must not jump a second time.
+      const hungMeanwhile = getCampaignMessage(messageId)?.generatedImage?.id !== hungBefore;
       if (!setMessageGeneratedImage(messageId, image)) {
         return;
       }
       publishPersisted(campaignId, "image_ready", { messageId, image });
+      // A pop scare lands now, on whoever is here (src/lib/dm/scare.ts),
+      // unless the table switched scares off while it painted.
+      if (request.scare && !hungMeanwhile && scaresStillOn(campaignId)) {
+        publishScare(campaignId, messageId, image, request.scare);
+      }
     } catch (error) {
       const reason = pictureFailureReason(error);
       publishMediaStatus(campaignId, "image", messageId, "failed", reason);
@@ -160,10 +226,20 @@ export function handleGenerateImage(
   } catch (error) {
     return badArguments("Invalid arguments: illustrating needs a prompt.", error, rawArguments);
   }
+  if (args.scare && !scaresOn(campaign.settings, campaign.gameSettings.safety?.boundaries)) {
+    return {
+      error:
+        campaign.gameSettings.safety?.boundaries === "family"
+          ? "A family table plays no pop scares. Leave the scare off to draw an ordinary picture."
+          : "Pop scares are off for this campaign. Switch them on beside the picture settings, or leave the scare off.",
+      retry: true,
+    };
+  }
   const message = getLatestDmMessage(campaign.id);
   if (!message) {
     return { error: "Narrate something first; the picture hangs under the passage it draws.", retry: true };
   }
+  const scare = scareForRequest(campaign, args, { spaced: false });
   const request: ImageRequest = {
     needed: true,
     prompt: args.prompt,
@@ -172,6 +248,7 @@ export function handleGenerateImage(
     aspect: campaign.settings.aspect,
     reason: args.reason,
     characterIds: [],
+    ...(scare ? { scare } : {}),
   };
   if (!setMessageImageRequest(message.id, request)) {
     return { error: "That passage is no longer there.", retry: true };

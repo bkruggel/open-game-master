@@ -1763,7 +1763,8 @@ const ASKED_SITES = [
   ["initiative.ts, a creature rolling again", `${"Goblin"}: initiative`, initiativeParts(GOBLIN_SAVES), "initiative"],
   ["encounter-spawn.ts, a creature alone", `${"Goblin 1"}: initiative`, initiativeParts(nameTarget("enemy", "Goblin 1")), "initiative"],
   ["encounter-spawn.ts, a group that rolls as one", `${"Goblin"} (${3}): initiative`, initiativeParts(nameTarget("enemy", "Goblin"), 3), "initiative"],
-  ["summon-store.ts, summoned creatures", `${"Wolf"}: initiative`, initiativeParts(nameTarget("sheet", "Wolf")), "initiative"],
+  ["summon-store.ts, a summoned creature alone", `${"Polar Bear"}: initiative`, initiativeParts(sheetTarget({ id: "bear", name: "Polar Bear" })), "initiative"],
+  ["summon-store.ts, summoned creatures that roll as one", `${"Wolf"} (${8}): initiative`, initiativeParts(nameTarget("sheet", "Wolf"), 8), "initiative"],
   ["check-tools.ts, a group check by a skill", `${"Aria"}: group ${"stealth" ?? undefined} check`, toolCheck({ skill: "stealth" }, checkSaid("group")), "skill_check"],
   ["check-tools.ts, a group check by a bare ability", `${"Aria"}: group ${undefined ?? "str"} check`, toolCheck({ ability: "str" }, checkSaid("group")), "ability_check"],
   ["social-tools.ts, swaying someone of the story", `${"Aria"}: ${"persuasion"} on ${"Mira"}`, toolCheck({ skill: "persuasion" }, checkSaid("sway", { of: NPC_MIRA })), "skill_check"],
@@ -1789,7 +1790,7 @@ const ASKED_SITES = [
 const KIND_LABELS = { skill_check: "Skill check", ability_check: "Ability check", saving_throw: "Saving throw", initiative: "Initiative" };
 
 test("each roll asked for by name stores the sentence its site wrote by hand before, word for word", () => {
-  assert.equal(ASKED_SITES.length, 33);
+  assert.equal(ASKED_SITES.length, 34);
   for (const [site, before, parts, kind] of ASKED_SITES) {
     assert.equal(rollSentence({ parts }), before, site);
     assert.equal(rollSentence({ parts: atDoor(parts, true) }), `${before} ${PHYSICAL}`, `${site}, on the player's own dice`);
@@ -4881,7 +4882,12 @@ test("a creature kept from the table that a feature's damage names is \"someone 
 // the English word for word, what a French, a Spanish and a German table
 // read, the version of each, and a hidden creature.
 
-const { recordedUsed, rolledAgainParts } = await import("../src/lib/roll-parts.ts");
+const { recordedNote, recordedUsed, rolledAgainParts } = await import("../src/lib/roll-parts.ts");
+// A hit's record as its writer keeps it: who made it and the attack's name,
+// and beside them what the attack was made with and the engine's note it was
+// rolled under, where the writer keeps those.
+const hitBy = (kind, attack, more = {}) => ({ attacker: { kind }, attack, ...more });
+const LONGSWORD_HIT = hitBy("sheet", "Longsword", { used: swingUsed({ weapon: "Longsword", base: "Longsword" }) });
 const BITE = { name: "Bite" };
 const TIDE = "Stand Against the Tide";
 const ECHO = tokenTarget({ kind: "prop", refId: "echo:aria", name: "Aria's echo" });
@@ -4895,11 +4901,11 @@ const TURNED_SITES = [
   ["authored-reactions-more.ts, a miss turned onto another creature", rollAgainst(`${BITE.name} (${"Misdirection"})`, "Wolf"), namedAfter(actionParts(BITE, WOLF_OWNS), "Misdirection")],
   ["ar-ws-charm-miss.ts, a miss turned onto a creature", rollAgainst(`${BITE.name} (${"Beguiling Defenses"})`, "Wolf"), namedAfter(actionParts(BITE, hitterTarget({ kind: "enemy", id: WOLF.id, name: "Wolf" })), "Beguiling Defenses")],
   ["ar-ws-charm-miss.ts, a miss turned onto a character", rollAgainst(`${BITE.name} (${"Beguiling Defenses"})`, "Aria"), namedAfter(actionParts(BITE, hitterTarget({ kind: "sheet", id: "aria", name: "Aria" })), "Beguiling Defenses")],
-  ["reaction-tools.ts, Protection has a creature's attack rolled again", rollAgainst(`${"Bite"} again, at disadvantage (Protection)`, "Aria"), rolledAgainParts(dieSaid("again_disadvantage", { from: recordedUsed({ kind: "enemy" }, "Bite") }), "Protection", ARIA_STRUCK)],
-  ["authored-reactions.ts, a feature has a hit rolled again at disadvantage", rollAgainst(`${"Bite"} again, at disadvantage (${"Shadowy Dodge"})`, "Aria"), rolledAgainParts(dieSaid("again_disadvantage", { from: recordedUsed({ kind: "enemy" }, "Bite") }), "Shadowy Dodge", ARIA_STRUCK)],
-  ["authored-reactions.ts, a reaction has a hit rolled again", rollAgainst(`${"Bite"} again (${"Restore Balance"})`, "Aria"), rolledAgainParts(dieSaid("again", { from: recordedUsed({ kind: "enemy" }, "Bite") }), "Restore Balance", ARIA_STRUCK)],
-  ["authored-reactions.ts, a character's hit rolled again", rollAgainst(`${"Longsword"} again (${"Restore Balance"})`, "Aria"), rolledAgainParts(dieSaid("again", { from: recordedUsed({ kind: "sheet" }, "Longsword") }), "Restore Balance", ARIA_STRUCK)],
-  ["reaction-tools.ts, a trap's hit rolled again", rollAgainst(`${SCYTHE} again, at disadvantage (Protection)`, "Aria"), rolledAgainParts(dieSaid("again_disadvantage", { from: recordedUsed({ kind: "hazard" }, SCYTHE) }), "Protection", ARIA_STRUCK)],
+  ["reaction-tools.ts, Protection has a creature's attack rolled again", rollAgainst(`${"Bite"} again, at disadvantage (Protection)`, "Aria"), rolledAgainParts(dieSaid("again_disadvantage", { from: recordedUsed(hitBy("enemy", "Bite")) }), "Protection", ARIA_STRUCK)],
+  ["authored-reactions.ts, a feature has a hit rolled again at disadvantage", rollAgainst(`${"Bite"} again, at disadvantage (${"Shadowy Dodge"})`, "Aria"), rolledAgainParts(dieSaid("again_disadvantage", { from: recordedUsed(hitBy("enemy", "Bite")) }), "Shadowy Dodge", ARIA_STRUCK)],
+  ["authored-reactions.ts, a reaction has a hit rolled again", rollAgainst(`${"Bite"} again (${"Restore Balance"})`, "Aria"), rolledAgainParts(dieSaid("again", { from: recordedUsed(hitBy("enemy", "Bite")) }), "Restore Balance", ARIA_STRUCK)],
+  ["authored-reactions.ts, a character's hit rolled again", rollAgainst(`${"Longsword"} again (${"Restore Balance"})`, "Aria"), rolledAgainParts(dieSaid("again", { from: recordedUsed(LONGSWORD_HIT) }), "Restore Balance", ARIA_STRUCK)],
+  ["reaction-tools.ts, a trap's hit rolled again", rollAgainst(`${SCYTHE} again, at disadvantage (Protection)`, "Aria"), rolledAgainParts(dieSaid("again_disadvantage", { from: recordedUsed(hitBy("hazard", SCYTHE)) }), "Protection", ARIA_STRUCK)],
   ["mt-fb-echo.ts, a creature's attack at an echo", `${"Goblin"}: ${BITE.name} at ${"Aria's echo"} (AC ${16})`, dieParts(dieSaid("at_ac", { from: actionUsed(BITE), at: 16 }), GOBLIN_SAVES, [ECHO])],
   ["spirit-projection.ts, a creature's attack at a spirit's body", `${"Goblin"}: ${BITE.name} at ${"Aria's body"} (AC ${14}, unconscious: advantage)`, dieParts(dieSaid("at_ac_unconscious", { from: actionUsed(BITE), at: 14 }), GOBLIN_SAVES, [BODY])],
   ["spirit-projection.ts, what its hit deals", `${"Goblin"}: ${BITE.name} at ${"Aria's body"}`, dieParts(dieSaid("at", { from: actionUsed(BITE) }), GOBLIN_SAVES, [BODY])],
@@ -4939,13 +4945,49 @@ test("a turned attack's damage is the second version of the words, and an attack
   // An attack rolled again: the attack, the feature, and whom it is against,
   // joined as an attack's target is.
   assert.deepEqual(rolledAgainParts(dieSaid("again", { from: actionUsed(BITE) }), TIDE, WOLF_OWNS), { die: { say: "again", from: { kind: "action", name: "Bite" } }, targets: [WOLF_OWNS], notes: [{ typed: TIDE }], aim: "vs", worded: TURNED_DICE_VERSION });
-  // The attack a hit's record kept: a creature's is its action, read through
-  // the creature attack names; a character's or a trap's is shown as written.
-  assert.deepEqual(recordedUsed({ kind: "enemy" }, "Bite"), { kind: "action", name: "Bite" });
-  assert.deepEqual(recordedUsed({ kind: "sheet" }, "Longsword"), { kind: "effect", name: "Longsword" });
-  assert.deepEqual(recordedUsed({ kind: "hazard" }, SCYTHE), { kind: "effect", name: SCYTHE });
+  // The attack a hit's record kept by its name alone: a creature's is its
+  // action, read through the creature attack names; a character's or a
+  // trap's is shown as written, as a record written before it kept what was
+  // used reads.
+  assert.deepEqual(recordedUsed(hitBy("enemy", "Bite")), { kind: "action", name: "Bite" });
+  assert.deepEqual(recordedUsed(hitBy("sheet", "Longsword")), { kind: "effect", name: "Longsword" });
+  assert.deepEqual(recordedUsed(hitBy("hazard", SCYTHE)), { kind: "effect", name: SCYTHE });
   // A record read back with an attacker of no kind known here.
-  assert.deepEqual(recordedUsed({ kind: "toString" }, "Bite"), { kind: "effect", name: "Bite" });
+  assert.deepEqual(recordedUsed(hitBy("toString", "Bite")), { kind: "effect", name: "Bite" });
+  // A record that kept what was used says it: a character's weapon by its
+  // row, so a French table reads its name there, and one carried under
+  // another name than its row's as written.
+  assert.deepEqual(recordedUsed(LONGSWORD_HIT), { kind: "weapon", key: "longsword", name: "Longsword" });
+  const againWith = (record, swing) => rolledAgainParts(dieSaid("again", { from: recordedUsed(record, swing) }), "Runic Shield", ARIA_STRUCK, recordedNote(record, swing));
+  assert.equal(rollSentence({ parts: againWith(LONGSWORD_HIT) }), "Longsword again (Runic Shield) vs Aria");
+  assert.equal(rollWords(fr, againWith(LONGSWORD_HIT)), "Épée longue à nouveau (Runic Shield) c/ Aria");
+  assert.equal(rollWords(fr, againWith(hitBy("sheet", "Longsword"))), "Longsword à nouveau (Runic Shield) c/ Aria");
+  const renamed = hitBy("sheet", "Longsword +1", { used: swingUsed({ weapon: "Longsword +1", base: "Longsword" }) });
+  assert.equal(rollWords(fr, againWith(renamed)), "Longsword +1 à nouveau (Runic Shield) c/ Aria");
+  const dubbed = hitBy("sheet", "Oathkeeper", { used: swingUsed({ weapon: "Oathkeeper" }) });
+  assert.deepEqual(recordedUsed(dubbed), { kind: "weapon", name: "Oathkeeper" });
+  assert.equal(rollWords(fr, againWith(dubbed)), "Oathkeeper à nouveau (Runic Shield) c/ Aria");
+  // What the record kept is its own attack's: a swing of a routine that was
+  // another attack is read by that attack's name, and a swing that names the
+  // record's own attack by the record.
+  const routine = hitBy("enemy", "Scimitar", { used: actionUsed({ name: "Scimitar" }), note: "opportunity" });
+  assert.deepEqual(recordedUsed(routine, { attack: "Bite" }), { kind: "action", name: "Bite" });
+  assert.equal(recordedNote(routine, { attack: "Bite" }), null);
+  assert.deepEqual(recordedUsed(routine, { attack: "Scimitar" }), { kind: "action", name: "Scimitar" });
+  assert.equal(recordedNote(routine, {}), "opportunity");
+  // An opportunity attack's record keeps the engine's note beside what was
+  // used, and its name says both as it did: the d20 rolled again says the
+  // note before the feature, in the twelfth version of the words, and a
+  // record that kept the name alone reads it as written.
+  const strike = hitBy("sheet", "Longsword (opportunity attack)", { used: LONGSWORD_HIT.used, note: "opportunity" });
+  assert.deepEqual(againWith(strike), { die: { say: "again", from: { kind: "weapon", key: "longsword", name: "Longsword" } }, targets: [ARIA_STRUCK], notes: [{ engine: "opportunity" }, { typed: "Runic Shield" }], aim: "vs", worded: TURNED_DICE_VERSION });
+  assert.equal(rollSentence({ parts: againWith(strike) }), "Longsword again (opportunity attack) (Runic Shield) vs Aria");
+  assert.equal(rollWords(fr, againWith(strike)), "Épée longue à nouveau (attaque d’opportunité) (Runic Shield) c/ Aria");
+  assert.equal(recordedNote(hitBy("sheet", "Longsword (opportunity attack)")), null);
+  assert.equal(rollSentence({ parts: againWith(hitBy("sheet", "Longsword (opportunity attack)")) }), "Longsword (opportunity attack) again (Runic Shield) vs Aria");
+  const bitten = hitBy("enemy", "Bite (opportunity attack)", { used: actionUsed(BITE), note: "opportunity" });
+  assert.equal(rollWords(fr, againWith(bitten)), "Morsure à nouveau (attaque d’opportunité) (Runic Shield) c/ Aria");
+  assert.equal(rollWords(fr, againWith(hitBy("enemy", "Bite (opportunity attack)"))), "Bite (opportunity attack) à nouveau (Runic Shield) c/ Aria");
   // A die with targets and no `aim` (a feature's damage that lands on a
   // creature its sentence names) says them once, in its sentence.
   assert.equal(rollSentence({ parts: dieParts(dieSaid("onto", { from: featureUsed("Counter-Intrusion") }), null, [GOBLIN_SAVES]) }), "Counter-Intrusion: Goblin");
@@ -4972,7 +5014,7 @@ const TURNED_READ = {
   "reaction-tools.ts, Protection has a creature's attack rolled again": ["Morsure à nouveau, avec désavantage (Protection) c/ Aria", "Bite otra vez, con desventaja (Protection) contra Aria", "Bite erneut, mit Nachteil (Protection) gegen Aria"],
   "authored-reactions.ts, a feature has a hit rolled again at disadvantage": ["Morsure à nouveau, avec désavantage (Shadowy Dodge) c/ Aria", "Bite otra vez, con desventaja (Shadowy Dodge) contra Aria", "Bite erneut, mit Nachteil (Shadowy Dodge) gegen Aria"],
   "authored-reactions.ts, a reaction has a hit rolled again": ["Morsure à nouveau (Restore Balance) c/ Aria", "Bite otra vez (Restore Balance) contra Aria", "Bite erneut (Restore Balance) gegen Aria"],
-  "authored-reactions.ts, a character's hit rolled again": ["Longsword à nouveau (Restore Balance) c/ Aria", "Longsword otra vez (Restore Balance) contra Aria", "Longsword erneut (Restore Balance) gegen Aria"],
+  "authored-reactions.ts, a character's hit rolled again": ["Épée longue à nouveau (Restore Balance) c/ Aria", "Longsword otra vez (Restore Balance) contra Aria", "Langschwert erneut (Restore Balance) gegen Aria"],
   "reaction-tools.ts, a trap's hit rolled again": ["Scything Blade à nouveau, avec désavantage (Protection) c/ Aria", "Scything Blade otra vez, con desventaja (Protection) contra Aria", "Scything Blade erneut, mit Nachteil (Protection) gegen Aria"],
   "mt-fb-echo.ts, a creature's attack at an echo": ["Goblin : Morsure sur Aria's echo (CA 16)", "Goblin: Bite contra Aria's echo (CA 16)", "Goblin: Bite auf Aria's echo (RK 16)"],
   "spirit-projection.ts, a creature's attack at a spirit's body": ["Goblin : Morsure sur Aria's body (CA 14, inconscient : avantage)", "Goblin: Bite contra Aria's body (CA 14, inconsciente: ventaja)", "Goblin: Bite auf Aria's body (RK 14, bewusstlos: Vorteil)"],
@@ -5585,19 +5627,24 @@ const shortRest = (count, song = null, chef = null, vessel = null) => dieParts(d
 // The sentence hit-dice.ts wrote by hand before, built as it built it.
 const shortRestBefore = (count, song = null, chef = null, vessel = null) => `short rest: ${count} hit ${count === 1 ? "die" : "dice"}${song ? ` + Song of Rest ${song}` : ""}${chef ? ` + Chef ${chef}` : ""}${vessel ? ` + Sanctuary Vessel ${vessel} a die` : ""}`;
 // The gate's healing, as ai-gate.ts says it: the model's words for it, cut
-// at sixty characters, or the engine's own name where it gave none.
-const gateHealing = (reason, onto) => featureParts(reason ? namedUsed(reason.slice(0, 60)) : effectUsed("healing"), onto);
+// at sixty characters, or the engine's own name where it gave none. It
+// lands "on" whom it heals. The site's hand-written sentence said "vs",
+// which reads as an attack, and is the one sentence here that was changed
+// on purpose (upstream issue #1275).
+const { healingOnParts } = await import("../src/lib/roll-parts.ts");
+const gateHealing = (reason, onto) => healingOnParts(reason ? namedUsed(reason.slice(0, 60)) : effectUsed("healing"), onto);
 const gateHealingBefore = (reason, whom) => `${reason.slice(0, 60) || "Healing"} vs ${whom}`;
+const gateHealingSays = (reason, whom) => `${reason.slice(0, 60) || "Healing"} on ${whom}`;
 
 // Each site with the sentence it wrote by hand before, built here as the
 // site built it, and the parts it hands its door now.
 const GM_SITES = [
   ["roll-tables route, a table of the GM's own", "Wandering Monsters", ownDieParts(namedUsed("Wandering Monsters"))],
   ["sheet route, the hit die of a level gained", `level ${3}: hit die d${10}`, dieParts(dieSaid("level_hit_die", { at: 3, dice: `d${10}` }))],
-  ["ai-gate.ts, healing the GM named", gateHealingBefore("a healing draught", "Aria"), gateHealing("a healing draught", sheetTarget(ARIA_ROLLS))],
-  ["ai-gate.ts, healing nobody named", gateHealingBefore("", "Aria"), gateHealing("", sheetTarget(ARIA_ROLLS))],
-  ["ai-gate.ts, healing on a pet", gateHealingBefore("", "Rex"), gateHealing("", keptTarget("pet", { name: "Rex" }))],
-  ["ai-gate.ts, healing on nobody the call names", gateHealingBefore("", "the target"), gateHealing("", unnamedTarget())],
+  ["ai-gate.ts, healing the GM named", gateHealingSays("a healing draught", "Aria"), gateHealing("a healing draught", sheetTarget(ARIA_ROLLS))],
+  ["ai-gate.ts, healing nobody named", gateHealingSays("", "Aria"), gateHealing("", sheetTarget(ARIA_ROLLS))],
+  ["ai-gate.ts, healing on a pet", gateHealingSays("", "Rex"), gateHealing("", keptTarget("pet", { name: "Rex" }))],
+  ["ai-gate.ts, healing on nobody the call names", gateHealingSays("", "the target"), gateHealing("", unnamedTarget())],
   ["death.ts, the hours a stabilized creature waits", `hours until ${"Aria"} regains 1 hit point (1d4)`, dieParts(dieSaid("regains_hp", { of: sheetTarget(ARIA_ROLLS) }))],
   ["hit-dice.ts, one hit die", shortRestBefore(1), shortRest(1)],
   ["hit-dice.ts, several hit dice", shortRestBefore(3), shortRest(3)],
@@ -5610,29 +5657,39 @@ const GM_SITES = [
 ];
 const gmSite = (site) => GM_SITES.find(([name]) => name === site);
 
-test("the GM's own dice store the sentence their site wrote by hand before, word for word", () => {
+test("the GM's own dice store the sentence their site wrote by hand before, word for word, but for healing, which lands \"on\" whom it heals where the hand-written sentence said \"vs\"", () => {
   assert.equal(new Set(GM_SITES.map(([site]) => site)).size, GM_SITES.length);
   for (const [site, before, parts] of GM_SITES) {
     assert.equal(rollSentence({ parts }), before, site);
     const roll = { kind: "custom", detail: rollSentence({ parts }), attacker: null, parts };
     assert.equal(rollChronicleLead(en, roll, undefined), before, site);
   }
-  // The one difference: healing on a creature the GM keeps off the board.
-  // Its site wrote the name the table may read, which opens with a capital
-  // ("Someone unseen"), after other words; the target is the engine's own
-  // now, in lower case there, as a damage roll's has always been.
+  // Healing's two differences. Its site wrote "vs", as an attack's sentence
+  // does; it says "on" now, as a feature's healing always has ("Lay on
+  // Hands: healing on Aria").
+  assert.equal(gateHealingBefore("", "Aria"), "Healing vs Aria");
+  assert.equal(gateHealingBefore("a healing draught", "Aria"), "a healing draught vs Aria");
+  assert.equal(rollSentence({ parts: gateHealing("a healing draught", sheetTarget(ARIA_ROLLS)) }), "a healing draught on Aria");
+  // A row stored while the sentence said "vs" keeps its own word: a roll is
+  // read by the aim it was stored with, and no stored row is rewritten.
+  assert.equal(rollSentence({ parts: { ...gateHealing("", sheetTarget(ARIA_ROLLS)), aim: "vs" } }), "Healing vs Aria");
+  assert.equal(rollWords(fr, { ...gateHealing("", sheetTarget(ARIA_ROLLS)), aim: "vs" }), "Soin c/ Aria");
+  // And healing on a creature the GM keeps off the board. Its site wrote
+  // the name the table may read, which opens with a capital ("Someone
+  // unseen"), after other words; the target is the engine's own now, in
+  // lower case there, as a damage roll's has always been.
   assert.equal(gateHealingBefore("", "Someone unseen"), "Healing vs Someone unseen");
-  assert.equal(rollSentence({ parts: gateHealing("", unseenTarget()) }), "Healing vs someone unseen");
-  assert.equal(rollWords(fr, gateHealing("", unseenTarget())), "Soin c/ quelqu’un hors de vue");
-  assert.equal(rollWords(es, gateHealing("", unseenTarget())), "Curación contra alguien fuera de la vista");
-  assert.equal(rollWords(de, gateHealing("", unseenTarget())), "Heilung gegen jemand Ungesehenes");
+  assert.equal(rollSentence({ parts: gateHealing("", unseenTarget()) }), "Healing on someone unseen");
+  assert.equal(rollWords(fr, gateHealing("", unseenTarget())), "Soin sur quelqu’un hors de vue");
+  assert.equal(rollWords(es, gateHealing("", unseenTarget())), "Curación sobre alguien fuera de la vista");
+  assert.equal(rollWords(de, gateHealing("", unseenTarget())), "Heilung auf jemand Ungesehenes");
   // The sentences, written out once: a card that fell back on a builder's
   // own mistake would agree with itself above.
   assert.equal(rollSentence({ parts: gmSite("hit-dice.ts, with all three")[2] }), "short rest: 4 hit dice + Song of Rest d8 + Chef d8 + Sanctuary Vessel 4 a die");
-  assert.equal(rollSentence({ parts: gmSite("ai-gate.ts, healing nobody named")[2] }), "Healing vs Aria");
+  assert.equal(rollSentence({ parts: gmSite("ai-gate.ts, healing nobody named")[2] }), "Healing on Aria");
   // The model's words for healing are cut at sixty characters, as before.
   const long = "a".repeat(70);
-  assert.equal(rollSentence({ parts: gateHealing(long, sheetTarget(ARIA_ROLLS)) }), `${"a".repeat(60)} vs Aria`);
+  assert.equal(rollSentence({ parts: gateHealing(long, sheetTarget(ARIA_ROLLS)) }), `${"a".repeat(60)} on Aria`);
   // Dice the player rolled at the table are marked after the words.
   assert.equal(rollSentence({ parts: { ...gmSite("hit-dice.ts, with a bard's song")[2], physical: true } }), `short rest: 2 hit dice + Song of Rest d6 ${PHYSICAL}`);
 });
@@ -5660,8 +5717,8 @@ test("the GM's own dice are the fifteenth version of the words, and one that say
   // The builders' own output, whole.
   assert.deepEqual(shortRest(1), { die: { say: "short_rest_die", at: 1 }, worded: GM_DICE_VERSION });
   assert.deepEqual(shortRest(4, "d8", null, 4), { die: { say: "short_rest_dice", at: 4, plus: [{ say: "song_of_rest", dice: "d8" }, { say: "sanctuary_vessel", at: 4 }] }, worded: GM_DICE_VERSION });
-  assert.deepEqual(gateHealing("", sheetTarget(ARIA_ROLLS)), { used: { kind: "effect", key: "healing", name: "Healing" }, targets: [{ kind: "sheet", id: "aria", name: "Aria" }], aim: "vs", worded: GM_DICE_VERSION });
-  assert.deepEqual(gateHealing("a healing draught", sheetTarget(ARIA_ROLLS)), { used: { kind: "effect", name: "a healing draught" }, targets: [{ kind: "sheet", id: "aria", name: "Aria" }], aim: "vs", worded: WORDS_VERSION });
+  assert.deepEqual(gateHealing("", sheetTarget(ARIA_ROLLS)), { used: { kind: "effect", key: "healing", name: "Healing" }, targets: [{ kind: "sheet", id: "aria", name: "Aria" }], aim: "on", worded: GM_DICE_VERSION });
+  assert.deepEqual(gateHealing("a healing draught", sheetTarget(ARIA_ROLLS)), { used: { kind: "effect", name: "a healing draught" }, targets: [{ kind: "sheet", id: "aria", name: "Aria" }], aim: "on", worded: WORDS_VERSION });
   assert.deepEqual(gmSite("death.ts, the hours a stabilized creature waits")[2], { die: { say: "regains_hp", of: { kind: "sheet", id: "aria", name: "Aria" } }, worded: GM_DICE_VERSION });
   assert.deepEqual(gmSite("relationship-tools.ts, whether someone of the story agrees")[2], { die: { say: "whether_agree", who: { kind: "npc", name: "Mira" } }, worded: GM_DICE_VERSION });
   // More dice after any die's sentence make the fifteenth version too: a
@@ -5695,10 +5752,10 @@ test("the GM's own dice are the fifteenth version of the words, and one that say
 const GM_READ = {
   "roll-tables route, a table of the GM's own": ["Wandering Monsters", "Wandering Monsters", "Wandering Monsters"],
   "sheet route, the hit die of a level gained": ["niveau 3 : dé de vie d10", "nivel 3: dado de golpe d10", "Stufe 3: Trefferwürfel d10"],
-  "ai-gate.ts, healing the GM named": ["a healing draught c/ Aria", "a healing draught contra Aria", "a healing draught gegen Aria"],
-  "ai-gate.ts, healing nobody named": ["Soin c/ Aria", "Curación contra Aria", "Heilung gegen Aria"],
-  "ai-gate.ts, healing on a pet": ["Soin c/ Rex", "Curación contra Rex", "Heilung gegen Rex"],
-  "ai-gate.ts, healing on nobody the call names": ["Soin c/ la cible", "Curación contra el objetivo", "Heilung gegen das Ziel"],
+  "ai-gate.ts, healing the GM named": ["a healing draught sur Aria", "a healing draught sobre Aria", "a healing draught auf Aria"],
+  "ai-gate.ts, healing nobody named": ["Soin sur Aria", "Curación sobre Aria", "Heilung auf Aria"],
+  "ai-gate.ts, healing on a pet": ["Soin sur Rex", "Curación sobre Rex", "Heilung auf Rex"],
+  "ai-gate.ts, healing on nobody the call names": ["Soin sur la cible", "Curación sobre el objetivo", "Heilung auf das Ziel"],
   "death.ts, the hours a stabilized creature waits": ["heures avant que Aria récupère 1 point de vie (1d4)", "horas hasta que Aria recupere 1 punto de golpe (1d4)", "Stunden, bis Aria 1 Trefferpunkt zurückerhält (1d4)"],
   "hit-dice.ts, one hit die": ["repos court : 1 dé de vie", "descanso corto: 1 dado de golpe", "kurze Rast: 1 Trefferwürfel"],
   "hit-dice.ts, several hit dice": ["repos court : 3 dés de vie", "descanso corto: 3 dados de golpe", "kurze Rast: 3 Trefferwürfel"],
@@ -5755,7 +5812,7 @@ test("a creature kept from the table that the GM's own dice name is \"someone un
   };
   // Whom healing lands on, by its id.
   const healed = clean(sent(gateHealing("", foeTarget({ id: "bandit-1", displayName: "Bandit" }))));
-  assert.equal(healed.detail, "Healing vs someone unseen");
+  assert.equal(healed.detail, "Healing on someone unseen");
   assert.deepEqual(healed.parts.targets, [{ kind: "unseen" }]);
   // Someone of the story has no id: where their name is, whole, a hidden
   // creature's, they are "someone unseen", with a capital where they open
@@ -5770,14 +5827,14 @@ test("a creature kept from the table that the GM's own dice name is \"someone un
   // capital where it opens the words.
   assert.equal(clean(sent(ownDieParts(namedUsed("Bandit's Loot")))).detail, "Someone unseen's Loot");
   // The model's words for healing, the same.
-  assert.equal(clean(sent(gateHealing("Bandit's salve", sheetTarget(ARIA_ROLLS)))).detail, "Someone unseen's salve vs Aria");
+  assert.equal(clean(sent(gateHealing("Bandit's salve", sheetTarget(ARIA_ROLLS)))).detail, "Someone unseen's salve on Aria");
   // The ids of what a short rest's dice say after themselves, their dice
   // and their numbers stay whatever a creature is called.
   const other = new Set(["s-1"]);
   const rest = sent(shortRest(4, "d8", "d8", 4), ["Song", "Chef", "Rest", "Vessel", "d8", "4", "song_of_rest", "sanctuary_vessel"], other);
   assert.equal(rest.detail, "short rest: 4 hit dice + Song of Rest d8 + Chef d8 + Sanctuary Vessel 4 a die");
   assert.deepEqual(rest.parts, shortRest(4, "d8", "d8", 4));
-  assert.equal(sent(gateHealing("", sheetTarget(ARIA_ROLLS)), ["Healing"], other).detail, "Healing vs Aria");
+  assert.equal(sent(gateHealing("", sheetTarget(ARIA_ROLLS)), ["Healing"], other).detail, "Healing on Aria");
   assert.equal(sent(dieParts(dieSaid("level_hit_die", { at: 3, dice: "d10" })), ["Level", "Hit", "d10"], other).detail, "level 3: hit die d10");
 });
 
@@ -5833,6 +5890,20 @@ test("a card that shows who rolls in front of the words leaves that name out of 
   const seen = hideNames({ parts: creature }, ["Goblin"], { ids: new Set(["a-goblin"]) }).parts;
   assert.deepEqual(seen.save.who, { kind: "unseen" });
   assert.equal(rollWords(en, seen, goblin), "Someone unseen: DEX save against Fireball");
+  // Where that creature made the roll, the card has "Someone unseen" in
+  // front already and the words say it once: the seat is sent no id to tell
+  // it by, and a word on the roller that it is the one in front.
+  const own = hideNames({ attacker: { kind: "enemy", id: "a-goblin", name: "Goblin" }, parts: creature }, ["Goblin"], { ids: new Set(["a-goblin"]) });
+  assert.deepEqual(own.attacker, { kind: "enemy", name: "Someone unseen" });
+  assert.deepEqual(own.parts.save.who, { kind: "unseen", front: true });
+  assert.equal(rollWords(en, own.parts, { kind: own.attacker.kind, id: own.attacker.id }), "DEX save against Fireball");
+  // And so each surface reads, by the roller the seat's copy still has.
+  const sent = { kind: "saving_throw", detail: "Goblin: DEX save against Fireball", characterId: null, ...own };
+  assert.equal(rollCardLabel(en, sent, undefined), "Someone unseen · Saving throw (DEX save against Fireball)");
+  assert.equal(rollToastLead(en, sent, undefined), "Someone unseen · DEX save against Fireball");
+  assert.equal(rollChronicleLead(en, sent, undefined), "Someone unseen · DEX save against Fireball");
+  // Read with nothing in front (GAME STATE, a chronicle line), it is named.
+  assert.equal(rollWords(en, own.parts), "Someone unseen: DEX save against Fireball");
   // What stood after the name opens the words now: the engine's own words
   // for a creature kept from the table take their capital there.
   const lucky = hideNames({ parts: forcedSaveParts(saveParts("dex"), saveSaid("against", "Web", { of: GOBLIN_SAVES }), ARIA_STRUCK) }, ["Goblin"], { ids: new Set(["a-goblin"]) }).parts;

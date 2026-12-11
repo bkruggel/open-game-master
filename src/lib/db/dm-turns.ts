@@ -71,7 +71,7 @@ export type DmTurn = {
   // roll spent, as it did when the roll's own row was stamped.
   askedRollIds: string[];
   paidRollIds: string[];
-  imageArgs: { prompt: string; reason?: string } | null;
+  imageArgs: { prompt: string; reason?: string; scare?: boolean; sting?: string; calm?: string } | null;
   locationId: string | null;
   mutationCount: number;
   encounterCount: number;
@@ -574,6 +574,10 @@ export type PendingCarry = {
   // The tool an ability check is made with (request_roll's `tool`), which
   // the roll's kind and detail do not say.
   tool?: string;
+  // The ability of a save request_roll asked with a DC: the roll that lands
+  // from the card goes on record with the foe whose turn it is
+  // (last-save.ts recordRequestedSave), as the server's throw does.
+  requestedSave?: string;
   // An AI GM's own request_roll dealt this card (src/lib/dm/invoke-roll.ts):
   // the roll it lands is marked as asked for (roll-record.ts `asked`), so
   // its total may pay for a number the GM sends. Said as the card is dealt
@@ -1050,6 +1054,18 @@ export function publicPendingRoll(pending: PendingRoll): Omit<PendingRoll, "atta
   const words = wordParts(pending.parts, pending.characterId);
   if (words) {
     rest.parts = words;
+  }
+  // The call a roll stopped and what its run answered (held-call.ts) are the
+  // model's own words to the engine and the engine's to the model: the
+  // arguments name creatures by id, the table's unseen ones among them, in a
+  // string no reader of names or ids looks inside, and the dice the first
+  // run drew ride with them. The engine reads both off the stored card; no
+  // seat's card shows either.
+  if (rest.carry && ("call" in rest.carry || "answer" in rest.carry)) {
+    const carry = { ...rest.carry };
+    delete carry.call;
+    delete carry.answer;
+    rest.carry = Object.keys(carry).length ? carry : null;
   }
   // A stop's held calls are the model's own words, and may name what the table
   // has not seen: the card reads its line and its time.

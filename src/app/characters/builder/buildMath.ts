@@ -10,6 +10,7 @@ import type { Locale } from "../../../lib/i18n/translate.ts";
 // slots the save stores (casting.ts builderSpellSlots). This module only
 // lays them out as rows and says what changed.
 import type { Ability } from "@/lib/schemas/sheet";
+import { contentName } from "@/lib/content/names";
 import { pickedVariant, type SpeciesVariantGroup } from "@/lib/content/species-variants";
 import { SRD_SKILLS, findSkill, formatModifier, mathPartLabel, proficiencyBonus, skillLabel, type DerivedPart } from "@/lib/srd";
 import { ABILITY_NAMES } from "@/lib/srd/legality/types";
@@ -307,7 +308,9 @@ export function buildMathSections({ t, derived, scores, klass, atTable }: BuildM
       ? [
           {
             id: `weapon-${row.name}`,
-            label: row.name,
+            // Chinese names the weapon; the other languages keep the
+            // receipt's own name, as they did before.
+            label: locale === "zh" ? contentName("items", row.name, locale) : row.name,
             value: t("{toHit} to hit, {damage} {type}", {
               toHit: formatModifier(row.weapon.toHit),
               damage: row.weapon.damage,
@@ -342,6 +345,7 @@ export function knownSoFarRows({
   racialBonus,
   proficientSkills,
   t,
+  locale,
 }: {
   level: number;
   klass: { name: string; hitDie: number; saves: string[] } | undefined;
@@ -356,14 +360,18 @@ export function knownSoFarRows({
     | undefined;
   racialBonus: Partial<Record<Ability, number>>;
   proficientSkills: string[];
+  locale?: Locale;
   // The reader's words (builder.math.known*); without it the test-pinned
   // English stands.
   t?: Translator;
 }): BuildMathRow[] {
   const say = (key: string, vars: Record<string, string | number> = {}, english: string) =>
     typeof t === "function" ? t(key, vars) : english;
+  // A rules name (an ability, a skill, the class) in Chinese words; the other
+  // languages keep the English names these rows showed before Chinese came.
+  const named = (english: string) => (locale === "zh" ? say(english, {}, english) : english);
   const bonuses = ABILITIES.flatMap((ability) =>
-    racialBonus[ability] ? [`${ABILITY_NAMES[ability]} ${formatModifier(racialBonus[ability] ?? 0)}`] : [],
+    racialBonus[ability] ? [`${named(ABILITY_NAMES[ability])} ${formatModifier(racialBonus[ability] ?? 0)}`] : [],
   );
   // The bumps the race leaves to the player (a half-elf's two +1s) that are
   // not placed yet: a placed one is in racialBonus beyond the race's own.
@@ -393,7 +401,7 @@ export function knownSoFarRows({
   const variant = race?.variants ? pickedVariant(race) : null;
   const skills = proficientSkills.flatMap((id) => {
     const skill = findSkill(id);
-    return skill ? [skill.name] : [];
+    return skill ? [named(skill.name)] : [];
   });
   // The level's bonus: a character being built is attuned to nothing yet
   // (attuning takes a short rest in play), so no Ioun Stone of Mastery adds.
@@ -406,12 +414,12 @@ export function knownSoFarRows({
     },
     ...(klass
       ? [
-          { id: "hit-die", label: say("Hit die", {}, "Hit die"), value: `d${klass.hitDie}`, working: klass.name },
+          { id: "hit-die", label: say("Hit die", {}, "Hit die"), value: `d${klass.hitDie}`, working: named(klass.name) },
           {
             id: "save-proficiencies",
             label: say("Proficient saves", {}, "Proficient saves"),
-            value: klass.saves.map((save) => ABILITY_NAMES[save] ?? save).join(", "),
-            working: klass.name,
+            value: klass.saves.map((save) => named(ABILITY_NAMES[save] ?? save)).join(", "),
+            working: named(klass.name),
           },
         ]
       : []),
@@ -421,7 +429,7 @@ export function knownSoFarRows({
             id: "species-choice",
             label: race.variants.label,
             value: variant?.name ?? say("still to choose", {}, "still to choose"),
-            working: race.name,
+            working: locale === "zh" ? contentName("species", race.name, locale) : race.name,
           },
         ]
       : []),
@@ -431,13 +439,13 @@ export function knownSoFarRows({
             id: "ancestry-bonuses",
             label: say("Ancestry bonuses", {}, "Ancestry bonuses"),
             value: bonuses.join(", ") || say("none", {}, "none"),
-            working: race.name,
+            working: locale === "zh" ? contentName("species", race.name, locale) : race.name,
           },
           {
             id: "speed",
             label: say("Speed", {}, "Speed"),
-            value: `${race.speed} ft`,
-            working: race.name,
+            value: locale === "zh" ? `${race.speed} 英尺` : `${race.speed} ft`,
+            working: locale === "zh" ? contentName("species", race.name, locale) : race.name,
           },
         ]
       : []),
