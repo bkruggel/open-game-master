@@ -1,9 +1,0 @@
-{
-  "messages": {},
-  "contexts": {
-    "evening": {
-      "calendar.dayPart": "soir"
-    }
-  },
-  "plurals": {}
-}
