@@ -144,7 +144,7 @@ jobs:
               state: "open",
               labels: label,
             });
-            const openIssue = existing.data[0];
+            let openIssue = existing.data[0];
 
             if (missingCount === 0 && untranslatedCount === 0 && vicinityCount === 0) {
               if (openIssue) {
@@ -162,7 +162,23 @@ jobs:
               return;
             }
 
-            const payload = JSON.stringify({ prevSha, upstreamSha, ...gaps }, null, 2);
+            const payload = JSON.stringify({
+              prevSha,
+              upstreamSha,
+              vicinityCandidates: gaps.vicinityCandidates,
+              vicinityTotal: gaps.vicinityTotal,
+              untranslatedFallbacks: gaps.untranslatedFallbacks,
+              untranslatedTotal: gaps.untranslatedTotal,
+              changedFiles: gaps.changedFiles,
+              missing: gaps.missing,
+            }, null, 2);
+
+            const CHUNK_SIZE = 55000;
+            const chunks = [];
+            for (let i = 0; i < payload.length; i += CHUNK_SIZE) {
+              chunks.push(payload.slice(i, i + CHUNK_SIZE));
+            }
+
             const body = [
               `Upstream \`Lebbitheplow/open-game-master@main\` (\`${prevSha.slice(0, 9)}..${upstreamSha.slice(0, 9)}\`) has **${missingCount} missing \`t()\`/\`tp()\` keys**, **${untranslatedCount} untranslated FR fallbacks (translated in other locales)**, and **${vicinityCount} AST vicinity candidates** (across ${changedCount} changed \`src/**/*.{ts,tsx}\` files) on \`i18n/fr-sync\`.`,
               "",
@@ -172,11 +188,11 @@ jobs:
               "3. Commit any `.ts`/`.tsx` wiring changes and `i18n-delta-fr.json` at the repo root of `i18n/fr-sync` with French translations for `missing` keys, genuine `untranslatedFallbacks`, and any newly wired keys.",
               "4. Stage 2 (`i18n-apply-delta.yml`) will merge `i18n-delta-fr.json` into `src/lib/i18n/fr.json`, run `test-i18n-gettext.mjs`, `check-i18n-gaps.mjs --strict`, `tsc --noEmit`, and the static audit tests (`test-name-lookups.mjs`, `test-text-comparisons.mjs`), and update the Draft PR against `main`.",
               "",
-              "<details>",
-              "<summary>Gap payload (JSON)</summary>",
+              `<details>`,
+              `<summary>Gap payload (JSON${chunks.length > 1 ? ` — part 1/${chunks.length}, continued in comments` : ""})</summary>`,
               "",
               "```json",
-              payload.slice(0, 55000),
+              chunks[0],
               "```",
               "</details>",
             ].join("\n");
@@ -184,5 +200,20 @@ jobs:
             if (openIssue) {
               await github.rest.issues.update({ ...context.repo, issue_number: openIssue.number, body });
             } else {
-              await github.rest.issues.create({ ...context.repo, title, body, labels: [label] });
+              const created = await github.rest.issues.create({ ...context.repo, title, body, labels: [label] });
+              openIssue = created.data;
+            }
+
+            for (let idx = 1; idx < chunks.length; idx++) {
+              await github.rest.issues.createComment({
+                ...context.repo,
+                issue_number: openIssue.number,
+                body: [
+                  `Gap payload (JSON — part ${idx + 1}/${chunks.length}):`,
+                  "",
+                  "```json",
+                  chunks[idx],
+                  "```",
+                ].join("\n"),
+              });
             }
