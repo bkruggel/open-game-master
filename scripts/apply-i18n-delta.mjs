@@ -69,13 +69,17 @@ function mergeCatalog(target, source) {
   if (source.plurals && typeof source.plurals === "object") {
     target.plurals ??= {};
     for (const [k, v] of Object.entries(source.plurals)) {
-      if (
+      const validArray =
         Array.isArray(v) &&
         v.length === 2 &&
         typeof v[0] === "string" &&
-        typeof v[1] === "string" &&
-        JSON.stringify(target.plurals[k]) !== JSON.stringify(v)
-      ) {
+        typeof v[1] === "string";
+      const validObj =
+        v &&
+        typeof v === "object" &&
+        !Array.isArray(v) &&
+        Object.values(v).every((s) => typeof s === "string");
+      if ((validArray || validObj) && JSON.stringify(target.plurals[k]) !== JSON.stringify(v)) {
         target.plurals[k] = v;
         count++;
       }
@@ -151,7 +155,7 @@ function diffCatalog(base, ours) {
   return delta;
 }
 
-function ensureParity(frCatalog, targetCatalog) {
+function ensureParity(frCatalog, targetCatalog, localeCode) {
   if (!targetCatalog) return 0;
   let backfilled = 0;
   targetCatalog.messages ??= {};
@@ -175,7 +179,11 @@ function ensureParity(frCatalog, targetCatalog) {
   for (const key of Object.keys(frCatalog.plurals ?? {})) {
     if (!Object.hasOwn(targetCatalog.plurals, key)) {
       const [one, other] = key.split("\0");
-      targetCatalog.plurals[key] = [one, other ?? one];
+      if (localeCode === "ru") {
+        targetCatalog.plurals[key] = { one, few: other ?? one, many: other ?? one, other: other ?? one };
+      } else {
+        targetCatalog.plurals[key] = [one, other ?? one];
+      }
       backfilled++;
     }
   }
@@ -231,7 +239,7 @@ if (args[0] === "--three-way") {
     if (baseLoc && oursLoc) {
       merged += mergeCatalog(loc.data, diffCatalog(baseLoc, oursLoc));
     }
-    merged += ensureParity(fr, loc.data);
+    merged += ensureParity(fr, loc.data, loc.code);
     fs.writeFileSync(loc.path, JSON.stringify(loc.data, null, 2) + "\n");
     summary.push(`${merged} ${loc.code.toUpperCase()}`);
   }
@@ -255,7 +263,7 @@ if (args[0] === "--upstream-only") {
     if (upstreamLoc) {
       merged += mergeCatalog(loc.data, upstreamLoc);
     }
-    merged += ensureParity(fr, loc.data);
+    merged += ensureParity(fr, loc.data, loc.code);
     if (merged > 0) {
       fs.writeFileSync(loc.path, JSON.stringify(loc.data, null, 2) + "\n");
     }
@@ -307,7 +315,7 @@ for (const loc of otherLocales) {
   if (delta[loc.code] && typeof delta[loc.code] === "object") {
     updated += mergeCatalog(loc.data, delta[loc.code]);
   }
-  updated += ensureParity(fr, loc.data);
+  updated += ensureParity(fr, loc.data, loc.code);
   if (updated > 0) {
     fs.writeFileSync(loc.path, JSON.stringify(loc.data, null, 2) + "\n");
     console.log(`apply-i18n-delta: updated ${updated} ${loc.code.toUpperCase()} key(s)`);
