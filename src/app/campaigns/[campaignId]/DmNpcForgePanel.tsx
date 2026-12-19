@@ -383,7 +383,7 @@ export function DmNpcForgePanel({
         ) : (
           <Sparkles className="size-3" />
         )}
-        Suggest
+        {t("Suggest")}
       </button>
     ) : null;
 

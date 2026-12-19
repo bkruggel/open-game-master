@@ -12567,7 +12567,822 @@
     "Honeycomb": "Rayon de miel",
     "Familiar": "Familier",
     "Animal companion": "Compagnon animal",
-    "Drake companion": "Compagnon drake"
+    "Drake companion": "Compagnon drake",
+    "The language your tables play in": "La langue de jeu de tes tables",
+    "New campaigns start in it, and the Game Master's memory reads the story in it. Each campaign can still pick its own under Table language. The buttons and menus follow each reader's browser, or the language they pick under Settings > Language.": "Les nouvelles campagnes commencent dans cette langue, et la mémoire du Maître du Jeu lit l’histoire dans celle-ci. Chaque campagne peut tout de même choisir la sienne sous Langue de la table. Les boutons et menus suivent le navigateur de chaque personne, ou la langue choisie sous Paramètres > Langue.",
+    "Memory search reads with {model}, set by EMBEDDING_MODEL in .env.server. Remove that line to let the language choose.": "La recherche en mémoire utilise {model}, défini par EMBEDDING_MODEL dans .env.server. Supprime cette ligne pour laisser la langue choisir.",
+    "Saving switches memory search to the English model and re-reads every campaign's story in the background.": "Enregistrer fait passer la recherche en mémoire au modèle anglais et relit l’histoire de chaque campagne en arrière-plan.",
+    "Saving switches memory search to a model that reads every language and re-reads every campaign's story in the background. It is downloaded once (about 120 MB); until it is ready, the Game Master finds things by their words.": "Enregistrer fait passer la recherche en mémoire à un modèle qui lit toutes les langues et relit l’histoire de chaque campagne en arrière-plan. Il est téléchargé une seule fois (environ 120 Mo) ; tant qu’il n’est pas prêt, le Maître du Jeu retrouve les éléments par leurs mots.",
+    "Memory search reads with {model}, which reads English.": "La recherche en mémoire utilise {model}, qui lit l’anglais.",
+    "Memory search reads with {model}, which reads every table language.": "La recherche en mémoire utilise {model}, qui lit toutes les langues de table.",
+    "Step off the edge? If nothing unseen holds you, you fall.": "Franchir le bord ? Si rien d’invisible ne te retient, tu tombes.",
+    "Step off the edge": "Franchir le bord",
+    "Step off": "Franchir",
+    "Chasm": "Gouffre",
+    "A deep drop. Anyone who steps off falls.": "Une chute profonde. Quiconque franchit le bord tombe.",
+    "Platform": "Plateforme",
+    "Solid footing over the drop.": "Un appui solide au-dessus du vide.",
+    "Unseen wall": "Mur invisible",
+    "Blocks the way, not sight.": "Bloque le passage, pas la vue.",
+    "Mirror": "Miroir",
+    "Shows hidden platforms and walls it faces.": "Révèle les plateformes et murs cachés auxquels il fait face.",
+    "Mirror pool": "Bassin miroir",
+    "Still water that works like a mirror.": "Eau immobile qui agit comme un miroir.",
+    "Dashed and faded": "En pointillés et estompé",
+    "Hidden from players.": "Caché aux joueurs.",
+    "Hide the map key": "Masquer la légende de la carte",
+    "Show the map key": "Afficher la légende de la carte",
+    "Map key": "Légende de la carte",
+    "Quick actions for {name}": "Actions rapides pour {name}",
+    "Quick actions: damage, healing, conditions": "Actions rapides : dégâts, soins, états",
+    "{name} is at {hp} hit points.": "{name} a {hp} points de vie.",
+    "Hit points for {name}": "Points de vie de {name}",
+    "Temporary hit points: they do not stack, the larger stays": "Points de vie temporaires : ils ne se cumulent pas, le plus élevé reste",
+    "Any type": "Tout type",
+    "A slot of your own has no stat block: run it from the console's forms, or narrate it.": "Un emplacement personnalisé n’a pas de bloc de statistiques : gère-le depuis les formulaires de la console, ou narre-le.",
+    "Condition to add": "État à ajouter",
+    "Rounds (0 until cleared)": "Rounds (0 jusqu’à dissipation)",
+    "rd": "rd",
+    "Ready an action": "Se tenir prêt",
+    "Their readied move: walk their figure on the board when the trigger comes. It takes their reaction.": "Son déplacement préparé : déplace sa figurine sur le plateau quand le déclencheur survient. Cela consomme sa réaction.",
+    "Trigger: release it": "Déclencheur : libérer",
+    "{name} is revealed to the table.": "{name} est révélé à la table.",
+    "{name} is hidden from the table.": "{name} est caché à la table.",
+    "Reveal to the table": "Révéler à la table",
+    "Hide from the table": "Cacher à la table",
+    "{n} sec": "{n} s",
+    "{m} min {s} sec": "{m} min {s} s",
+    "{n} min": "{n} min",
+    "The timer would not take that.": "Le minuteur n’a pas accepté cela.",
+    "Timer controls": "Contrôles du minuteur",
+    "Let the timer run": "Lancer le minuteur",
+    "Hold the timer": "Mettre le minuteur en pause",
+    "{n} seconds more": "{n} secondes de plus",
+    "Start the timer over": "Redémarrer le minuteur",
+    "Put the timer away": "Ranger le minuteur",
+    "Timer": "Minuteur",
+    "Show the table again": "Réafficher la table",
+    "Hide the board and scene from the table while you set up": "Cacher le plateau et la scène à la table pendant que tu prépares",
+    "Show the table": "Afficher la table",
+    "Standby screen": "Écran d’attente",
+    "Open the table view for a TV: the board, the turn order and the timer, as the players see them": "Ouvrir la vue table pour un téléviseur : le plateau, l’ordre d’initiative et le minuteur, tels que les joueurs les voient",
+    "TV view": "Vue TV",
+    "The players and the TV see a standby screen in place of the board and the scene. Hidden creatures stay hidden either way.": "Les joueurs et la TV voient un écran d’attente à la place du plateau et de la scène. Les créatures cachées le restent dans tous les cas.",
+    "Start a timer": "Lancer un minuteur",
+    "Kind of timer": "Type de minuteur",
+    "Each turn": "Chaque tour",
+    "Countdown": "Compte à rebours",
+    "Starts over each time the turn passes, and waits while the enemies act. When it runs out the table hears a bell; the turn is still yours to end.": "Redémarre à chaque changement de tour et attend pendant que les ennemis agissent. À la fin, la table entend une cloche ; c’est toujours à toi de clore le tour.",
+    "Runs once, for a scene: the ritual completes, the bridge burns through. Everyone sees it count down.": "Tourne une fois, pour une scène : le rituel s’achève, le pont s’effondre. Tout le monde voit le décompte.",
+    "What it counts down to (shown with it)": "Ce qu’il décompte (affiché avec)",
+    "The ritual completes": "Le rituel s’achève",
+    "Start {length}": "Lancer {length}",
+    "{current} of {max}, {temp} temporary": "{current} sur {max}, {temp} temporaires",
+    "{current} of {max}": "{current} sur {max}",
+    "Death saves: {s} successes, {f} failures": "Jets de sauvegarde contre la mort : {s} réussites, {f} échecs",
+    "Stable at 0": "Stable à 0",
+    "Concentrating": "Concentration",
+    "Readied: released with their reaction when the trigger comes": "Préparé : déclenché avec sa réaction quand le déclencheur survient",
+    "Readied: {what}": "Préparé : {what}",
+    "{n} rd": "{n} rd",
+    "Clear {condition} from {name}": "Retirer {condition} à {name}",
+    "Move to another realm": "Déplacer vers un autre royaume",
+    "Drop depth": "Hauteur de chute",
+    "Anyone who falls into the chasm takes {dice} and leaves the fight.": "Quiconque tombe dans le gouffre subit {dice} et quitte le combat.",
+    "Which realm is {name} in?": "Dans quel royaume se trouve {name} ?",
+    "The place moves to that realm's map with everything inside it.": "Le lieu est déplacé sur la carte de ce royaume avec tout ce qu’il contient.",
+    "The realm {name} lies in": "Le royaume où se trouve {name}",
+    "You return to": "Tu retournes vers",
+    "You arrive in": "Tu arrives dans",
+    "The party is here": "Le groupe est ici",
+    "Realms": "Royaumes",
+    "Show the map of": "Afficher la carte de",
+    "The party is in the home realm, not on this map.": "Le groupe se trouve dans le royaume d’origine, pas sur cette carte.",
+    "The party is in {realm}, not on this map.": "Le groupe se trouve dans {realm}, pas sur cette carte.",
+    "Back to the party": "Revenir au groupe",
+    "Ways to other realms": "Voies vers d’autres royaumes",
+    "Leaves from {place}": "Part de {place}",
+    "No place of departure named yet": "Aucun lieu de départ nommé",
+    "arrives at {place}": "arrive à {place}",
+    "{miles} miles": "{miles} miles",
+    "Open the map of {realm}": "Ouvrir la carte de {realm}",
+    "no place here yet": "aucun lieu ici pour l’instant",
+    "no place there yet": "aucun lieu là-bas pour l’instant",
+    "known to the party": "connu du groupe",
+    "No way leads from here to another realm yet.": "Aucune voie ne mène d’ici à un autre royaume pour l’instant.",
+    "Add a way to another realm": "Ajouter une voie vers un autre royaume",
+    "No place named yet": "Aucun lieu nommé",
+    "Kind of way": "Type de voie",
+    "The place it leaves from here": "Le lieu d’où elle part ici",
+    "The place it arrives at there": "Le lieu où elle arrive là-bas",
+    "Miles": "Miles",
+    "At least {miles} miles for this kind of way. Every voyage on it takes these miles.": "Au moins {miles} miles pour ce type de voie. Chaque traversée parcourt cette distance.",
+    "What it asks of travellers (optional)": "Ce qu’elle exige des voyageurs (facultatif)",
+    "The party knows this way": "Le groupe connaît cette voie",
+    "Add the way": "Ajouter la voie",
+    "New realm": "Nouveau royaume",
+    "Another land with a map of its own: a continent over the sea, an island, a plane. The players learn of it when the party gets there, or when you mark it known.": "Une autre terre avec sa propre carte : un continent par-delà les mers, une île, un plan. Les joueurs la découvrent quand le groupe y arrive, ou quand tu la marques comme connue.",
+    "What kind of land": "Type de terre",
+    "Make the realm": "Créer le royaume",
+    "Usual": "Habituel",
+    "Perilous": "Périlleux",
+    "Settings of {realm}": "Paramètres de {realm}",
+    "Stands on its own": "Existant à part entière",
+    "Weather": "Météo",
+    "Danger on the road": "Danger sur la route",
+    "Danger, against the campaign's usual": "Danger, par rapport à l’habitude de la campagne",
+    "How often trouble finds the party on the road here, against the campaign's usual.": "À quelle fréquence les ennuis trouvent le groupe sur la route ici, par rapport à l’habitude de la campagne.",
+    "What this land looks and feels like": "À quoi ressemble cette terre et ce qu’on y ressent",
+    "The GM and the pictures read this while the party is here.": "Le MJ et les illustrations s’y réfèrent tant que le groupe est ici.",
+    "Known to the players": "Connu des joueurs",
+    "Remove {realm}?": "Supprimer {realm} ?",
+    "Remove {realm}? Its ways out go with it. A realm with places in it stays until they are moved.": "Supprimer {realm} ? Ses voies de sortie disparaîtront avec lui. Un royaume contenant des lieux reste jusqu’à ce qu’ils soient déplacés.",
+    "Remove this realm": "Supprimer ce royaume",
+    "The GM is setting the scene": "Le MJ prépare la scène",
+    "Turn timer": "Minuteur de tour",
+    "{name} learns the sigil sequence of a teleportation circle": "{name} apprend la séquence de sceaux d’un cercle de téléportation",
+    "{name} sets a sanctuary for Word of Recall": "{name} définit un sanctuaire pour Mot de rappel",
+    "A nameless land": "Une terre sans nom",
+    "A continent": "Un continent",
+    "A great land across the sea from the others": "Une grande terre par-delà la mer",
+    "An island": "Une île",
+    "A smaller land, reached by boat": "Une terre plus petite, accessible par bateau",
+    "A land": "Une terre",
+    "Any other land with a map of its own": "Toute autre terre dotée de sa propre carte",
+    "A world": "Un monde",
+    "A whole world, holding lands of its own": "Un monde entier, abritant ses propres terres",
+    "A plane": "Un plan",
+    "Another plane of existence: no ship sails there": "Un autre plan d’existence : aucun navire n’y navigue",
+    "A demiplane": "Un demi-plan",
+    "A small plane of its own, reached by magic": "Un petit plan à part, accessible par magie",
+    "Sea route": "Route maritime",
+    "A ship between two ports, 1 sp a mile a head": "Un navire entre deux ports, 1 pa par mile et par personne",
+    "Overland pass": "Col terrestre",
+    "A road over to another land of the same world": "Une route vers une autre terre du même monde",
+    "Portal": "Portail",
+    "A fixed door between two places, anywhere": "Une porte fixe entre deux lieux, n’importe où",
+    "Teleportation circle": "Cercle de téléportation",
+    "A permanent circle, on the same plane": "Un cercle permanent, sur le même plan",
+    "Ship to {realm}": "Navire vers {realm}",
+    "Road to {realm}": "Route vers {realm}",
+    "Portal to {realm}": "Portail vers {realm}",
+    "Circle to {realm}": "Cercle vers {realm}",
+    "Same as the campaign": "Comme la campagne",
+    "Temperate": "Tempéré",
+    "Four seasons, rain and snow": "Quatre saisons, pluie et neige",
+    "Arid": "Aride",
+    "Desert: clear skies, wind and dust": "Désert : ciel clair, vent et poussière",
+    "Boreal": "Boréal",
+    "Cold north: long winters, snow": "Nord froid : longs hivers, neige",
+    "Tropical": "Tropical",
+    "Hot and wet: rain and storms": "Chaud et humide : pluie et tempêtes",
+    "Blighted": "Flétri",
+    "A sick land under a strange sky": "Une terre malade sous un ciel étrange",
+    "New campaigns start in it. Each campaign can still pick another.": "Les nouvelles campagnes commencent dans cette langue. Chaque campagne peut tout de même en choisir une autre.",
+    "New campaigns start in it, and the Game Master's memory switches to a model that reads it (downloaded once, about 120 MB). Each campaign can still pick another.": "Les nouvelles campagnes commencent dans cette langue, et la mémoire du Maître du Jeu passe à un modèle qui la lit (téléchargé une fois, environ 120 Mo). Chaque campagne peut tout de même en choisir une autre.",
+    "Region map": "Carte régionale",
+    "Opens the Region map of {realm}": "Ouvre la carte régionale de {realm}",
+    "a realm that is gone": "un royaume disparu",
+    "Opens the Region map of a realm": "Ouvre la carte régionale d’un royaume",
+    "Open the Region map of {realm}": "Ouvrir la carte régionale de {realm}",
+    "An unnamed realm": "Un royaume sans nom",
+    "The home realm": "Le royaume d’origine",
+    "Over the Region of {realm}": "Sur la région de {realm}",
+    "The Region map of": "La carte régionale de",
+    "Use {name} as the picture of {realm}'s Region?": "Utiliser {name} comme illustration de la région de {realm} ?",
+    "Place in the Region of {realm}?": "Placer dans la région de {realm} ?",
+    "In a fight the GM's turn order is a ": "En combat, l’ordre d’initiative du MJ est un ",
+    "fight tracker": "suivi de combat",
+    ": every combatant's hit points, armor class, conditions, death saves and readied action on one list. The lightning button on a row (open on its own for whoever's turn it is) holds the quick buttons: damage and healing, a condition, Ready on the character's turn and the release when their trigger comes, and hiding a creature from the players. Each is the console's own ruling with the details filled in, so resistances, temporary hit points and concentration still apply.": " : points de vie, classe d’armure, états, jets de sauvegarde contre la mort et action préparée de chaque combattant sur une même liste. Le bouton éclair d’une ligne (ouvert automatiquement pour celui dont c’est le tour) contient les boutons rapides : dégâts et soins, un état, Se tenir prêt au tour du personnage et son déclenchement quand le déclencheur survient, et cacher une créature aux joueurs. Chacun suit les règles de la console avec les détails remplis, donc résistances, points de vie temporaires et concentration s’appliquent toujours.",
+    "Above it, and at the top of the console, sit two table tools. The ": "Au-dessus, et en haut de la console, se trouvent deux outils de table. Le ",
+    "timer": "minuteur",
+    " is off until the GM starts one: a turn timer that starts over each time the turn passes and waits while the enemies act, or a countdown for a scene. Everyone sees it, and a bell sounds when it runs out; the GM still ends the turn. The ": " est éteint tant que le MJ n’en lance pas un : un minuteur de tour qui redémarre à chaque changement de tour et attend pendant que les ennemis agissent, ou un compte à rebours pour une scène. Tout le monde le voit et une cloche sonne quand il expire ; c’est toujours au MJ de clore le tour. L’",
+    "standby screen": "écran d’attente",
+    " covers the board on the players' screens and on the table view while the GM sets up the next scene. Creatures the GM hides stay hidden either way.": " couvre le plateau sur les écrans des joueurs et sur la vue table pendant que le MJ prépare la scène suivante. Les créatures que le MJ cache restent cachées dans tous les cas.",
+    "For a table in one room, the table view (the TV view button beside the standby screen) puts the board on a television with the turn order along the bottom, the turn under way in the middle, and the timer in the corner drawn as the setting's own clock. It shows the players' view even when the GM opens it.": "Pour une table dans une même pièce, la vue table (le bouton Vue TV à côté de l’écran d’attente) affiche le plateau sur un téléviseur avec l’ordre d’initiative en bas, le tour en cours au milieu et le minuteur dans le coin dessiné comme l’horloge de l’univers. Elle affiche la vue des joueurs même quand le MJ l’ouvre.",
+    "Kokoro has no {language} voice, so the narration is read by a voice of another language.": "Kokoro n’a pas de voix en {language}, la narration est donc lue par une voix d’une autre langue.",
+    "Female": "Femme",
+    "Male": "Homme",
+    "Nonbinary": "Non-binaire",
+    ", ": ", ",
+    "{count} at level 1": "{count} au niveau 1",
+    "6 at level 1 + 2 a level after = {count}": "6 au niveau 1 + 2 par niveau suivant = {count}",
+    "Where in the atlas": "Emplacement dans l’atlas",
+    "What a click does": "Action au clic",
+    "Make the map": "Créer la carte",
+    "No picture yet: pins still work.": "Pas encore d’image : les épingles fonctionnent quand même.",
+    "Battle maps and encounters belong to places.": "Les cartes tactiques et rencontres appartiennent à des lieux.",
+    "Pick the place this pin stands for to make or link its battle map.": "Choisis le lieu que représente cette épingle pour créer ou lier sa carte tactique.",
+    "This picture is for finding your way. Walls, doors and light are drawn on a battle map, never read from a picture.": "Cette image sert à s’orienter. Les murs, portes et lumières se dessinent sur une carte tactique, jamais depuis une image.",
+    "Shown to the party": "Affichée au groupe",
+    "Hide from the party": "Cacher au groupe",
+    "Show to the party": "Afficher au groupe",
+    "Show {name} to the party?": "Afficher {name} au groupe ?",
+    "Show it": "Afficher",
+    "The party's Atlas": "L’Atlas du groupe",
+    "Back to {name}": "Retour à {name}",
+    "{label}: open its map": "{label} : ouvrir sa carte",
+    "A pin": "Une épingle",
+    "The model had nothing for that.": "Le modèle n’a rien proposé pour cela.",
+    "A chain of islands off a storm coast, pine forest inland.": "Un chapelet d’îles au large d’une côte battue par les tempêtes, une forêt de pins à l’intérieur des terres.",
+    "Read it into the dials": "Traduire dans les réglages",
+    "Roll a world": "Générer un monde",
+    "Size of the next roll": "Taille de la prochaine génération",
+    "What a traveller would say about it (optional)": "Ce qu’un voyageur en dirait (facultatif)",
+    "Put it on the map": "Placer sur la carte",
+    "Notes on the region": "Notes sur la région",
+    "What lies past the edge. Which roads are watched.": "Ce qui s’étend au-delà de la frontière. Quelles routes sont surveillées.",
+    "Yours alone; players never see this.": "Pour toi seul ; les joueurs ne voient jamais ceci.",
+    "Its own place on the region map": "Son propre lieu sur la carte régionale",
+    "Where is {name}?": "Où se trouve {name} ?",
+    "Where {name} belongs": "Où appartient {name}",
+    "Could not file it there.": "Impossible de le classer là.",
+    "This server is too old to file places. Updating it adds this.": "Ce serveur est trop ancien pour classer les lieux. Une mise à jour ajoute cette fonction.",
+    "Invalid destination.": "Destination invalide.",
+    "You are frightened and cannot move closer to what you fear. Move away from it, or hold your ground.": "Tu es effrayé et ne peux pas te rapprocher de ce que tu crains. Éloigne-toi ou tiens ta position.",
+    "Name a look (feminine, masculine or neutral) and a picture, or none to take it away.": "Indique une apparence (féminine, masculine ou neutre) et une image, ou aucune pour la retirer.",
+    "Name the look to paint: feminine, masculine or neutral.": "Indique l’apparence à peindre : féminine, masculine ou neutre.",
+    "This server has no image model to paint with. Upload a picture instead.": "Ce serveur n’a aucun modèle d’image pour peindre. Téléverse plutôt une image.",
+    "Feminine": "Féminin",
+    "Masculine": "Masculin",
+    "feminine": "féminine",
+    "masculine": "masculine",
+    "Name the species and keep it first: the painter reads the species as it is kept.": "Nomme d’abord l’espèce et enregistre-la : le peintre la lit telle qu’elle est enregistrée.",
+    "Could not reach the server. Nothing is painting; try again.": "Impossible de joindre le serveur. Rien n’est en cours de peinture ; réessaie.",
+    "The character builder shows the face that matches a hero's gender, and a hero with no portrait of their own wears it on the board and at the table. One face serves every hero of the species.": "L’éditeur de personnage affiche le visage qui correspond au genre du héros, et un héros sans portrait personnel le porte sur le plateau et à la table. Un même visage sert pour chaque héros de l’espèce.",
+    "Replace the {look} face": "Remplacer le visage {look}",
+    "Upload a {look} face": "Téléverser un visage {look}",
+    "Painting the {look} face": "Peinture du visage {look}",
+    "Paint a {look} face": "Peindre un visage {look}",
+    "Take away the {look} face": "Retirer le visage {look}",
+    "The painting failed. Try again.": "La peinture a échoué. Réessaie.",
+    "Painting faces needs an image model, which an admin adds under Admin > Image generation. Uploads work without one.": "Peindre des visages nécessite un modèle d’image, qu’un admin ajoute dans Admin > Génération d’images. Le téléversement fonctionne sans.",
+    "What they look like": "À quoi ils ressemblent",
+    "Ash-grey skin, hollow silver eyes, long and gaunt, frost in the hair.": "Peau gris cendre, yeux d’argent creux, silhouette longue et émaciée, givre dans les cheveux.",
+    "For the painter, a line or two: skin, eyes, build, what marks them. Painted faces of this species, and of heroes built on it, start from these words; without them the description is read.": "Pour le peintre, une ligne ou deux : peau, yeux, carrure, signes distinctifs. Les visages peints de cette espèce, et des héros qui en sont issus, partent de ces mots ; sans eux, la description est lue.",
+    "The {look} face": "Le visage {look}",
+    "A direct chat has exactly one other member.": "Une discussion directe compte exactement un autre membre.",
+    "A one-evening adventure for newcomers, with ready-made heroes.": "Une aventure d’une soirée pour les débutants, avec des héros prêts à jouer.",
+    "Ability Scores": "Valeurs de caractéristique",
+    "Ability checks": "Tests de caractéristique",
+    "Accessibility": "Accessibilité",
+    "Act": "Agir",
+    "Adventure": "Aventure",
+    "April": "Avril",
+    "Ask a question": "Poser une question",
+    "Ask the Game Master": "Demander au Maître du jeu",
+    "Ask the host for the table's room code; that is the way into this world.": "Demande le code de salle à l’hôte ; c’est la porte d’entrée vers ce monde.",
+    "August": "Août",
+    "Back to lobby": "Retour au salon",
+    "Blinded": "Aveuglé",
+    "Bonus Action": "Action bonus",
+    "Campaign name": "Nom de la campagne",
+    "Campaign title": "Titre de la campagne",
+    "Cast spell": "Lancer un sort",
+    "Center map": "Centrer la carte",
+    "Challenge Rating": "Facteur de puissance",
+    "Chapter {number}": "Chapitre {number}",
+    "Character builder": "Éditeur de personnage",
+    "Character name": "Nom du personnage",
+    "Charmed": "Charmé",
+    "Choose character": "Choisir un personnage",
+    "Chronicle": "Chronique",
+    "Class features": "Capacités de classe",
+    "Close menu": "Fermer le menu",
+    "Completed quests": "Quêtes terminées",
+    "Confirm password": "Confirmer le mot de passe",
+    "Connected": "Connecté",
+    "Connecting…": "Connexion…",
+    "Connection lost": "Connexion perdue",
+    "Continue game": "Reprendre la partie",
+    "Copy invite link": "Copier le lien d’invitation",
+    "Could not load the rulebook.": "Impossible de charger le livre de règles.",
+    "Create a campaign": "Créer une campagne",
+    "Create an account": "Créer un compte",
+    "Create character": "Créer un personnage",
+    "Creating…": "Création…",
+    "Creatures": "Créatures",
+    "Danish": "Danois",
+    "Dark Fantasy": "Fantasy sombre",
+    "Date": "Date",
+    "Deafened": "Assourdi",
+    "Death saving throw": "Jet de sauvegarde contre la mort",
+    "December": "Décembre",
+    "Default": "Par défaut",
+    "Delete campaign": "Supprimer la campagne",
+    "Delete character": "Supprimer le personnage",
+    "Delete message": "Supprimer le message",
+    "Device": "Appareil",
+    "Device settings": "Paramètres de l’appareil",
+    "Dictate": "Dicter",
+    "Discard changes": "Annuler les modifications",
+    "Disconnect": "Se déconnecter",
+    "Dutch": "Néerlandais",
+    "Edit campaign": "Modifier la campagne",
+    "Edit character": "Modifier le personnage",
+    "Edit message": "Modifier le message",
+    "Edited": "Modifié",
+    "End session": "Terminer la session",
+    "Equip": "Équiper",
+    "Everyone in a chat must be in the campaign.": "Tous les participants d’une discussion doivent faire partie de la campagne.",
+    "February": "Février",
+    "Finnish": "Finnois",
+    "Flaws": "Défauts",
+    "Fly": "Vol",
+    "Forgot your password?": "Mot de passe oublié ?",
+    "Fr": "Ve",
+    "French": "Français",
+    "Game Master mode": "Mode Maître du jeu",
+    "Game settings": "Paramètres de jeu",
+    "German": "Allemand",
+    "Gold pieces": "Pièces d’or",
+    "Grid size": "Taille de la grille",
+    "High Fantasy": "Haute fantasy",
+    "Hit Dice": "Dés de vie",
+    "Hit Points": "Points de vie",
+    "Hold to talk": "Maintenir pour parler",
+    "Human Game Master": "Maître du jeu humain",
+    "Hungarian": "Hongrois",
+    "Ideals": "Idéaux",
+    "Identity": "Identité",
+    "In character": "En personnage",
+    "Incapacitated": "Neutralisé",
+    "Indonesian": "Indonésien",
+    "Invalid campaign settings.": "Paramètres de campagne invalides.",
+    "Invalid input.": "Saisie invalide.",
+    "Invalid request.": "Requête invalide.",
+    "Invalid username or password.": "Nom d’utilisateur ou mot de passe invalide.",
+    "Invisible": "Invisible",
+    "Invite": "Inviter",
+    "Invite a friend": "Inviter un ami",
+    "Invite link": "Lien d’invitation",
+    "Irish": "Irlandais",
+    "Italian": "Italien",
+    "January": "Janvier",
+    "Join campaign": "Rejoindre la campagne",
+    "Join with an invite": "Rejoindre avec une invitation",
+    "Joining…": "Connexion…",
+    "Journal": "Journal",
+    "July": "Juillet",
+    "June": "Juin",
+    "Keyboard shortcuts": "Raccourcis clavier",
+    "Leave campaign": "Quitter la campagne",
+    "Leave table": "Quitter la table",
+    "Letters, numbers, _ and - only.": "Lettres, chiffres, _ et - uniquement.",
+    "Lineage": "Lignée",
+    "Lobby": "Salon",
+    "Low Fantasy": "Basse fantasy",
+    "Manual roll": "Jet manuel",
+    "March": "Mars",
+    "Mark all as read": "Tout marquer comme lu",
+    "Mark as read": "Marquer comme lu",
+    "Maximum HP": "PV maximum",
+    "May": "Mai",
+    "Message can't be empty.": "Le message ne peut pas être vide.",
+    "Messages": "Messages",
+    "Mo": "Lu",
+    "Modern": "Moderne",
+    "Modifier": "Modificateur",
+    "Modifiers": "Modificateurs",
+    "More options": "Plus d’options",
+    "Move here": "Se déplacer ici",
+    "Narrate aloud": "Lire à voix haute",
+    "Narrator": "Narrateur",
+    "New message": "Nouveau message",
+    "No campaign with that invite code.": "Aucune campagne ne correspond à ce code d’invitation.",
+    "No campaigns yet.": "Aucune campagne pour l’instant.",
+    "No characters yet.": "Aucun personnage pour l’instant.",
+    "No matches.": "Aucune correspondance.",
+    "No notifications yet.": "Aucune notification pour l’instant.",
+    "No results.": "Aucun résultat.",
+    "No tables yet.": "Aucune table pour l’instant.",
+    "Norwegian": "Norvégien",
+    "Not found.": "Introuvable.",
+    "November": "Novembre",
+    "October": "Octobre",
+    "Offline": "Hors ligne",
+    "Okay": "D’accord",
+    "One of you has blocked the other.": "L’un de vous a bloqué l’autre.",
+    "Online": "En ligne",
+    "Open in browser": "Ouvrir dans le navigateur",
+    "Open menu": "Ouvrir le menu",
+    "Open quests": "Quêtes en cours",
+    "Optional": "Optionnel",
+    "Origin": "Origine",
+    "Page {page}": "Page {page}",
+    "Paralyzed": "Paralysé",
+    "Party members": "Membres du groupe",
+    "Paste": "Coller",
+    "Pause": "Pause",
+    "Personality traits": "Traits de personnalité",
+    "Petrified": "Pétrifié",
+    "Pick at least one other member.": "Choisis au moins un autre membre.",
+    "Please wait…": "Patiente…",
+    "Poisoned": "Empoisonné",
+    "Portuguese": "Portugais",
+    "Prepare": "Préparer",
+    "Previous": "Précédent",
+    "Private chat": "Discussion privée",
+    "Private messages": "Messages privés",
+    "Quick Start": "Démarrage rapide",
+    "Quick reference": "Aide-mémoire",
+    "Ready to play": "Prêt à jouer",
+    "Recap": "Résumé",
+    "Reconnecting…": "Reconnexion…",
+    "Register": "S’inscrire",
+    "Reply": "Répondre",
+    "Reply to {name}": "Répondre à {name}",
+    "Required": "Requis",
+    "Reset view": "Réinitialiser la vue",
+    "Restrained": "Entravé",
+    "Return to the table": "Retourner à la table",
+    "Roll initiative": "Lancer l’initiative",
+    "Roll result": "Résultat du jet",
+    "Roll {dice}": "Lancer {dice}",
+    "Rolling…": "Lancer en cours…",
+    "Room code, server address or invite link": "Code de salle, adresse du serveur ou lien d’invitation",
+    "Russian": "Russe",
+    "Sa": "Sa",
+    "Saving…": "Enregistrement…",
+    "Scan a QR code": "Scanner un code QR",
+    "Science Fiction": "Science-fiction",
+    "Select token": "Sélectionner un pion",
+    "Sell": "Vendre",
+    "Send a message": "Envoyer un message",
+    "Send message": "Envoyer le message",
+    "September": "Septembre",
+    "Session": "Session",
+    "Session {number}": "Session {number}",
+    "Session {number} began.": "La session {number} a commencé.",
+    "Session {number} ended.": "La session {number} est terminée.",
+    "Session {number} started.": "La session {number} a démarré.",
+    "Share invite": "Partager l’invitation",
+    "Side chat": "Discussion annexe",
+    "Sign in": "Se connecter",
+    "Sign out": "Se déconnecter",
+    "Sign up": "Créer un compte",
+    "Sign-in required.": "Connexion requise.",
+    "Signing in…": "Connexion…",
+    "Signups are disabled.": "Les inscriptions sont désactivées.",
+    "Simplified Chinese": "Chinois simplifié",
+    "Skip": "Passer",
+    "Sort": "Trier",
+    "Spanish": "Espagnol",
+    "Speak": "Parler",
+    "Spell slot": "Emplacement de sort",
+    "Start": "Démarrer",
+    "Start campaign": "Lancer la campagne",
+    "Start game": "Lancer la partie",
+    "Starting level": "Niveau de départ",
+    "Stat block": "Bloc de statistiques",
+    "Stop narration": "Arrêter la narration",
+    "Stop reading": "Arrêter la lecture",
+    "Stunned": "Étourdi",
+    "Su": "Di",
+    "Swedish": "Suédois",
+    "Swim": "Nage",
+    "System": "Système",
+    "Table chat": "Discussion de table",
+    "Table of contents": "Table des matières",
+    "Temporary HP": "PV temporaires",
+    "Th": "Je",
+    "That room code does not match a campaign on this server.": "Ce code de salle ne correspond à aucune campagne sur ce serveur.",
+    "That setup code is not right. Copy it from the server log.": "Ce code de configuration est incorrect. Copie-le depuis le journal du serveur.",
+    "That username is taken.": "Ce nom d’utilisateur est déjà pris.",
+    "The Game Master writes the story in this language, and the server reads the story and your messages in it. The app, the rules and the rulebook stay in English.": "Le Maître du jeu écrit l’histoire dans cette langue, et le serveur lit l’histoire et tes messages dans cette langue. L’application, les règles et le livre de règles restent en anglais.",
+    "The Silent Bell of Marrow's Crossing": "La Cloche silencieuse du Passage des Moelles",
+    "The wiki's full account. Names of other entries link themselves.": "Le récit complet du wiki. Les noms des autres entrées se lient automatiquement.",
+    "Theme and tone": "Thème et ton",
+    "Think": "Réfléchir",
+    "This device": "Cet appareil",
+    "This server has no AI storyteller set up, so the AI cannot run this table. Choose a human Game Master, or set up a text model in Admin first.": "Ce serveur n’a aucun conteur IA configuré ; l’IA ne peut donc pas animer cette table. Choisis un Maître du jeu humain, ou configure d’abord un modèle de texte dans Admin.",
+    "This server has no accounts yet. Enter the setup code from the server log to create the admin account.": "Ce serveur n’a encore aucun compte. Saisis le code de configuration depuis le journal du serveur pour créer le compte admin.",
+    "Time": "Heure",
+    "Today": "Aujourd’hui",
+    "Token": "Pion",
+    "Tomorrow": "Demain",
+    "Tone": "Ton",
+    "Too many attempts. Try again in {seconds}s.": "Trop de tentatives. Réessaie dans {seconds} s.",
+    "Transcription": "Transcription",
+    "Tu": "Ma",
+    "Turkish": "Turc",
+    "Turn order": "Ordre du tour",
+    "Unauthorized.": "Non autorisé.",
+    "Unconscious": "Inconscient",
+    "Unequip": "Déséquiper",
+    "Unprepare": "Ne plus préparer",
+    "Visibility": "Visibilité",
+    "Waiting for players": "En attente de joueurs",
+    "We": "Me",
+    "Welcome back": "Bon retour",
+    "Welcome, {name}": "Bienvenue, {name}",
+    "Western": "Western",
+    "Where does your party gather?": "Où ton groupe se rassemble-t-il ?",
+    "Whispers": "Murmures",
+    "World packs": "Packs de monde",
+    "Worlds": "Mondes",
+    "Worn": "Porté",
+    "Wrong username or password.": "Nom d’utilisateur ou mot de passe incorrect.",
+    "X-card": "Carte X",
+    "You cannot open a chat with a player one of you has blocked.": "Tu ne peux pas ouvrir une discussion avec un joueur que l’un de vous a bloqué.",
+    "Your account": "Ton compte",
+    "Your first story": "Ta première histoire",
+    "Your world": "Ton monde",
+    "Dials set.": "Cadrans réglés.",
+    "Reroll below until the coastline falls where you want it.": "Relance ci-dessous jusqu’à ce que le littoral tombe là où tu le souhaites.",
+    "Reroll the terrain under these dials, at this size. Places, pins, lines and notes stay.": "Relance le terrain selon ces cadrans et cette taille. Les lieux, repères, tracés et notes restent en place.",
+    "The Salt Wharf": "Le Quai au Sel",
+    "What a traveller would say": "Ce qu’un voyageur en dirait",
+    "A part of a bigger place (a vault's entrance, a village's hall) shares that place's dot on the region map and is listed under it here.": "Une partie d’un lieu plus grand (l’entrée d’un caveau, la salle d’un village) partage le point de ce lieu sur la carte de région et est listée dessous ici.",
+    "A bigger place that is not listed yet can be added first, under Add a place on the region map.": "Un lieu plus grand qui ne figure pas encore dans la liste peut d’abord être ajouté sous Ajouter un lieu sur la carte de région.",
+    "Could not process the image.": "Impossible de traiter l’image.",
+    "Portrait framing": "Cadrage du portrait",
+    "Drag the picture, or focus it and use the arrow keys. The slider zooms.": "Fais glisser l’image, ou sélectionne-la et utilise les touches fléchées. Le curseur règle le zoom.",
+    "Zoom": "Zoom",
+    "Center and fit": "Centrer et ajuster",
+    "Choose an image": "Choisir une image",
+    "Different image": "Autre image",
+    "Players will see {pins} and {regions}:": "Les joueurs verront {pins} et {regions} :",
+    "one pin": "un repère",
+    "{count} pins": "{count} repères",
+    "one region": "une région",
+    "{count} regions": "{count} régions",
+    "a pin with no name": "un repère sans nom",
+    "Staying hidden: {pins} and {regions}.": "Restent masqués : {pins} et {regions}.",
+    "Staying hidden: {what}.": "Reste masqué : {what}.",
+    "1 pin": "1 repère",
+    "1 region": "1 région",
+    "To hide one first, cancel, open the pin or region, and tick Hidden from the party.": "Pour en masquer un d’abord, annule, ouvre le repère ou la région, et coche Masqué pour le groupe.",
+    "Inside {name}": "Dans {name}",
+    "this pin": "ce repère",
+    "The Saltmarch": "Le Marais salant",
+    "The name and picture": "Le nom et l’image",
+    "Inside": "Dans",
+    "Give {name} a battle map": "Donner une carte de combat à {name}",
+    "That is not one of your species.": "Ce n’est pas l’une de tes espèces.",
+    "You cannot move right now.": "Tu ne peux pas te déplacer pour l’instant.",
+    "A readied move is a walk up to your speed; jump on your own turn.": "Un déplacement préparé est une marche jusqu’à ta vitesse ; saute à ton propre tour.",
+    "Invalid style choice.": "Choix de style invalide.",
+    "That style is no longer available.": "Ce style n’est plus disponible.",
+    "Other ways to draw the board come from addons. Opens Admin > Addons.": "D’autres façons d’afficher le plateau proviennent des extensions. Ouvre Admin > Extensions.",
+    "This map has no painted picture to share.": "Cette carte n’a pas d’image peinte à partager.",
+    "The battle map": "La carte de combat",
+    "Hidden from players: {state}": "Masqué aux joueurs : {state}",
+    "Share the map as a picture": "Partager la carte en image",
+    "Make a picture of this character to post or send": "Créer une image de ce personnage à publier ou envoyer",
+    "Send this character sheet's PDF to another app or your Discord": "Envoyer le PDF de cette fiche de personnage vers une autre appli ou ton Discord",
+    "Share PDF": "Partager le PDF",
+    "Could not save the channel.": "Impossible d’enregistrer le salon.",
+    "Connected. Session recaps will be posted to this channel.": "Connecté. Les résumés de session seront publiés dans ce salon.",
+    "Sent a test post. Look for it in the channel.": "Publication de test envoyée. Vérifie dans le salon.",
+    "The test post did not go through.": "La publication de test n’a pas pu être envoyée.",
+    "Could not remove the channel.": "Impossible de retirer le salon.",
+    "Removed. Nothing more is posted to Discord.": "Retiré. Rien d’autre ne sera publié sur Discord.",
+    "Last post went through: {when}.": "Dernière publication réussie : {when}.",
+    "Last post did not go through ({when}): {error}": "La dernière publication a échoué ({when}) : {error}",
+    "Discord did not take the post.": "Discord a refusé la publication.",
+    "Discord channel": "Salon Discord",
+    "Paste a channel webhook: in Discord, open the channel's settings, Integrations, Webhooks, New Webhook, Copy Webhook URL. Session recaps are posted there when a session ends, and players can send their share cards to it.": "Colle le webhook d’un salon : dans Discord, ouvre les paramètres du salon, Intégrations, Webhooks, Nouveau webhook, Copier l’URL du webhook. Les résumés de session y sont publiés à la fin d’une session, et les joueurs peuvent y envoyer leurs cartes de partage.",
+    "Paste a new webhook to replace it": "Colle un nouveau webhook pour le remplacer",
+    "Paste the webhook address": "Colle l’adresse du webhook",
+    "Send a test post": "Envoyer un test",
+    "Hidden from players": "Masqué aux joueurs",
+    "Now tap the tile it stands on. Only you see it until you reveal it from its token.": "Touche maintenant la case où il se trouve. Toi seul le vois jusqu’à ce que tu le révèles depuis son pion.",
+    "Your book is downloading. {count} pictures stayed out: missing on disk or over the size caps.": "Ton livre est en cours de téléchargement. {count} images ont été exclues : introuvables sur le disque ou au-dessus de la limite de taille.",
+    "Your book is downloading.": "Ton livre est en cours de téléchargement.",
+    "Download a PDF book": "Télécharger un livre PDF",
+    "The PDF book lays this workshop out like a published adventure, with its pictures: a cover, the story as numbered scenes, the cast, handouts, tables, every creature's statistics, pregens and maps. Anyone can read or print it without this app.": "Le livre PDF met en page cet atelier comme une aventure publiée, avec ses illustrations : une couverture, l’histoire en scènes numérotées, les personnages, les aides de jeu, les tables, les statistiques de chaque créature, les prétirés et les cartes. Tout le monde peut le lire ou l’imprimer sans cette appli.",
+    "Share the fight summary": "Partager le résumé du combat",
+    "This one stays hidden from the players until you reveal it from its token.": "Celui-ci reste masqué aux joueurs jusqu’à ce que tu le révèles depuis son pion.",
+    "Our world so far": "Notre monde jusqu’ici",
+    "The players do not see this pin. Tap it again with Add pin to show it to them.": "Les joueurs ne voient pas ce repère. Touche-le à nouveau avec Ajouter un repère pour le leur montrer.",
+    "Everyone at the table sees this pin.": "Tout le monde à la table voit ce repère.",
+    "Change the pin": "Modifier le repère",
+    "Save the pin": "Enregistrer le repère",
+    "Share this roll": "Partager ce jet",
+    "Post a recap of this session to our Discord": "Publier un résumé de cette session sur notre Discord",
+    "Make a picture of this chapter to post or send": "Créer une image de ce chapitre à publier ou envoyer",
+    "Send this character sheet's PDF to another app": "Envoyer le PDF de cette fiche de personnage vers une autre appli",
+    "Optional extras, like other ways to draw the board.": "Suppléments optionnels, comme d’autres façons d’afficher le plateau.",
+    "An OpenAI-compatible API key": "Une clé API compatible OpenAI",
+    "Pick your provider (OpenAI, OpenRouter, Groq, DeepSeek and more) and paste its key. No GPU needed; each turn is billed to the key.": "Choisis ton fournisseur (OpenAI, OpenRouter, Groq, DeepSeek et autres) et colle sa clé. Aucun GPU requis ; chaque tour est facturé sur la clé.",
+    "Another provider": "Autre fournisseur",
+    "Your provider's API key": "La clé API de ton fournisseur",
+    "The fight's numbers": "Les chiffres du combat",
+    "Played out {count} times": "Simulé {count} fois",
+    "The party loses": "Le groupe perd",
+    "Playing it out...": "Simulation en cours…",
+    "as played. By the XP budget: {word}.": "en simulation. Selon le budget de PX : {word}.",
+    "A table would refuse to start this fight for this party: it is past what this workshop's difficulty allows. Use fewer or weaker foes, or test a larger party.": "Une table refuserait de lancer ce combat pour ce groupe : il dépasse la difficulté autorisée par cet atelier. Utilise moins d’ennemis ou des ennemis plus faibles, ou teste un groupe plus grand.",
+    "the party wins": "le groupe gagne",
+    "someone drops": "quelqu’un tombe",
+    "a hero dies": "un héros meurt",
+    "most {low} to {high}": "le plus souvent de {low} à {high}",
+    "A won fight leaves them {hp} of the hit points they came in with.": "Une victoire leur laisse {hp} de leurs PV de départ.",
+    "A won fight leaves them {hp} of the hit points they came in with, and spends {slots} of their spell slots.": "Une victoire leur laisse {hp} de leurs PV de départ et consomme {slots} de leurs emplacements de sort.",
+    "Most at risk: {list}.": "Les plus exposés : {list}.",
+    "{name} ({role}) drops in {share}": "{name} ({role}) tombe dans {share}",
+    "If fewer or more heroes turn up": "Si moins ou plus de héros sont présents",
+    "Wins": "Victoires",
+    "Drops": "Chutes",
+    "Deaths": "Morts",
+    "Plays as": "Se joue comme",
+    "(this workshop's)": "(celle de cet atelier)",
+    "Played by plain tactics: focus the weakest foe, pick up the fallen, spend spells when they matter. No movement, cover, reactions, conditions or spells that do not deal damage or heal, so a real party usually does a little better.": "Simulé avec une tactique simple : cibler l’ennemi le plus faible, relever les alliés à terre, utiliser les sorts aux moments décisifs. Sans déplacement, abri, réactions, états ni sorts sans dégâts ou soins : un vrai groupe s’en sort généralement un peu mieux.",
+    "Play this creature against a party on a table only you can see, with no prepared fight written for it. You play the party, each hero on their own turn.": "Affronte cette créature avec un groupe sur une table visible uniquement par toi, sans rencontre préparée. Tu joues le groupe, chaque héros à son tour.",
+    "One fewer": "Un de moins",
+    "One more": "Un de plus",
+    "How they start": "État de départ",
+    "Fresh": "Frais",
+    "Every hit point, spell slot and use in hand, as the first fight of the day.": "Tous les PV, emplacements de sort et utilisations disponibles, comme pour le premier combat de la journée.",
+    "After a short rest": "Après un repos court",
+    "One fight behind them: three quarters of their hit points, a third of their spell slots spent, short-rest features back.": "Un combat derrière eux : trois quarts de leurs PV, un tiers de leurs emplacements de sort dépensés, capacités de repos court récupérées.",
+    "Worn down": "Éprouvé",
+    "Two or three fights in with no rest: half their hit points, two thirds of their slots and uses spent.": "Deux ou trois combats sans repos : moitié des PV, deux tiers des emplacements et utilisations dépensés.",
+    "Picture and caption copied. Paste them into a Discord channel.": "Image et légende copiées. Colle-les dans un salon Discord.",
+    "Picture and caption copied. Paste them into your {platform} post.": "Image et légende copiées. Colle-les dans ta publication {platform}.",
+    "Picture copied. Paste it into your {platform} post.": "Image copiée. Colle-la dans ta publication {platform}.",
+    "Picture saved as {name}. Attach it to your {platform} post.": "Image enregistrée sous {name}. Joins-la à ta publication {platform}.",
+    "File saved as {name}. Attach it to your {platform} message.": "Fichier enregistré sous {name}. Joins-le à ton message {platform}.",
+    "Picture saved as {name} and caption copied. Attach the picture to your {platform} post and paste the caption.": "Image enregistrée sous {name} et légende copiée. Joins l’image à ta publication {platform} et colle la légende.",
+    "Picture saved and caption copied. {platform} posts from its phone app: open it, pick the picture and paste the caption.": "Image enregistrée et légende copiée. {platform} publie depuis son appli mobile : ouvre-la, choisis l’image et colle la légende.",
+    "Shared. The caption is copied too, to paste into your post.": "Partagé. La légende est aussi copiée pour la coller dans ta publication.",
+    "Shared.": "Partagé.",
+    "Type your Mastodon server, like mastodon.social.": "Saisis ton serveur Mastodon, par exemple mastodon.social.",
+    "Post": "Publication",
+    "Wide": "Large",
+    "Preview of the picture to share": "Aperçu de l’image à partager",
+    "Drawing the picture": "Création de l’image",
+    "Making the file…": "Création du fichier…",
+    "{size} KB, ready to share": "{size} Ko, prêt à partager",
+    "Post for a feed, Story for a phone screen, Wide for a link preview.": "Publication pour un fil, Story pour un écran mobile, Large pour un aperçu de lien.",
+    "Optional. Drawn on the picture and starts the post.": "Optionnel. Affiché sur l’image et au début de la publication.",
+    "Optional. Starts the post and names the file.": "Optionnel. Commence la publication et nomme le fichier.",
+    "Remove tag {tag}": "Retirer le tag {tag}",
+    "Type a tag, then Enter": "Saisis un tag, puis Entrée",
+    "Suggested tags": "Tags suggérés",
+    "Optional. Tags go in the post's text, not on the picture.": "Optionnel. Les tags vont dans le texte de la publication, pas sur l’image.",
+    "Post to": "Publier sur",
+    "Post to {platform}": "Publier sur {platform}",
+    "Your Mastodon server": "Ton serveur Mastodon",
+    "Opens the site with your caption written in, and puts the picture on your clipboard (or saves it) to paste into the post.": "Ouvre le site avec ta légende préremplie et place l’image dans le presse-papiers (ou l’enregistre) pour la coller dans la publication.",
+    "Opens the app with your caption written in, and saves the file to attach.": "Ouvre l’appli avec ta légende préremplie et enregistre le fichier à joindre.",
+    "Saved as {name}.": "Enregistré sous {name}.",
+    "Picture copied.": "Image copiée.",
+    "This device would not copy the picture. Save it instead.": "Cet appareil refuse de copier l’image. Enregistre-la plutôt.",
+    "Copy picture": "Copier l’image",
+    "Caption copied.": "Légende copiée.",
+    "The caption could not be copied.": "La légende n’a pas pu être copiée.",
+    "Copy caption": "Copier la légende",
+    "Posted to your Discord channel.": "Publié dans ton salon Discord.",
+    "Send to our Discord": "Envoyer sur notre Discord",
+    "Share this as a picture": "Partager ceci en image",
+    "Share: make a picture of this (or your selected text) to post or send": "Partager : créer une image de ceci (ou du texte sélectionné) à publier ou envoyer",
+    "Share this picture": "Partager cette image",
+    "A scene": "Une scène",
+    "{feat}: the attack roll at disadvantage, +{damage} damage.": "{feat} : jet d’attaque avec désavantage, +{damage} dégâts.",
+    "{feat}: {toHit} to hit, +{damage} damage on this attack.": "{feat} : {toHit} pour toucher, +{damage} dégâts sur cette attaque.",
+    "Lucky": "Chanceux",
+    "Spend a luck point: roll an extra d20 and keep the best.": "Dépense un point de chance : lance un d20 supplémentaire et garde le meilleur.",
+    "{name} has no luck point left. They come back after a long rest.": "{name} n’a plus de point de chance. Ils reviennent après un repos long.",
+    "Stunning Sniper": "Tireur étourdissant",
+    "On a critical hit: stunned until the start of your next turn, instead of double damage.": "Sur un coup critique : étourdi jusqu’au début de ton prochain tour, au lieu de doubler les dégâts.",
+    "I try to grapple {who}{bonus}.": "J’essaie d’agripper {who}{bonus}.",
+    "I shove {who}{bonus}.": "Je bouscule {who}{bonus}.",
+    "Defeated": "Vaincus",
+    "Damage dealt": "Dégâts infligés",
+    "Damage taken": "Dégâts subis",
+    "Healed": "Soins prodigués",
+    "Natural 20s": "20 naturels",
+    "Hero of the fight: {name}": "Héros du combat : {name}",
+    "Against": "Contre",
+    "It worked.": "Ça a fonctionné.",
+    "It did not go well.": "Ça ne s’est pas bien passé.",
+    "Homebrew creature": "Créature homebrew",
+    "Made by {name}": "Créé par {name}",
+    "The built-in board": "Le plateau intégré",
+    "How the board is drawn": "Comment le plateau est dessiné",
+    "View": "Vue",
+    "The storyteller and ComfyUI share one graphics card here. If its memory cannot hold both models at once, each is moved out to make room for the other, and turns and pictures are slower. A picture waits for the storyteller, and a turn that starts while one is being painted stops it; it is painted again after the turn.": "Le conteur et ComfyUI partagent ici une seule carte graphique. Si sa mémoire ne peut pas contenir les deux modèles en même temps, chacun est déchargé pour laisser place à l’autre, ce qui ralentit les tours et les images. Une image attend le conteur, et un tour qui commence pendant qu’une image est en cours de peinture l’interrompt ; elle est reprise après le tour.",
+    "Built-in Kokoro": "Kokoro intégré",
+    "Built-in Kokoro (English)": "Kokoro intégré (anglais)",
+    "An English Kokoro voice or blend. Unknown voices use Heart.": "Une voix ou un mélange Kokoro en anglais. Les voix inconnues utilisent Heart.",
+    "Narration runs on this host's CPU. No passage text is sent to a speech service.": "La narration tourne sur le processeur de cet hôte. Aucun texte n’est envoyé à un service vocal.",
+    "The host downloads the model, 28 English voices and the tools that read them, once. Players need no download. Save settings to use this engine.": "L’hôte télécharge une seule fois le modèle, 28 voix anglaises et les outils pour les lire. Les joueurs n’ont rien à télécharger. Enregistre les paramètres pour utiliser ce moteur.",
+    "Could not check the Kokoro download. Try again.": "Impossible de vérifier le téléchargement de Kokoro. Réessaie.",
+    "Checking the download…": "Vérification du téléchargement…",
+    "This Android host cannot run built-in Kokoro. Choose a speech server instead.": "Cet hôte Android ne peut pas exécuter Kokoro intégré. Choisis plutôt un serveur vocal.",
+    "Kokoro is installed. Test narration to hear it.": "Kokoro est installé. Teste la narration pour l’écouter.",
+    "Downloading Kokoro · {loaded} of {total} MB": "Téléchargement de Kokoro · {loaded} sur {total} Mo",
+    "Kokoro download": "Téléchargement de Kokoro",
+    "Retry download": "Réessayer le téléchargement",
+    "Download Kokoro ({size} MB)": "Télécharger Kokoro ({size} Mo)",
+    "That request could not be read.": "Cette requête n’a pas pu être lue.",
+    "Nothing in your hand can be played right now.": "Rien dans ta main ne peut être joué pour l’instant.",
+    "Nothing else in your hand is worth playing now.": "Rien d’autre dans ta main ne vaut la peine d’être joué pour l’instant.",
+    "One of the moves suggested for this turn.": "L’une des actions suggérées pour ce tour.",
+    "Gold marks the suggestions.": "L’or signale les suggestions.",
+    "Suggested for this turn: {moves}.": "Suggéré pour ce tour : {moves}.",
+    "{card} on {target}": "{card} sur {target}",
+    "Holds suggested move {rank}": "Contient l’action suggérée n°{rank}",
+    "Suggested: {why}": "Suggéré : {why}",
+    "Suggested move {rank}: {why}": "Action suggérée n°{rank} : {why}",
+    "Suggested move {rank}": "Action suggérée n°{rank}",
+    "Nothing more is suggested for this turn. Shows you End turn, and why.": "Plus rien n’est suggéré pour ce tour. T’affiche Fin du tour et pourquoi.",
+    "Raises the first suggestion for you to finish: {move}.": "Met en avant la première suggestion à terminer : {move}.",
+    "Plays the first suggestion now: {move}.": "Joue immédiatement la première suggestion : {move}.",
+    "Do it for me": "Fais-le pour moi",
+    "Not sure what to play? Marks up to three good cards in your hand for this turn.": "Tu ne sais pas quoi jouer ? Marque jusqu’à trois bonnes cartes dans ta main pour ce tour.",
+    "Thinking…": "Réflexion…",
+    "Hints": "Indices",
+    "A Suggest button on your turn and by the message box": "Un bouton Suggérer à ton tour et près de la zone de message",
+    "{name}, {identity}, joins the party{replaced}.": "{name}, {identity}, rejoint le groupe{replaced}.",
+    ", taking the place of {name}, who fell": ", prenant la place de {name}, tombé au combat",
+    " Their backstory: ": " Son histoire : ",
+    "Introduce them into the scene at the next natural moment.": "Présente-le dans la scène au prochain moment naturel.",
+    "{bringer} brings a companion into the party: {name}, {identity}.": "{bringer} amène un compagnon dans le groupe : {name}, {identity}.",
+    "A companion joins the party: {name}, {identity}.": "Un compagnon rejoint le groupe : {name}, {identity}.",
+    "The party travels for {duration}": "Le groupe voyage pendant {duration}",
+    "The party travels": "Le groupe voyage",
+    "Introduce the newly joined character into the scene now.": "Présente maintenant le personnage qui vient de rejoindre le groupe dans la scène.",
+    "Built-in Kokoro reads English aloud on this host. The passage stays here.": "Kokoro intégré lit l’anglais à voix haute sur cet hôte. Le passage reste affiché ici.",
+    "An admin needs to download built-in Kokoro in Admin > Speech first.": "Un admin doit d’abord télécharger Kokoro intégré dans Admin > Voix.",
+    "The bigger place it is part of": "Le lieu plus grand dont il fait partie",
+    "Nothing: its own place on the map": "Aucun : son propre lieu sur la carte",
+    "Show the map of {name}": "Afficher la carte de {name}",
+    "Show its map": "Afficher sa carte",
+    "The parts of {name}": "Les parties de {name}",
+    "A part of a bigger place (a vault's entrance, a village's hall) shares that place's dot on the region map and is listed under it among the charted areas.": "Une partie d’un lieu plus grand (l’entrée d’un caveau, la salle d’un village) partage le point de ce lieu sur la carte de région et est listée dessous parmi les zones cartographiées.",
+    "Part of {place}": "Fait partie de {place}",
+    "A bigger place not listed yet can be added first, from Shape the region under the region map.": "Un lieu plus grand qui n’est pas encore listé peut d’abord être ajouté depuis Façonner la région sous la carte de région.",
+    "Not sure what to do? See three things your character could try. They are drafts: nothing is sent until you send it.": "Tu ne sais pas quoi faire ? Découvre trois actions que ton personnage pourrait tenter. Ce sont des brouillons : rien n’est envoyé tant que tu ne valides pas.",
+    "Ideas for your character": "Idées pour ton personnage",
+    "Things you could try": "Actions à tenter",
+    "Press one to put it in the box. Change it as you like.": "Appuie sur une idée pour la mettre dans la zone de texte. Modifie-la à ta guise.",
+    "Hide the ideas": "Masquer les idées",
+    "Hints are on: a Suggest button on your turn and by the message box. Press to turn them off.": "Les indices sont activés : un bouton Suggérer apparaît à ton tour et près de la zone de message. Appuie pour les désactiver.",
+    "Hints are off. Press to bring back the Suggest buttons.": "Les indices sont désactivés. Appuie pour réafficher les boutons Suggérer.",
+    "Swap {name} in for:": "Remplacer par {name} :",
+    "Tool proficiency: {tools}": "Maîtrise d’outils : {tools}",
+    "Pick more tools: {tools}.": "Choisis plus d’outils : {tools}.",
+    "Built-in Kokoro is selected. Leave these choices alone to keep it, or manage the download in Admin > Speech.": "Kokoro intégré est sélectionné. Laisse ces options telles quelles pour le garder, ou gère le téléchargement dans Admin > Voix.",
+    "DC {dc} {ability}, symptoms in {duration}": "DD {dc} {ability}, symptômes en {duration}",
+    "Each creature in a 15-foot cone must make a Dexterity saving throw, taking 3d6 fire damage on a failed save, or half as much on a successful one.": "Chaque créature dans un cône de 4,5 m doit effectuer un jet de sauvegarde de Dextérité. Elle subit 3d6 dégâts de feu en cas d’échec, ou la moitié en cas de réussite.",
+    "Pick": "Choisir",
+    "{count} of {max} picked, the most it keeps. Untick one to pick another.": "{count} sur {max} choisis, le maximum. Décoche-en un pour en choisir un autre.",
+    "This device could not save your favourites. You can still use the mix.": "Cet appareil n’a pas pu enregistrer tes favoris. Tu peux tout de même utiliser le mélange.",
+    "That name is already saved. Choose a different name.": "Ce nom est déjà enregistré. Choisis un autre nom.",
+    "Voice mixer": "Mixeur de voix",
+    "Saved mixes": "Mélanges enregistrés",
+    "Choose a saved mix": "Choisir un mélange enregistré",
+    "Remove {name} from favourites": "Retirer {name} des favoris",
+    "First voice": "Première voix",
+    "Second voice": "Seconde voix",
+    "Percentage of {voice}": "Pourcentage de {voice}",
+    "Preview this mix": "Écouter ce mélange",
+    "Favourite name on this device (optional)": "Nom du favori sur cet appareil (optionnel)",
+    "Save favourite": "Enregistrer le favori",
+    "Saved on this device as {name}.": "Enregistré sur cet appareil sous {name}.",
+    "Use mix": "Utiliser ce mélange",
+    "Mix voices…": "Mélanger des voix…",
+    "Blend two voices or load a favourite": "Mélange deux voix ou charge un favori",
+    "Recommended for {genre}": "Recommandé pour {genre}",
+    "Female voice": "Voix féminine",
+    "Male voice": "Voix masculine",
+    "Androgynous blend": "Mélange androgyne",
+    "Current mix": "Mélange actuel",
+    "Other voices": "Autres voix",
+    "Custom voice…": "Voix personnalisée…",
+    "Type any voice this server understands": "Saisis toute voix prise en charge par ce serveur",
+    "{price}, {perPound} to the pound": "{price}, {perPound} par livre",
+    "Tides of Chaos": "Marées du Chaos",
+    "The book's typefaces could not be loaded.": "Les polices du livre n’ont pas pu être chargées.",
+    "Prerequisite: {text}": "Prérequis : {text}",
+    "{school} cantrip": "Sort mineur de {school}",
+    "level {level} {school}": "{school} de niveau {level}",
+    "{base} + {ability} (max {cap})": "{base} + {ability} (max {cap})",
+    "{who} rolls {kinds}{detail}.": "{who} lance {kinds}{detail}.",
+    "{skill} toward {target}": "{skill} envers {target}",
+    "the feat": "le don",
+    "a {die} hit die": "un dé de vie {die}",
+    "{count} {kind} of the player's choice": "{count} {kind} au choix du joueur",
+    "+1: {abilities}": "+1 : {abilities}",
+    "Proficiency: {list}": "Maîtrise : {list}",
+    "Armor training: {list}": "Formation aux armures : {list}",
+    "Weapons: {count}": "Armes : {count}",
+    "Level {level} spells: {count}, chosen by the player": "Sorts de niveau {level} : {count}, choisis par le joueur",
+    "Damage type choice: {list}": "Choix du type de dégâts : {list}",
+    "{count} choices in any combination: {list}": "{count} choix en toute combinaison : {list}",
+    "a {damage} weapon": "une arme à {damage}",
+    "a +{bonus} shield": "un bouclier +{bonus}",
+    "AC {ac} armour": "armure à CA {ac}",
+    "+{bonus} to hit and damage": "+{bonus} pour toucher et aux dégâts",
+    "{dice} {type} on a hit": "{dice} {type} en cas de coup réussi",
+    "casts {spells}": "lance {spells}",
+    "its check bonuses": "ses bonus aux tests",
+    "The engine runs {effects}. Anything else the description says is the GM's to run.": "Le moteur gère {effects}. Tout le reste décrit revient au MJ.",
+    "{what} vs {target}": "{what} c/ {target}",
+    "{what} on {target}": "{what} sur {target}"
   },
   "contexts": {
     "Surface": {
@@ -13252,7 +14067,8 @@
       "workshop.bestiary.attack.typePlaceholder": "tranchants"
     },
     " and ": {
-      "auth.legal.and": " et de la "
+      "auth.legal.and": " et de la ",
+      "builder.languageList": " et "
     },
     "Type": {
       "table.hand.tutorial.typeTag": "Écrire",
@@ -14496,7 +15312,8 @@
       "workshop.adjust.creature": "Bête"
     },
     "Celestial": {
-      "workshop.adjust.creature": "Céleste"
+      "workshop.adjust.creature": "Céleste",
+      "sheet.training.language": "Céleste"
     },
     "Construct": {
       "workshop.adjust.creature": "Créature artificielle"
@@ -14508,13 +15325,15 @@
       "workshop.adjust.creature": "Élémentaire"
     },
     "Fey": {
-      "workshop.adjust.creature": "Fée"
+      "workshop.adjust.creature": "Fée",
+      "builder.lineage.trait": "Fée"
     },
     "Fiend": {
       "workshop.adjust.creature": "Fiélon"
     },
     "Giant": {
-      "workshop.adjust.creature": "Géant"
+      "workshop.adjust.creature": "Géant",
+      "sheet.training.language": "Géant"
     },
     "Humanoid": {
       "workshop.adjust.creature": "Humanoïde"
@@ -14530,6 +15349,750 @@
     },
     "Undead": {
       "workshop.adjust.creature": "Mort-vivant"
+    },
+    "Enemies' turn": {
+      "timer.held": "Tour des ennemis"
+    },
+    "On hold": {
+      "timer.paused": "En pause"
+    },
+    "Time!": {
+      "timer.done": "Temps écoulé !"
+    },
+    "Common": {
+      "sheet.training.language": "Commun"
+    },
+    "Dwarvish": {
+      "sheet.training.language": "Nain"
+    },
+    "Elvish": {
+      "sheet.training.language": "Elfique"
+    },
+    "Draconic": {
+      "sheet.training.language": "Draconique"
+    },
+    "Halfling": {
+      "sheet.training.language": "Halfelin"
+    },
+    "Gnomish": {
+      "sheet.training.language": "Gnome"
+    },
+    "Goblin": {
+      "sheet.training.language": "Gobelin"
+    },
+    "Orc": {
+      "sheet.training.language": "Orc"
+    },
+    "Abyssal": {
+      "sheet.training.language": "Abyssal"
+    },
+    "Deep Speech": {
+      "sheet.training.language": "Profond"
+    },
+    "Infernal": {
+      "sheet.training.language": "Infernal"
+    },
+    "Primordial": {
+      "sheet.training.language": "Primordial"
+    },
+    "Sylvan": {
+      "sheet.training.language": "Sylvestre"
+    },
+    "Undercommon": {
+      "sheet.training.language": "Commun des profondeurs"
+    },
+    "Auran": {
+      "sheet.training.language": "Auran"
+    },
+    "Aquan": {
+      "sheet.training.language": "Aquan"
+    },
+    "Ignan": {
+      "sheet.training.language": "Ignan"
+    },
+    "Terran": {
+      "sheet.training.language": "Terran"
+    },
+    "Darkvision 60 ft": {
+      "builder.lineage.trait": "Vision dans le noir 60 pi"
+    },
+    "Dwarven Resilience (adv. vs poison)": {
+      "builder.lineage.trait": "Résistance naine (avant. contre le poison)"
+    },
+    "Dwarven Combat Training (battleaxe, handaxe, light hammer, warhammer)": {
+      "builder.lineage.trait": "Entraînement aux armes naines (hache d’armes, hachette, marteau léger, marteau de guerre)"
+    },
+    "Stonecunning": {
+      "builder.lineage.trait": "Connaissance de la pierre"
+    },
+    "+1 HP per level (Dwarven Toughness)": {
+      "builder.lineage.trait": "+1 PV par niveau (Ténacité naine)"
+    },
+    "Dwarven Armor Training (light and medium armor)": {
+      "builder.lineage.trait": "Entraînement aux armures naines (armures légères et intermédiaires)"
+    },
+    "Superior Darkvision 120 ft": {
+      "builder.lineage.trait": "Vision dans le noir supérieure 120 pi"
+    },
+    "Duergar Resilience (adv. vs illusions, charmed and paralyzed)": {
+      "builder.lineage.trait": "Résistance duergar (avant. contre illusions, charmé et paralysé)"
+    },
+    "Duergar Magic (enlarge on yourself from 3rd level, invisibility on yourself from 5th, 1/long rest each, no material components)": {
+      "builder.lineage.trait": "Magie duergar (agrandissement sur soi au niv. 3, invisibilité sur soi au niv. 5, 1/repos long chacun, sans composantes matérielles)"
+    },
+    "Sunlight Sensitivity (disadvantage on attacks and sight-based Perception in direct sunlight)": {
+      "builder.lineage.trait": "Sensibilité à la lumière du soleil (désavantage aux attaques et à la Perception basée sur la vue en plein soleil)"
+    },
+    "Fey Ancestry (adv. vs charm, immune to magical sleep)": {
+      "builder.lineage.trait": "Ascendance féerique (avant. contre le charme, immunisé contre le sommeil magique)"
+    },
+    "Trance": {
+      "builder.lineage.trait": "Transe"
+    },
+    "Elf Weapon Training (longsword, shortsword, shortbow, longbow)": {
+      "builder.lineage.trait": "Entraînement aux armes elfiques (épée longue, épée courte, arc court, arc long)"
+    },
+    "One wizard cantrip": {
+      "builder.lineage.trait": "Un sort mineur de magicien"
+    },
+    "Perception proficiency (Keen Senses)": {
+      "builder.lineage.trait": "Maîtrise de Perception (Sens aiguisés)"
+    },
+    "Fleet of Foot (35 ft speed)": {
+      "builder.lineage.trait": "Pied léger (vitesse 35 pi)"
+    },
+    "Mask of the Wild (hide when lightly obscured by nature)": {
+      "builder.lineage.trait": "Cachette naturelle (se cacher dans une visibilité réduite naturelle)"
+    },
+    "Drow Magic (dancing lights cantrip)": {
+      "builder.lineage.trait": "Magie drow (sort mineur lumières dansantes)"
+    },
+    "Fey Step (misty step, 1/short rest)": {
+      "builder.lineage.trait": "Pas féerique (foulée brumeuse, 1/repos court)"
+    },
+    "Sea Elf Training (spear, trident, light crossbow, net)": {
+      "builder.lineage.trait": "Entraînement des elfes des mers (lance, trident, arbalète légère, filet)"
+    },
+    "30 ft swim speed": {
+      "builder.lineage.trait": "Vitesse de nage 30 pi"
+    },
+    "Amphibious (breathe air and water)": {
+      "builder.lineage.trait": "Amphibie (respire l’air et l’eau)"
+    },
+    "Friend of the Sea (share simple ideas with beasts that have a swimming speed)": {
+      "builder.lineage.trait": "Ami des mers (communique des idées simples aux bêtes ayant une vitesse de nage)"
+    },
+    "Lucky (reroll nat 1 on d20)": {
+      "builder.lineage.trait": "Chanceux (relance les 1 naturels au d20)"
+    },
+    "Brave (adv. vs frightened)": {
+      "builder.lineage.trait": "Brave (avant. contre l’état effrayé)"
+    },
+    "Halfling Nimbleness": {
+      "builder.lineage.trait": "Agilité halfeline"
+    },
+    "Naturally Stealthy": {
+      "builder.lineage.trait": "Discrétion naturelle"
+    },
+    "Stout Resilience (adv. vs poison, resistance to poison damage)": {
+      "builder.lineage.trait": "Résistance des robustes (avant. contre le poison, résistance aux dégâts de poison)"
+    },
+    "One extra language": {
+      "builder.lineage.trait": "Une langue supplémentaire"
+    },
+    "One feat of your choice (pick it in the feats section)": {
+      "builder.lineage.trait": "Un don au choix (à choisir dans la section des dons)"
+    },
+    "One skill proficiency of your choice": {
+      "builder.lineage.trait": "Une maîtrise de compétence au choix"
+    },
+    "Draconic Ancestry": {
+      "builder.lineage.trait": "Ascendance draconique"
+    },
+    "Breath Weapon (2d6, DC 8 + CON mod + PB)": {
+      "builder.lineage.trait": "Souffle (2d6, DD 8 + mod. CON + bonus de maîtrise)"
+    },
+    "Damage Resistance (ancestry type)": {
+      "builder.lineage.trait": "Résistance aux dégâts (type d’ascendance)"
+    },
+    "Gnome Cunning (adv. on INT/WIS/CHA saves vs magic)": {
+      "builder.lineage.trait": "Ruse gnome (avant. aux jets de sauvegarde d’INT/SAG/CHA contre la magie)"
+    },
+    "Artificer's Lore": {
+      "builder.lineage.trait": "Connaissances d’artificier"
+    },
+    "Tinker": {
+      "builder.lineage.trait": "Bricoleur"
+    },
+    "Natural Illusionist (minor illusion cantrip)": {
+      "builder.lineage.trait": "Illusionniste né (sort mineur illusion mineure)"
+    },
+    "Speak with Small Beasts": {
+      "builder.lineage.trait": "Communication avec les petits animaux"
+    },
+    "Stone Camouflage (adv. on Stealth in rocky terrain)": {
+      "builder.lineage.trait": "Camouflage minéral (avant. en Discrétion en terrain rocheux)"
+    },
+    "Fey Ancestry": {
+      "builder.lineage.trait": "Ascendance féerique"
+    },
+    "Two skill proficiencies of your choice (Skill Versatility)": {
+      "builder.lineage.trait": "Deux maîtrises de compétence au choix (Polyvalence)"
+    },
+    "Intimidation proficiency (Menacing)": {
+      "builder.lineage.trait": "Maîtrise d’Intimidation (Menaçant)"
+    },
+    "Relentless Endurance": {
+      "builder.lineage.trait": "Endurance implacable"
+    },
+    "Savage Attacks": {
+      "builder.lineage.trait": "Attaques sauvages"
+    },
+    "Hellish Resistance (fire)": {
+      "builder.lineage.trait": "Résistance infernale (feu)"
+    },
+    "Infernal Legacy (thaumaturgy cantrip)": {
+      "builder.lineage.trait": "Héritage infernal (sort mineur thaumaturgie)"
+    },
+    "Celestial Resistance (necrotic and radiant)": {
+      "builder.lineage.trait": "Résistance céleste (nécrotique et radiant)"
+    },
+    "Healing Hands (an action: a touched creature regains a number of d4s equal to your proficiency bonus, 1/long rest)": {
+      "builder.lineage.trait": "Mains guérisseuses (action : une créature touchée récupère autant de d4 que ton bonus de maîtrise, 1/repos long)"
+    },
+    "Light Bearer (the light cantrip)": {
+      "builder.lineage.trait": "Porteur de lumière (sort mineur lumière)"
+    },
+    "Celestial Revelation (from 3rd level, a bonus action: Heavenly Wings, Inner Radiance or Necrotic Shroud for a minute, with extra damage equal to your proficiency bonus once a turn, 1/long rest)": {
+      "builder.lineage.trait": "Révélation céleste (dès le niv. 3, action bonus : Ailes célestes, Radiance intérieure ou Linceul nécrotique pendant 1 min, dégâts supplémentaires égaux au bonus de maîtrise 1/tour, 1/repos long)"
+    },
+    "Stone's Endurance (reduce damage by 1d12 + CON, 1/short rest)": {
+      "builder.lineage.trait": "Endurance de la pierre (réduit les dégâts de 1d12 + CON, 1/repos court)"
+    },
+    "Powerful Build (count as one size larger for carrying)": {
+      "builder.lineage.trait": "Carrure imposante (compte comme une taille au-dessus pour la charge)"
+    },
+    "Mountain Born (cold and altitude adapted)": {
+      "builder.lineage.trait": "Enfant des montagnes (adapté au froid et à l’altitude)"
+    },
+    "Athletics proficiency (Natural Athlete)": {
+      "builder.lineage.trait": "Maîtrise d’Athlétisme (Athlète naturel)"
+    },
+    "Firbolg Magic (detect magic and disguise self, 1/short rest each)": {
+      "builder.lineage.trait": "Magie firbolg (détection de la magie et déguisement, 1/repos court chacun)"
+    },
+    "Hidden Step (turn invisible until your next turn as a bonus action, 1/short rest)": {
+      "builder.lineage.trait": "Pas caché (devient invisible jusqu’au prochain tour en action bonus, 1/repos court)"
+    },
+    "Speech of Beast and Leaf (beasts and plants understand you)": {
+      "builder.lineage.trait": "Parole des bêtes et des feuilles (les bêtes et plantes te comprennent)"
+    },
+    "Feline Agility (double your speed for a turn, refreshed by not moving)": {
+      "builder.lineage.trait": "Agilité féline (double la vitesse pour un tour, rechargée en restant immobile)"
+    },
+    "Cat's Claws (20 ft climb speed, 1d4 slashing unarmed strike)": {
+      "builder.lineage.trait": "Griffes du chat (escalade 20 pi, attaque à mains nues 1d4 tranchant)"
+    },
+    "Perception proficiency (Cat's Talent)": {
+      "builder.lineage.trait": "Maîtrise de Perception (Talent félin)"
+    },
+    "Stealth proficiency (Cat's Talent)": {
+      "builder.lineage.trait": "Maîtrise de Discrétion (Talent félin)"
+    },
+    "Expert Forgery (advantage on checks to duplicate writing and craftwork)": {
+      "builder.lineage.trait": "Faussaire expert (avantage aux tests pour reproduire écriture et artisanat)"
+    },
+    "Mimicry (reproduce any sound you have heard)": {
+      "builder.lineage.trait": "Mimétisme (reproduit tout son déjà entendu)"
+    },
+    "Kenku Training (two skills from Acrobatics, Deception, Sleight of Hand, Stealth)": {
+      "builder.lineage.trait": "Entraînement kenku (deux compétences parmi Acrobaties, Tromperie, Escamotage, Discrétion)"
+    },
+    "Natural Armor (AC 17, unmodified by Dexterity)": {
+      "builder.lineage.trait": "Armure naturelle (CA 17, non modifiée par la Dextérité)"
+    },
+    "Shell Defense (withdraw for +4 AC and save advantage, at the cost of movement and actions)": {
+      "builder.lineage.trait": "Défense de carapace (se replie pour +4 CA et avantage aux JdS, sans mouvement ni actions)"
+    },
+    "Hold Breath (up to 1 hour)": {
+      "builder.lineage.trait": "Apnée (jusqu’à 1 heure)"
+    },
+    "Claws (1d4 slashing unarmed strike)": {
+      "builder.lineage.trait": "Griffes (attaque à mains nues 1d4 tranchant)"
+    },
+    "Survival proficiency (Tortle Instinct)": {
+      "builder.lineage.trait": "Maîtrise de Survie (Instinct tortle)"
+    },
+    "Fire Resistance": {
+      "builder.lineage.trait": "Résistance au feu"
+    },
+    "Reach to the Blaze (produce flame, then burning hands 1/long rest from 3rd level)": {
+      "builder.lineage.trait": "Appel des flammes (flammes, puis mains brûlantes 1/repos long dès le niv. 3)"
+    },
+    "Acid Resistance": {
+      "builder.lineage.trait": "Résistance à l’acide"
+    },
+    "Call to the Wave (shape water, then create or destroy water 1/long rest from 3rd level)": {
+      "builder.lineage.trait": "Appel de la vague (façonnage de l’eau, puis création ou destruction d’eau 1/repos long dès le niv. 3)"
+    },
+    "Lightning Resistance": {
+      "builder.lineage.trait": "Résistance à la foudre"
+    },
+    "Unending Breath (hold your breath indefinitely)": {
+      "builder.lineage.trait": "Souffle inépuisable (retient son souffle indéfiniment)"
+    },
+    "Mingle with the Wind (levitate 1/long rest from 3rd level)": {
+      "builder.lineage.trait": "Mêlé au vent (lévitation 1/repos long dès le niv. 3)"
+    },
+    "Earth Walk (difficult terrain of earth or stone costs no extra movement)": {
+      "builder.lineage.trait": "Marche de la terre (le terrain difficile de terre ou pierre ne coûte pas de mouvement supplémentaire)"
+    },
+    "Merge with Stone (pass without trace 1/long rest from 3rd level)": {
+      "builder.lineage.trait": "Fusion avec la pierre (passage sans trace 1/repos long dès le niv. 3)"
+    },
+    "Shapechanger (alter your appearance as an action, no action economy cost to revert)": {
+      "builder.lineage.trait": "Métamorphe (modifie son apparence en une action, sans coût pour reprendre sa forme)"
+    },
+    "Changeling Instincts (two skills from Deception, Insight, Intimidation, Persuasion)": {
+      "builder.lineage.trait": "Instincts de changelin (deux compétences parmi Tromperie, Intuition, Intimidation, Persuasion)"
+    },
+    "Constructed Resilience (no need to eat, drink or sleep; immune to disease, poison and magical sleep)": {
+      "builder.lineage.trait": "Résilience artificielle (pas besoin de manger, boire ou dormir ; immunisé aux maladies, poison et sommeil magique)"
+    },
+    "Integrated Protection (+1 AC)": {
+      "builder.lineage.trait": "Protection intégrée (+1 CA)"
+    },
+    "Sentry's Rest (6 hours of inactive alertness in place of sleep)": {
+      "builder.lineage.trait": "Repos de sentinelle (6 h de veille inactive au lieu de dormir)"
+    },
+    "One skill and one tool of your choice (Specialized Design)": {
+      "builder.lineage.trait": "Une compétence et un outil au choix (Conception spécialisée)"
+    },
+    "Fury of the Small (extra damage equal to your level once per short rest against a larger creature)": {
+      "builder.lineage.trait": "Fureur du petit (dégâts supplémentaires égaux au niveau 1/repos court contre une créature plus grande)"
+    },
+    "Nimble Escape (Disengage or Hide as a bonus action)": {
+      "builder.lineage.trait": "Évasion agile (Se désengager ou Se cacher en action bonus)"
+    },
+    "Long-Limbed (5 extra feet of reach on melee attacks on your turn)": {
+      "builder.lineage.trait": "Membres allongés (+5 pi d’allonge aux attaques de mêlée pendant ton tour)"
+    },
+    "Surprise Attack (2d6 extra damage on a surprised creature in the first round)": {
+      "builder.lineage.trait": "Attaque surprise (2d6 dégâts supplémentaires sur une créature surprise au 1er round)"
+    },
+    "Stealth proficiency (Sneaky)": {
+      "builder.lineage.trait": "Maîtrise de Discrétion (Furtif)"
+    },
+    "Natural Armor (AC 13 + DEX)": {
+      "builder.lineage.trait": "Armure naturelle (CA 13 + DEX)"
+    },
+    "Bite (1d6 piercing unarmed strike)": {
+      "builder.lineage.trait": "Morsure (attaque à mains nues 1d6 perforant)"
+    },
+    "Hold Breath (up to 15 minutes)": {
+      "builder.lineage.trait": "Apnée (jusqu’à 15 minutes)"
+    },
+    "Hungry Jaws (a bonus-action bite granting temporary hit points, 1/short rest)": {
+      "builder.lineage.trait": "Mâchoire vorace (morsure en action bonus octroyant des PV temporaires, 1/repos court)"
+    },
+    "Hunter's Lore (two skills from Animal Handling, Nature, Perception, Stealth, Survival)": {
+      "builder.lineage.trait": "Savoir du chasseur (deux compétences parmi Dressage, Nature, Perception, Discrétion, Survie)"
+    },
+    "Cunning Artisan (on a short rest, shape a shield, a club, a javelin or darts from the bone and hide of a slain creature)": {
+      "builder.lineage.trait": "Artisan ingénieux (en repos court, façonne bouclier, gourdin, javeline ou fléchettes avec os et peau d’une créature abattue)"
+    },
+    "Aggressive (bonus action: move up to your speed toward a hostile creature you can see)": {
+      "builder.lineage.trait": "Agressif (action bonus : se déplace jusqu’à sa vitesse vers un ennemi visible)"
+    },
+    "Primal Intuition (two skills from Animal Handling, Insight, Intimidation, Medicine, Nature, Perception, Survival)": {
+      "builder.lineage.trait": "Intuition primordiale (deux compétences parmi Dressage, Intuition, Intimidation, Médecine, Nature, Perception, Survie)"
+    },
+    "Cold Resistance": {
+      "builder.lineage.trait": "Résistance au froid"
+    },
+    "Control Air and Water (fog cloud, then gust of wind from 3rd level and wall of water from 5th, 1/long rest each)": {
+      "builder.lineage.trait": "Contrôle de l’air et de l’eau (nappe de brouillard, puis bourrasque au niv. 3 et mur d’eau au niv. 5, 1/repos long chacun)"
+    },
+    "Emissary of the Sea (share simple ideas with beasts that breathe water)": {
+      "builder.lineage.trait": "Émissaire des mers (communique des idées simples aux bêtes aquatiques)"
+    },
+    "Magic Resistance (adv. on saves against spells and other magic)": {
+      "builder.lineage.trait": "Résistance à la magie (avant. aux JdS contre sorts et effets magiques)"
+    },
+    "Poison Immunity (immune to poison damage and the poisoned condition)": {
+      "builder.lineage.trait": "Immunité au poison (immunisé aux dégâts de poison et à l’état empoisonné)"
+    },
+    "Serpent Magic (poison spray cantrip and animal friendship at will on snakes only, then suggestion from 3rd level, 1/long rest)": {
+      "builder.lineage.trait": "Magie serpentine (bouffée de poison à volonté, amitié avec les animaux sur serpents, puis suggestion dès le niv. 3, 1/repos long)"
+    },
+    "Grovel, Cower, and Beg (an action: until the end of your next turn, allies' attacks on foes within 10 ft of you have advantage, 1/short rest)": {
+      "builder.lineage.trait": "Ramper et supplier (action : jusqu’à la fin du prochain tour, les alliés ont l’avantage sur les ennemis à 10 pi de toi, 1/repos court)"
+    },
+    "Pack Tactics (advantage on an attack against a creature an ally stands within 5 feet of)": {
+      "builder.lineage.trait": "Tactique de meute (avantage à l’attaque contre une créature à 5 pi d’un allié)"
+    },
+    "Flight (flying speed of 50 ft, not while wearing medium or heavy armor)": {
+      "builder.lineage.trait": "Vol (vitesse de vol 50 pi, sans armure intermédiaire ni lourde)"
+    },
+    "Talons (1d4 slashing unarmed strike)": {
+      "builder.lineage.trait": "Serres (attaque à mains nues 1d4 tranchant)"
+    },
+    "Martial Training (light armor and two martial weapons of your choice)": {
+      "builder.lineage.trait": "Formation martiale (armures légères et deux armes de guerre au choix)"
+    },
+    "Saving Face (once a short rest, after a miss or a failed check or save, +1 to the roll for each ally you see within 30 feet, up to +5)": {
+      "builder.lineage.trait": "Sauver la face (1/repos court, après un échec, +1 au jet par allié visible à 30 pi, max +5)"
+    },
+    "Fey (your creature type is fey, not humanoid)": {
+      "builder.lineage.trait": "Fée (type de créature fée, pas humanoïde)"
+    },
+    "Ram (1d4 bludgeoning unarmed strike)": {
+      "builder.lineage.trait": "Bélier (attaque à mains nues 1d4 contondant)"
+    },
+    "Reveler (Performance and Persuasion proficiency, and one musical instrument of your choice)": {
+      "builder.lineage.trait": "Fêtard (maîtrise de Représentation et Persuasion, et d’un instrument de musique au choix)"
+    },
+    "Mirthful Leaps (roll a d8 and add that many feet to each long or high jump)": {
+      "builder.lineage.trait": "Bonds joyeux (lance 1d8 et ajoute le résultat en pieds à chaque saut en longueur ou en hauteur)"
+    },
+    "Flight (flying speed equal to your walking speed, not while wearing medium or heavy armor)": {
+      "builder.lineage.trait": "Vol (vitesse de vol égale à la vitesse de marche, sans armure intermédiaire ni lourde)"
+    },
+    "Fairy Magic (druidcraft cantrip, then faerie fire from 3rd level and enlarge/reduce from 5th, each free once a long rest or cast with your spell slots, using Intelligence, Wisdom or Charisma as you pick)": {
+      "builder.lineage.trait": "Magie féerique (druidisme, puis lueur féerique au niv. 3 et agrandissement/rapetissement au niv. 5, 1/repos long chacun ou via emplacements, INT/SAG/CHA au choix)"
+    },
+    "Stealth proficiency (Silent Feathers)": {
+      "builder.lineage.trait": "Maîtrise de Discrétion (Plumes silencieuses)"
+    },
+    "Hooves (1d4 bludgeoning unarmed strike)": {
+      "builder.lineage.trait": "Sabots (attaque à mains nues 1d4 contondant)"
+    },
+    "Charge (after a 30-foot run straight at a creature and a melee weapon hit on it, a Hooves attack on it as a bonus action)": {
+      "builder.lineage.trait": "Charge (après une course de 30 pi en ligne droite et une touche en mêlée, une attaque de Sabots en action bonus)"
+    },
+    "Equine Build (count as one size larger for carrying and for the weight you can push or drag, and each foot of climbing costs 4 extra feet)": {
+      "builder.lineage.trait": "Morphologie équine (compte comme une taille au-dessus pour porter/pousser/traîner, chaque pied d’escalade coûte 4 pi de plus)"
+    },
+    "Survivor (one skill from Animal Handling, Medicine, Nature, Survival)": {
+      "builder.lineage.trait": "Survivant (une compétence parmi Dressage, Médecine, Nature, Survie)"
+    },
+    "Hare-Trigger (add your proficiency bonus to initiative)": {
+      "builder.lineage.trait": "Réflexes de lièvre (ajoute le bonus de maîtrise à l’initiative)"
+    },
+    "Perception proficiency (Leporine Senses)": {
+      "builder.lineage.trait": "Maîtrise de Perception (Sens léporins)"
+    },
+    "Rabbit Hop (a bonus-action leap of 5 feet times your proficiency bonus, as many times a long rest as your proficiency bonus)": {
+      "builder.lineage.trait": "Bond du lapin (saut en action bonus de 5 pi × bonus de maîtrise, utilisations par repos long égales au bonus de maîtrise)"
+    },
+    "Lucky Footwork (on a failed Dexterity save, use your reaction to add 1d4; not while prone or at speed 0)": {
+      "builder.lineage.trait": "Jeu de jambes chanceux (sur un JdS de DEX raté, réaction pour ajouter 1d4 ; sauf à terre ou vitesse 0)"
+    },
+    "Shifting (a bonus action for 1 minute of temporary hit points equal to your level plus your Constitution modifier, once a short rest)": {
+      "builder.lineage.trait": "Transformation (action bonus pour 1 min de PV temporaires égaux au niveau + mod. CON, 1/repos court)"
+    },
+    "Dwarven Resilience": {
+      "builder.lineage.trait": "Résistance naine"
+    },
+    "Dwarven Combat Training": {
+      "builder.lineage.trait": "Entraînement aux armes naines"
+    },
+    "+1 HP per level": {
+      "builder.lineage.trait": "+1 PV par niveau"
+    },
+    "Dwarven Armor Training": {
+      "builder.lineage.trait": "Entraînement aux armures naines"
+    },
+    "Duergar Resilience": {
+      "builder.lineage.trait": "Résistance duergar"
+    },
+    "Duergar Magic": {
+      "builder.lineage.trait": "Magie duergar"
+    },
+    "Sunlight Sensitivity": {
+      "builder.lineage.trait": "Sensibilité à la lumière du soleil"
+    },
+    "Elf Weapon Training": {
+      "builder.lineage.trait": "Entraînement aux armes elfiques"
+    },
+    "Perception proficiency": {
+      "builder.lineage.trait": "Maîtrise de Perception"
+    },
+    "Fleet of Foot": {
+      "builder.lineage.trait": "Pied léger"
+    },
+    "Mask of the Wild": {
+      "builder.lineage.trait": "Cachette naturelle"
+    },
+    "Drow Magic": {
+      "builder.lineage.trait": "Magie drow"
+    },
+    "Fey Step": {
+      "builder.lineage.trait": "Pas féerique"
+    },
+    "Sea Elf Training": {
+      "builder.lineage.trait": "Entraînement des elfes des mers"
+    },
+    "Amphibious": {
+      "builder.lineage.trait": "Amphibie"
+    },
+    "Friend of the Sea": {
+      "builder.lineage.trait": "Ami des mers"
+    },
+    "Lucky": {
+      "builder.lineage.trait": "Chanceux"
+    },
+    "Brave": {
+      "builder.lineage.trait": "Brave"
+    },
+    "Stout Resilience": {
+      "builder.lineage.trait": "Résistance des robustes"
+    },
+    "One feat of your choice": {
+      "builder.lineage.trait": "Un don au choix"
+    },
+    "Breath Weapon": {
+      "builder.lineage.trait": "Souffle"
+    },
+    "Damage Resistance": {
+      "builder.lineage.trait": "Résistance aux dégâts"
+    },
+    "Gnome Cunning": {
+      "builder.lineage.trait": "Ruse gnome"
+    },
+    "Natural Illusionist": {
+      "builder.lineage.trait": "Illusionniste né"
+    },
+    "Stone Camouflage": {
+      "builder.lineage.trait": "Camouflage minéral"
+    },
+    "Two skill proficiencies of your choice": {
+      "builder.lineage.trait": "Deux maîtrises de compétence au choix"
+    },
+    "Intimidation proficiency": {
+      "builder.lineage.trait": "Maîtrise d’Intimidation"
+    },
+    "Hellish Resistance": {
+      "builder.lineage.trait": "Résistance infernale"
+    },
+    "Infernal Legacy": {
+      "builder.lineage.trait": "Héritage infernal"
+    },
+    "Celestial Resistance": {
+      "builder.lineage.trait": "Résistance céleste"
+    },
+    "Healing Hands": {
+      "builder.lineage.trait": "Mains guérisseuses"
+    },
+    "Light Bearer": {
+      "builder.lineage.trait": "Porteur de lumière"
+    },
+    "Celestial Revelation": {
+      "builder.lineage.trait": "Révélation céleste"
+    },
+    "Stone's Endurance": {
+      "builder.lineage.trait": "Endurance de la pierre"
+    },
+    "Powerful Build": {
+      "builder.lineage.trait": "Carrure imposante"
+    },
+    "Mountain Born": {
+      "builder.lineage.trait": "Enfant des montagnes"
+    },
+    "Athletics proficiency": {
+      "builder.lineage.trait": "Maîtrise d’Athlétisme"
+    },
+    "Firbolg Magic": {
+      "builder.lineage.trait": "Magie firbolg"
+    },
+    "Hidden Step": {
+      "builder.lineage.trait": "Pas caché"
+    },
+    "Speech of Beast and Leaf": {
+      "builder.lineage.trait": "Parole des bêtes et des feuilles"
+    },
+    "Feline Agility": {
+      "builder.lineage.trait": "Agilité féline"
+    },
+    "Cat's Claws": {
+      "builder.lineage.trait": "Griffes du chat"
+    },
+    "Stealth proficiency": {
+      "builder.lineage.trait": "Maîtrise de Discrétion"
+    },
+    "Expert Forgery": {
+      "builder.lineage.trait": "Faussaire expert"
+    },
+    "Mimicry": {
+      "builder.lineage.trait": "Mimétisme"
+    },
+    "Kenku Training": {
+      "builder.lineage.trait": "Entraînement kenku"
+    },
+    "Natural Armor": {
+      "builder.lineage.trait": "Armure naturelle"
+    },
+    "Shell Defense": {
+      "builder.lineage.trait": "Défense de carapace"
+    },
+    "Hold Breath": {
+      "builder.lineage.trait": "Apnée"
+    },
+    "Claws": {
+      "builder.lineage.trait": "Griffes"
+    },
+    "Survival proficiency": {
+      "builder.lineage.trait": "Maîtrise de Survie"
+    },
+    "Reach to the Blaze": {
+      "builder.lineage.trait": "Appel des flammes"
+    },
+    "Call to the Wave": {
+      "builder.lineage.trait": "Appel de la vague"
+    },
+    "Unending Breath": {
+      "builder.lineage.trait": "Souffle inépuisable"
+    },
+    "Mingle with the Wind": {
+      "builder.lineage.trait": "Mêlé au vent"
+    },
+    "Earth Walk": {
+      "builder.lineage.trait": "Marche de la terre"
+    },
+    "Merge with Stone": {
+      "builder.lineage.trait": "Fusion avec la pierre"
+    },
+    "Shapechanger": {
+      "builder.lineage.trait": "Métamorphe"
+    },
+    "Changeling Instincts": {
+      "builder.lineage.trait": "Instincts de changelin"
+    },
+    "Constructed Resilience": {
+      "builder.lineage.trait": "Résilience artificielle"
+    },
+    "Integrated Protection": {
+      "builder.lineage.trait": "Protection intégrée"
+    },
+    "Sentry's Rest": {
+      "builder.lineage.trait": "Repos de sentinelle"
+    },
+    "One skill and one tool of your choice": {
+      "builder.lineage.trait": "Une compétence et un outil au choix"
+    },
+    "Fury of the Small": {
+      "builder.lineage.trait": "Fureur du petit"
+    },
+    "Nimble Escape": {
+      "builder.lineage.trait": "Évasion agile"
+    },
+    "Long-Limbed": {
+      "builder.lineage.trait": "Membres allongés"
+    },
+    "Surprise Attack": {
+      "builder.lineage.trait": "Attaque surprise"
+    },
+    "Bite": {
+      "builder.lineage.trait": "Morsure"
+    },
+    "Hungry Jaws": {
+      "builder.lineage.trait": "Mâchoire vorace"
+    },
+    "Hunter's Lore": {
+      "builder.lineage.trait": "Savoir du chasseur"
+    },
+    "Cunning Artisan": {
+      "builder.lineage.trait": "Artisan ingénieux"
+    },
+    "Aggressive": {
+      "builder.lineage.trait": "Agressif"
+    },
+    "Primal Intuition": {
+      "builder.lineage.trait": "Intuition primordiale"
+    },
+    "Control Air and Water": {
+      "builder.lineage.trait": "Contrôle de l’air et de l’eau"
+    },
+    "Emissary of the Sea": {
+      "builder.lineage.trait": "Émissaire des mers"
+    },
+    "Magic Resistance": {
+      "builder.lineage.trait": "Résistance à la magie"
+    },
+    "Poison Immunity": {
+      "builder.lineage.trait": "Immunité au poison"
+    },
+    "Serpent Magic": {
+      "builder.lineage.trait": "Magie serpentine"
+    },
+    "Grovel, Cower, and Beg": {
+      "builder.lineage.trait": "Ramper et supplier"
+    },
+    "Pack Tactics": {
+      "builder.lineage.trait": "Tactique de meute"
+    },
+    "Flight": {
+      "builder.lineage.trait": "Vol"
+    },
+    "Talons": {
+      "builder.lineage.trait": "Serres"
+    },
+    "Martial Training": {
+      "builder.lineage.trait": "Formation martiale"
+    },
+    "Saving Face": {
+      "builder.lineage.trait": "Sauver la face"
+    },
+    "Ram": {
+      "builder.lineage.trait": "Bélier"
+    },
+    "Reveler": {
+      "builder.lineage.trait": "Fêtard"
+    },
+    "Mirthful Leaps": {
+      "builder.lineage.trait": "Bonds joyeux"
+    },
+    "Fairy Magic": {
+      "builder.lineage.trait": "Magie féerique"
+    },
+    "Hooves": {
+      "builder.lineage.trait": "Sabots"
+    },
+    "Charge": {
+      "builder.lineage.trait": "Charge"
+    },
+    "Equine Build": {
+      "builder.lineage.trait": "Morphologie équine"
+    },
+    "Survivor": {
+      "builder.lineage.trait": "Survivant"
+    },
+    "Hare-Trigger": {
+      "builder.lineage.trait": "Réflexes de lièvre"
+    },
+    "Rabbit Hop": {
+      "builder.lineage.trait": "Bond du lapin"
+    },
+    "Lucky Footwork": {
+      "builder.lineage.trait": "Jeu de jambes chanceux"
+    },
+    "Shifting": {
+      "builder.lineage.trait": "Transformation"
+    },
+    "new addons on the list": {
+      "admin.tab.addonsNew": "nouvelles extensions dans la liste"
+    },
+    "More views": {
+      "board.view.more": "Plus de vues"
+    },
+    "Inside:": {
+      "region.parts": "À l’intérieur :"
+    },
+    "kit": {
+      "builder.equipment": "kit"
+    },
+    "this feat": {
+      "workshop.system": "ce don"
     }
   },
   "plurals": {
@@ -15524,6 +17087,30 @@
     "{count} minute elapsed\u0000{count} minutes elapsed": [
       "{count} minute écoulée",
       "{count} minutes écoulées"
+    ],
+    "{count} message\u0000{count} messages": [
+      "{count} message",
+      "{count} messages"
+    ],
+    "{count} spell\u0000{count} spells": [
+      "{count} sort",
+      "{count} sorts"
+    ],
+    "{count} more on the list\u0000{count} more on the list": [
+      "{count} de plus dans la liste",
+      "{count} de plus dans la liste"
+    ],
+    "{count} on the list\u0000{count} on the list": [
+      "{count} dans la liste",
+      "{count} dans la liste"
+    ],
+    "{count} {name} against the party\u0000{count} of {name} against the party": [
+      "{count} {name} contre le groupe",
+      "{count} {name} contre le groupe"
+    ],
+    "{count} standing effect\u0000{count} standing effects": [
+      "{count} effet persistant",
+      "{count} effets persistants"
     ]
   }
 }
