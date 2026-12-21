@@ -479,11 +479,15 @@ function scanVicinity(sf, relPath, srcLines, missingLines, addedLines) {
 }
 
 function getAddedLinesByFile(ref) {
-  const diff = execFileSync("git", ["diff", "-U0", `${ref}..HEAD`, "--", "src/"], {
-    cwd: ROOT,
-    encoding: "utf8",
-    maxBuffer: 32 * 1024 * 1024,
-  });
+  const diff = execFileSync(
+    "git",
+    ["diff", "-U0", `${ref}..HEAD`, "--", ":(glob)src/**/*.ts", ":(glob)src/**/*.tsx"],
+    {
+      cwd: ROOT,
+      encoding: "utf8",
+      maxBuffer: 128 * 1024 * 1024,
+    },
+  );
   const byFile = new Map();
   let currentFile = null;
   for (const line of diff.split("\n")) {
