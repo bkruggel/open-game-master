@@ -180,7 +180,10 @@ function ensureParity(frCatalog, targetCatalog, localeCode) {
     if (!Object.hasOwn(targetCatalog.plurals, key)) {
       const [one, other] = key.split("\0");
       if (localeCode === "ru") {
-        targetCatalog.plurals[key] = { one, few: other ?? one, many: other ?? one, other: other ?? one };
+        // Russian "one" also covers 21, 31, etc., so test-i18n-gettext.mjs
+        // requires every CLDR form to match enOther's placeholders.
+        const ruFallback = other ?? one;
+        targetCatalog.plurals[key] = { one: ruFallback, few: ruFallback, many: ruFallback, other: ruFallback };
       } else {
         targetCatalog.plurals[key] = [one, other ?? one];
       }
