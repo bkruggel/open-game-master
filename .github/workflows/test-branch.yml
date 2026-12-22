@@ -1,0 +1,53 @@
+name: Test Branch
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch to test (e.g. fix/i18n-unwrapped-0481)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      ONNXRUNTIME_NODE_INSTALL: skip
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: TypeScript & ESLint
+        run: |
+          npx tsc --noEmit
+          npm run lint
+
+      - name: Unit tests (Vitest)
+        run: npm test
+
+      - name: i18n & static audit checks
+        run: |
+          node scripts/test-i18n-gettext.mjs
+          node scripts/test-roll-words.mjs
+          node scripts/test-item-sheet.mjs
+          [ -f scripts/test-reader-distances.mjs ] && node scripts/test-reader-distances.mjs
+          node scripts/test-name-lookups.mjs
+          node scripts/test-text-comparisons.mjs
+
+      - name: Production build & bundle budget
+        run: |
+          npm run build
+          node scripts/check-bundle-budget.mjs
