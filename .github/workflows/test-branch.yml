@@ -11,11 +11,13 @@ on:
 permissions:
   contents: read
 
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+
 jobs:
-  test:
+  build-and-i18n:
     runs-on: ubuntu-latest
-    env:
-      ONNXRUNTIME_NODE_INSTALL: skip
+    timeout-minutes: 20
     steps:
       - name: Checkout target branch
         uses: actions/checkout@v4
@@ -26,17 +28,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
+          cache: npm
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: TypeScript & ESLint
+      - name: Lint & dead code
         run: |
-          npx tsc --noEmit
           npm run lint
-
-      - name: Unit tests (Vitest)
-        run: npm test
+          npm run dead-code
 
       - name: i18n & static audit checks
         run: |
@@ -47,7 +47,34 @@ jobs:
           node scripts/test-name-lookups.mjs
           node scripts/test-text-comparisons.mjs
 
-      - name: Production build & bundle budget
+      - name: Build & budgets
         run: |
           npm run build
           node scripts/check-bundle-budget.mjs
+          node scripts/check-built-platform.mjs
+
+  tests:
+    name: tests (${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Vitest shard
+        run: npm test -- --shard=${{ matrix.shard }}/3
