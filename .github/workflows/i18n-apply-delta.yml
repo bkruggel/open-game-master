@@ -48,6 +48,31 @@ jobs:
           git clone --branch i18n/fr-sync --single-branch "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" sync-work
           cd sync-work
 
+          shopt -s nullglob
+          PART_FILES=(i18n-delta-fr.part*.json)
+          if [ ${#PART_FILES[@]} -gt 0 ]; then
+            node -e '
+              const fs = require("fs");
+              const files = process.argv.slice(1).sort();
+              const out = fs.existsSync("i18n-delta-fr.json")
+                ? JSON.parse(fs.readFileSync("i18n-delta-fr.json", "utf8"))
+                : {};
+              out.messages ||= {};
+              out.contexts ||= {};
+              out.plurals ||= {};
+              for (const f of files) {
+                const d = JSON.parse(fs.readFileSync(f, "utf8"));
+                Object.assign(out.messages, d.messages || {});
+                for (const [k, m] of Object.entries(d.contexts || {})) {
+                  out.contexts[k] = { ...(out.contexts[k] || {}), ...m };
+                }
+                Object.assign(out.plurals, d.plurals || {});
+              }
+              fs.writeFileSync("i18n-delta-fr.json", JSON.stringify(out, null, 2) + "\n");
+            ' "${PART_FILES[@]}"
+            git rm -f "${PART_FILES[@]}"
+          fi
+
           if [ ! -f "i18n-delta-fr.json" ]; then
             echo "No pending i18n-delta-fr.json on i18n/fr-sync."
             echo "applied=false" >> "$GITHUB_OUTPUT"
@@ -69,6 +94,7 @@ jobs:
           node scripts/test-i18n-gettext.mjs
           node scripts/test-roll-words.mjs
           node scripts/test-item-sheet.mjs
+          [ -f scripts/test-reader-distances.mjs ] && node scripts/test-reader-distances.mjs
           cp ../automation/scripts/check-i18n-gaps.mjs ./.tmp-check-i18n-gaps.mjs
           node ./.tmp-check-i18n-gaps.mjs --strict
           rm -f ./.tmp-check-i18n-gaps.mjs
@@ -82,7 +108,8 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add 'src/lib/i18n/*.json' i18n-delta-fr.json scripts/name-lookups.json scripts/text-comparisons.json
+          git add 'src/lib/i18n/*.json' scripts/name-lookups.json scripts/text-comparisons.json
+          git rm -f --ignore-unmatch i18n-delta-fr.json
           git commit -m "i18n(fr): apply automated French translation delta"
           git push origin i18n/fr-sync
           echo "applied=true" >> "$GITHUB_OUTPUT"
