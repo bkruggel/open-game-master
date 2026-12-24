@@ -15764,7 +15764,8 @@
     "Each goes after what its entry already says. Nothing written there is replaced.": "Her not, kaydında zaten yazanların ardına eklenir. Orada yazılı hiçbir şey değiştirilmez.",
     "Keep the note on {name}": "{name} notunu sakla",
     "Goes to its hidden truth": "Gizli gerçeğine eklenir",
-    "The note on {name}": "{name} notu"
+    "The note on {name}": "{name} notu",
+    "Lore entry not found.": "Lore entry not found."
   },
   "contexts": {
     "Surface": {

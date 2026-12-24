@@ -15764,7 +15764,8 @@
     "Each goes after what its entry already says. Nothing written there is replaced.": "每条补充都接在条目已有内容之后，不会替换已写的任何文字。",
     "Keep the note on {name}": "保留关于{name}的补充",
     "Goes to its hidden truth": "归入其隐藏的真相",
-    "The note on {name}": "关于{name}的补充"
+    "The note on {name}": "关于{name}的补充",
+    "Lore entry not found.": "Lore entry not found."
   },
   "contexts": {
     "Surface": {

@@ -15764,7 +15764,8 @@
     "Each goes after what its entry already says. Nothing written there is replaced.": "Jede Notiz kommt hinter das, was in ihrem Eintrag schon steht. Nichts davon wird ersetzt.",
     "Keep the note on {name}": "Notiz zu {name} behalten",
     "Goes to its hidden truth": "Kommt zur verborgenen Wahrheit",
-    "The note on {name}": "Die Notiz zu {name}"
+    "The note on {name}": "Die Notiz zu {name}",
+    "Lore entry not found.": "Lore entry not found."
   },
   "contexts": {
     "Transcript": {

@@ -23718,7 +23718,8 @@
     "Each goes after what its entry already says. Nothing written there is replaced.": "Каждая заметка добавляется после того, что уже есть в записи. Ничего из написанного не заменяется.",
     "Keep the note on {name}": "Сохранить заметку: {name}",
     "Goes to its hidden truth": "Попадёт в скрытую истину",
-    "The note on {name}": "Заметка: {name}"
+    "The note on {name}": "Заметка: {name}",
+    "Lore entry not found.": "Lore entry not found."
   },
   "contexts": {
     "Home": {

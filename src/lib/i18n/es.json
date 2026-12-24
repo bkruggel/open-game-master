@@ -15764,7 +15764,8 @@
     "Each goes after what its entry already says. Nothing written there is replaced.": "Cada nota va detrás de lo que su entrada ya dice. No se sustituye nada de lo escrito.",
     "Keep the note on {name}": "Conservar la nota sobre {name}",
     "Goes to its hidden truth": "Va a su verdad oculta",
-    "The note on {name}": "La nota sobre {name}"
+    "The note on {name}": "La nota sobre {name}",
+    "Lore entry not found.": "Lore entry not found."
   },
   "contexts": {
     "Surface": {
