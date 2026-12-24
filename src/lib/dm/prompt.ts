@@ -285,7 +285,7 @@ export type DmGameState = {
   // (src/lib/dm/fact-question.ts factQuestionCue); empty when none applies.
   factCue?: string;
   // The player messages whose cards the engine resolves before the model is
-  // asked (src/lib/dm/turn.ts directCards): their card lines say so.
+  // asked (src/lib/dm/turn-cards.ts directCards): their card lines say so.
   engineCardIds?: ReadonlySet<string>;
   campaign: Campaign;
   members: CampaignMember[];
@@ -328,6 +328,9 @@ export type DmGameState = {
     // On a table of several realms only (issue 1352): the realm the party
     // is in and the ways out of it (src/lib/realms/realm-scope-logic.ts).
     realmLine?: string;
+    // Whose land this is and what the region map draws close by (issue 1590,
+    // src/lib/db/overworld-here.ts); none while nobody has drawn on it.
+    regionLines?: string[];
     // What has happened to this place and the places its routes lead to
     // (src/lib/world/place-changes.ts placeStateLinesFor); none on most tables.
     placeLines?: string[];
@@ -1271,6 +1274,7 @@ export function buildGameStateBlock(state: DmGameState, playerText = ""): string
     if (location.realmLine) {
       lines.push(location.realmLine);
     }
+    lines.push(...(location.regionLines ?? []));
     if (location.layoutDescription) {
       lines.push(`Layout: ${location.layoutDescription}`);
     }
@@ -2151,7 +2155,7 @@ function turnRuleParts(state: TurnRuleState): { dmSystem: string; fightRules: st
   // A compact call carries the companion and relationship rules only when
   // they bear on the table now (a companion at the table, bonds on record,
   // the group opened); more_tools hands them over with their tools otherwise
-  // (src/lib/dm/turn.ts handleMoreTools).
+  // (src/lib/dm/turn-tools.ts handleMoreTools).
   const compactRules = state.ruleContext ?? null;
   const mode = companionMode(state.campaign);
   if (mode !== "off" && (!compactRules || compactRules.groups.has("companions") || state.sheets.some((sheet) => sheet.isCompanion))) {

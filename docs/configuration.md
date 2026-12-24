@@ -324,6 +324,14 @@ npm run fetch-ambience -- --pack              # this release's pack
 npm run fetch-ambience -- --pack https://...  # another pack
 ```
 
+A server whose library came from a pack (the desktop and Android apps) keeps it
+when it is updated. As such a server starts, it reads the list at the end of
+the new release's pack and fetches only the sounds the older pack lacked, a
+megabyte or two, each checked against the hash in `sources.json`
+(`src/lib/ambience/top-up.ts`). It never writes over a file, leaves out a sound
+the admin deleted, and asks for nothing when no pack was ever installed. With
+no way out to the internet it starts all the same and tries at the next start.
+
 **Fetch more.** The script that resolved the library can add takes or refill
 a cue from the open sources, trying each in the order that suits the layer:
 
@@ -514,6 +522,10 @@ Players and GMs who do not run the server have per-item exports instead:
 - A campaign's story exports as HTML, ODT or DOCX from the Story tab. That is
   a reading copy; play state (messages, sheets, floor, clock) has no file
   export and moves only with the database.
+- The same dialog's Campaign data (`.json`) writes the party, places, people,
+  their portraits, quests, fights and the times the party split up as data
+  another program can read. No server imports it back. Its fields are listed in
+  `src/lib/export/campaign-data-logic.ts`.
 
 ## Upgrading
 

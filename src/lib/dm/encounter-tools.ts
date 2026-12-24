@@ -3,7 +3,7 @@ import { FIGHT_CAST_NOTE } from "@/lib/dm/foe-carry-logic";
 import { layStandingWards } from "@/lib/dm/genre-gh-wards";
 import { hiddenNow } from "@/lib/dm/board-hidden";
 import { cannotBeSurprised } from "@/lib/dm/surprise-guard";
-import { resolveCombatant, sheetsOnSide, sideOf, standingOn } from "@/lib/dm/combatant";
+import { resolveCombatant, sheetsOnSide, sideOf, standingOn, type Combatant } from "@/lib/dm/combatant";
 import { attacksLeft, budgetApplies, type TurnBudget } from "@/lib/dm/action-budget";
 import { turnStillOwes } from "@/lib/dm/turn-budget";
 import { turnAllSpent } from "@/lib/dm/turn-spent";
@@ -121,10 +121,14 @@ import {
   unknownEnemyRef,
 } from "@/lib/dm/enemy-damage";
 import { enemyFalls } from "@/lib/dm/enemy-fall";
-import { enemyCallOutOfTurn } from "@/lib/dm/enemy-turn-order";
+import { rallyTurn } from "@/lib/dm/rally-turn";
+import { searchTurn } from "@/lib/dm/enemy-search-turn";
+import { enemyCallOutOfTurn, onItsOwnTurn } from "@/lib/dm/enemy-turn-order";
 import { forgetEnemyTurns } from "@/lib/dm/enemy-turn-logic";
 import { approachTurn, fleeTurn } from "@/lib/dm/enemy-flight";
 import { brokenTurn } from "@/lib/dm/morale-turn";
+import { settleFinding } from "@/lib/dm/enemy-found";
+import { sightedLine } from "@/lib/dm/enemy-found-logic";
 import { playStandInSpecial } from "@/lib/dm/enemy-special";
 import { characterCallUnasked, playerEndsTurnInWords, sentMeanwhile } from "@/lib/dm/player-word";
 import {
@@ -2412,7 +2416,7 @@ function playSkippedEnemy(
   sheetsById: Map<string, CharacterSheet>,
 ): string[] | null {
   const played = runHeld(campaign, turn, { name: BACKSTOP_CALL, rawArguments: JSON.stringify({ enemyId }), toolCallId: null }, () =>
-    playSkippedEnemyNow(campaign, turn, encounter, enemyId, hidden, sheets, sheetsById),
+    onItsOwnTurn(enemyId, () => playSkippedEnemyNow(campaign, turn, encounter, enemyId, hidden, sheets, sheetsById)),
   );
   return isHeldPark(played) ? null : (played as string[]);
 }
@@ -2427,7 +2431,9 @@ registerNamedHeldRunner(BACKSTOP_CALL, (campaign, turn, call) => {
     return { ok: true, lines: [] };
   }
   const sheets = listSheets(campaign.id);
-  const lines = playSkippedEnemyNow(campaign, turn, encounter, enemyId, hiddenNow(encounter.id), sheets, new Map(sheets.map((sheet) => [sheet.id, sheet])));
+  const lines = onItsOwnTurn(enemyId, () =>
+    playSkippedEnemyNow(campaign, turn, encounter, enemyId, hiddenNow(encounter.id), sheets, new Map(sheets.map((sheet) => [sheet.id, sheet]))),
+  );
   postSkippedNote(campaign, turn, lines, true);
   return { ok: true, lines };
 });
@@ -2485,6 +2491,12 @@ function playSkippedEnemyNow(
   if (broke) {
     return [broke];
   }
+  // A leader whose nerve held calls its broken side back (issue 1501,
+  // rally-turn.ts): its action, in place of the attack played below.
+  const rallied = rallyTurn(campaign, turn, enemy);
+  if (rallied) {
+    return [rallied];
+  }
   const lines: string[] = [];
   // Command's Approach walks it to its caster; within 5 feet its turn ends.
   const drawn = approachTurn(campaign, turn, enemy, sheets, sheetsById);
@@ -2509,11 +2521,33 @@ function playSkippedEnemyNow(
   const attackerToken = map ? getTokenByRef(map.id, enemy.id) : null;
   const ordered = dominationOrderOf(enemy.conditions, enemy.conditionMeta as Record<string, Record<string, unknown>>);
   const forced = lash ?? (ordered && foes.some((foe) => foe.id === ordered) ? ordered : null);
+  // A hero its side has not found is not the server's to pick either (issue
+  // 1501, enemy-found.ts): the attack played here would be refused at the
+  // AI's table and land at a person's, so the rule is kept before the pick,
+  // whoever asked for the turn. One in its side's plain view is found here.
+  const aimable = forced
+    ? foes
+    : foes.flatMap((foe): Combatant[] => {
+        if (foe.kind !== "sheet") {
+          return [foe];
+        }
+        const settled = settleFinding(campaign, live, enemy, foe.sheet);
+        if (settled.note) {
+          lines.push(sightedLine(foe.name));
+        }
+        const fresh = settled.found ? getSheetById(foe.id) : null;
+        return fresh ? [{ ...foe, sheet: fresh }] : [];
+      });
+  // All of them hidden from it: it looks for them (enemy-search-turn.ts).
+  const searched = aimable.length ? null : searchTurn(campaign, turn, enemy, name);
+  if (searched) {
+    return [...lines, searched];
+  }
   const ranked = forced
     ? [forced]
     : rankEnemyTargets(
         attackerToken ? { x: attackerToken.x, y: attackerToken.y } : null,
-        foes.map((foe) => {
+        aimable.map((foe) => {
           const token = map ? getTokenByRef(map.id, foe.id) : null;
           const conditions = (foe.kind === "sheet" ? foe.sheet.conditions : foe.enemy.conditions).map((entry) => entry.toLowerCase());
           return {

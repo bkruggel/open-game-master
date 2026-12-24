@@ -1077,6 +1077,39 @@ const realmTables = {};
   }
 }
 
+// Issue 1590: a table with two towns on one map for the kingdoms scenario to
+// draw borders round, and a seated player to read them. One per viewport: the
+// scenario ends by reading an Azgaar map over the region.
+const KINGDOMS_TITLE = "Kingdoms Table";
+const kingdomTables = {};
+{
+  const { upsertCurrentLocation, insertKnownLocation, getLocationByName } = await import("../../src/lib/db/locations.ts");
+  const { regenerateOverworld, setOverworldAnchor } = await import("../../src/lib/db/overworld.ts");
+  for (const viewport of ["desktop", "phone"]) {
+    const table = campaigns.createCampaign(world.owner.id, {
+      title: `${KINGDOMS_TITLE} (${viewport})`,
+      description: "Two towns and a border between them.",
+      theme: "high-fantasy",
+      maxPlayers: 4,
+      startingLevel: 3,
+      difficulty: "normal",
+      gameSettings: { ttsEnabled: false },
+    });
+    const joined = campaigns.joinByInviteCode(player.id, campaigns.getCampaignById(table.id).inviteCode);
+    if ("error" in joined) {
+      throw new Error(`could not seat the player at ${KINGDOMS_TITLE}: ${joined.error}`);
+    }
+    campaigns.setCampaignStatus(table.id, "active");
+    sheets.createSheet(table.id, world.owner.id, 3, heroInput({ name: "Orla Fenn", class: "ranger", level: 3 }));
+    insertKnownLocation({ campaignId: table.id, name: "Redfort", layoutDescription: "A border keep.", realmId: "" });
+    upsertCurrentLocation({ campaignId: table.id, name: "Harrowgate", layoutDescription: "A market town.", connections: ["Redfort"], realmId: "" });
+    regenerateOverworld(table.id, { seed: 1590, realmId: "" });
+    setOverworldAnchor(table.id, getLocationByName(table.id, "Harrowgate").id, { x: 40, y: 34 });
+    setOverworldAnchor(table.id, getLocationByName(table.id, "Redfort").id, { x: 56, y: 34 });
+    kingdomTables[viewport] = table.id;
+  }
+}
+
 // A table of three whose third player is away (scenario lent-character,
 // issue 997): the lead's Ilse, the player's Kara, and Dunmore, whose own
 // player never signs in. The lead hands Dunmore to somebody for the night.
@@ -1410,6 +1443,8 @@ const gmTools = {};
     }
     const encounter = encounterRows.getActiveEncounter(table.id);
     gmTools[viewport] = { id: table.id, hero: hero.id, goblins: encounterRows.listEnemies(encounter.id).map((enemy) => enemy.id) };
+    // The first goblin's nerve has failed, for the GM to see and to steady.
+    encounterRows.setEnemyBroken(gmTools[viewport].goblins[0], true);
   }
 }
 
@@ -4782,6 +4817,48 @@ const codexTables = {};
   }
 }
 
+// The party stash (issue 1593): the lead's hero carries a stack, a wand and
+// coin, the shared pack and the common purse already hold something, and the
+// other player's hero is down, so their window is only to be looked at. One
+// per viewport, because the scenario moves things.
+const stashTables = {};
+{
+  const { updateParty } = await import("../../src/lib/db/party.ts");
+  for (const viewport of ["desktop", "phone"]) {
+    const table = campaigns.createCampaign(world.owner.id, {
+      title: `The Shared Wagon (${viewport})`,
+      description: "A party that keeps its rope in one place.",
+      theme: "high-fantasy",
+      maxPlayers: 4,
+      startingLevel: 3,
+      difficulty: "normal",
+      gameSettings: { ttsEnabled: false },
+    });
+    const seated = campaigns.joinByInviteCode(player.id, campaigns.getCampaignById(table.id).inviteCode);
+    if ("error" in seated) {
+      throw new Error(`could not seat the player at the stash table: ${seated.error}`);
+    }
+    campaigns.setCampaignStatus(table.id, "active");
+    const wren = sheets.createSheet(table.id, world.owner.id, 3, heroInput({
+      name: "Wren Ashby",
+      class: "ranger",
+      level: 3,
+      gold: 12,
+      equipment: [
+        { name: "Torch", qty: 10, weight: 1, tags: [] },
+        { name: "Wand of Magic Missiles", qty: 1, weight: 1, tags: [], charges: 3 },
+        { name: "Rope, hempen (50 feet)", qty: 2, weight: 10, tags: [] },
+        { name: "Tent, two-person", qty: 1, weight: 20, tags: [] },
+      ],
+    }));
+    const tamsin = sheets.createSheet(table.id, player.id, 3, heroInput({ name: "Tamsin Holt", class: "fighter", level: 3, gold: 3, equipment: [{ name: "Longsword", qty: 1, weight: 3, tags: ["weapon"] }] }));
+    sheets.patchSheet(tamsin.id, { currentHp: 0 });
+    updateParty(table.id, (party) => ({ ...party, copper: 4200, inventory: [{ name: "Potion of Healing", qty: 3, weight: 0.5, tags: [] }, { name: "Crowbar", qty: 1, weight: 5, tags: [] }] }));
+    messages.insertCampaignMessage({ campaignId: table.id, seq: campaigns.allocateSeq(table.id), authorType: "dm", speech: [], content: "The wagon creaks to a halt at the edge of the pines." });
+    stashTables[viewport] = { id: table.id, title: `The Shared Wagon (${viewport})`, wren: wren.id };
+  }
+}
+
 // A campaign a person runs that plays at a kitchen table or on Discord and
 // keeps its sessions here (the session-upload scenario): the owner holds the
 // GM seat, one player has a hero, and nothing has been played in the page,
@@ -6692,6 +6769,7 @@ const ids = {
   fromPlay,
   transcriptTables,
   codexTables,
+  stashTables,
   elsewhere,
   sharedIn,
   recapReady,
@@ -6834,6 +6912,8 @@ const ids = {
   pip: pip.id,
   // Issue 548's made-up world, one table per viewport.
   regionTables,
+  // Issue 1590's two towns, one table per viewport.
+  kingdomTables,
   // Issue 1352's three realms, one table per viewport.
   realmTables,
   // Issue 643's courting companion with a scene due, one per viewport.
@@ -6919,6 +6999,7 @@ const ids = {
     [quiet.id]: QUIET_TITLE,
     [marketTable.id]: MARKET_TITLE,
     ...Object.fromEntries(Object.entries(regionTables).map(([viewport, id]) => [id, `${REGION_TITLE} (${viewport})`])),
+    ...Object.fromEntries(Object.entries(kingdomTables).map(([viewport, id]) => [id, `${KINGDOMS_TITLE} (${viewport})`])),
     ...Object.fromEntries(Object.entries(realmTables).map(([viewport, table]) => [table.id, `${REALMS_TITLE} (${viewport})`])),
     ...Object.fromEntries(Object.entries(romancePace).map(([viewport, table]) => [table.id, `${ROMANCE_PACE_TITLE} (${viewport})`])),
     [prepared.id]: PREP_TITLE,

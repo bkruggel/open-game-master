@@ -17,11 +17,12 @@ import type { Campaign } from "@/lib/db/campaigns";
 import type { DmTurn } from "@/lib/db/dm-turns";
 import { getEncounter, getEnemy, listEnemies, setEnemyBroken, type Encounter, type EncounterEnemy } from "@/lib/db/encounters";
 import { normalizeCreatureType } from "@/lib/bestiary/creature-type";
-import { sideOf, standingOn } from "@/lib/dm/combatant";
+import { nerveBroken, sideOf, standingOn } from "@/lib/dm/combatant";
 import { immuneToCondition } from "@/lib/dm/damage-logic";
 import { rollEnemySave } from "@/lib/dm/forced-save";
 import { isDefeated } from "@/lib/dm/knockout";
 import { moraleReport, moraleTest, sideBroken, type MoraleCreature } from "@/lib/dm/morale-logic";
+import { rallyLeader } from "@/lib/dm/rally-logic";
 import { saveSaid } from "@/lib/roll-parts";
 import { serverEnv } from "@/lib/server-env";
 import { isConditionNamed } from "@/lib/srd/feature-names";
@@ -88,7 +89,12 @@ export function moraleAfterBlow(campaign: Campaign, turn: DmTurn, encounter: Enc
     }
     return [{ name: enemy.displayName, total: save.total, broke: !save.success }];
   });
-  return moraleReport(test, rolled, everyFoeBroken(encounter));
+  // Read again: the leader may be one of those who just rolled. One asleep
+  // calls nobody back, so it is not named.
+  const side = moraleSide(encounter).map(asCreature);
+  const leaderId = rallyLeader(side);
+  const rallier = side.find((creature) => creature.id === leaderId && !creature.asleep);
+  return moraleReport(test, rolled, everyFoeBroken(encounter), rallier?.name ?? null);
 }
 
 // Whether every enemy still standing against the party has broken. Not while
@@ -96,13 +102,6 @@ export function moraleAfterBlow(campaign: Campaign, turn: DmTurn, encounter: Enc
 // nerve the engine tests, and the GM was told to end a fight it was still in.
 export function everyFoeBroken(encounter: Encounter): boolean {
   return !standingOn(encounter.campaignId, encounter, "foe").some((foe) => foe.kind === "sheet") && sideBroken(moraleSide(encounter).map(asCreature));
-}
-
-// Whether a creature runs for its broken nerve. One a spell has since turned
-// to the party's side does as its new master bids: it was refused every
-// attack ordered of it, and ran from its own allies' enemies.
-export function nerveBroken(encounter: Pick<Encounter, "id" | "sides"> | null, enemy: EncounterEnemy): boolean {
-  return enemy.broken === true && Boolean(encounter) && sideOf(encounter!, "enemy", enemy.id, enemy) === "foe";
 }
 
 // The refusal of an attack, a spell or an ability by a creature whose nerve

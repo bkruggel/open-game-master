@@ -199,6 +199,11 @@ export const SERVER_FEATURES = {
   // shaken out of Sleep or Hypnotic Pattern. The Hand's Wake card and the
   // console's "Shake awake" ask for it; an older host refuses the action.
   shakeAwake: true,
+  // take_action's rally (issue 1501, step 3): an enemy spends its action to
+  // call the broken on its side back, and the server rolls their saves. The
+  // console's "Rally the broken" asks for it; an older host refuses the
+  // action.
+  enemyRally: true,
   // The Hand's Mount card (hand-mount-logic.ts): the "mount" action of a
   // basic card and the creature it names. An older host's actions route
   // refuses the message, so the card is not dealt there.
@@ -603,6 +608,10 @@ export const SERVER_FEATURES = {
   // POST /api/campaigns/[id]/battle-map/part. An older host refuses the brush
   // and the deeds and drops the list unread, so none of it is drawn there.
   movingParts: true,
+  // The party stash in the Party panel (issue #1593): POST
+  // /api/campaigns/[id]/party/stash. An older host answers it with a 404, and
+  // its shared pack loses a wand's charges, so the row is not drawn there.
+  partyStash: true,
   // The creators' tools: Adjust on an item or a spell (its data's `adjust`
   // and `adjustBase`, which an older host's save drops unread, so the picks
   // could not be taken off again), an entry's earlier versions
@@ -770,6 +779,20 @@ export const SERVER_FEATURES = {
   // and `forge_interview` tools of /world/ai. An older host answers them
   // with a 400, so the forge shows only its notes box there.
   forgeInterview: true,
+  // Kingdoms on the region map (src/lib/overworld/kingdoms.ts, issue 1590):
+  // `kingdom`, `dropKingdom`, `kingdomStrokes` and `kingdomGrid` on the
+  // overworld route. An older host drops them unread, so the tool is not
+  // offered there.
+  kingdoms: true,
+  // A long text read a part at a time, and notes on entries the world has
+  // (src/lib/worldforge/forge-reading.ts): `reading` on the forge's tools and
+  // `notes` on its apply. An older host drops both, so the page sends it one
+  // text of at most 20,000 characters, as it always did.
+  forgeReading: true,
+  // The campaign as data in the story export ("json" on /export and
+  // /export/jobs, src/lib/export/campaign-data.ts). An older host refuses the
+  // format, so the dialog leaves it out there.
+  campaignData: true,
 } as const;
 export type ServerFeatures = { [K in keyof typeof SERVER_FEATURES]: boolean };
 

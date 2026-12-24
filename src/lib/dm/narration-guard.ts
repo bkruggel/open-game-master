@@ -18,7 +18,7 @@ import {
   type ResolvedOutcomes,
 } from "@/lib/dm/engine-boundary";
 import { claimKindsFor, englishOwnTurn, withoutSentences, type ClaimKind, type NarrationClaim, type PartRead, type RitualReadingHint } from "@/lib/dm/claims-logic";
-import { hasQuotedLine, type SpokenLine } from "@/lib/dm/speech";
+import { hasQuotedLine, spokenClaim, type SpokenLine } from "@/lib/dm/speech";
 import { castInWords } from "@/lib/dm/cast-words-logic";
 import { contentName } from "@/lib/content/names";
 import { localeOfTableLanguage } from "@/lib/i18n/locale";
@@ -145,7 +145,7 @@ async function readNarration(
       claims.filter((claim) => kinds.includes(claim.kind) && claim.kind !== "deed"),
       outcomes,
     ),
-    lines: claims.flatMap((claim) => (claim.kind === "speaker" ? [{ line: claim.line, speaker: claim.speaker }] : [])),
+    lines: claims.flatMap((claim) => (claim.kind === "speaker" ? [spokenClaim(claim)] : [])),
     keptQuotes: waiting ? claims.flatMap((claim) => (claim.kind === "turn_over" ? [claim.quote] : [])) : [],
     // A deed is no contradiction: the turn notes the ones nothing recorded
     // (src/lib/dm/deed-claims.ts).
@@ -235,7 +235,7 @@ export async function enforceEngineBoundary(
   // What each kept reply was read for, by its persisted text.
   partReads: ReadonlyMap<string, PartRead>,
   // The tools the turn's calls were sent, kept in the rewrite's prompt so a
-  // local narrator's cache holds (src/lib/dm/turn.ts proseOnlyTools).
+  // local narrator's cache holds (src/lib/dm/turn-context.ts proseOnlyTools).
   tools: readonly unknown[] = [],
   // The cards from the Hand no call carried out, which go back to their
   // players (issue 570, intent-logic.ts returnedCardNote): the story must not
