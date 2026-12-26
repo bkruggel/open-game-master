@@ -15835,7 +15835,8 @@
     "fatigue {level}": "yorgunluk {level}",
     "strife {level}": "buhran {level}",
     "rattled (no reactions)": "sarsılmış (tepki yok)",
-    "doomed (to die)": "lanetli yazgılı (ölecek)"
+    "doomed (to die)": "lanetli yazgılı (ölecek)",
+    "Lore entry not found.": "Lore entry not found."
   },
   "contexts": {
     "Surface": {

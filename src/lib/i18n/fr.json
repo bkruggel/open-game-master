@@ -15835,7 +15835,8 @@
     "fatigue {level}": "fatigue {level}",
     "strife {level}": "tourment {level}",
     "rattled (no reactions)": "déstabilisé (aucune réaction)",
-    "doomed (to die)": "condamné (à mourir)"
+    "doomed (to die)": "condamné (à mourir)",
+    "Lore entry not found.": "Entrée de savoir introuvable."
   },
   "contexts": {
     "Surface": {

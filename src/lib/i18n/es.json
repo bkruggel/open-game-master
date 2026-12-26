@@ -15835,7 +15835,8 @@
     "fatigue {level}": "fatiga {level}",
     "strife {level}": "aflicción {level}",
     "rattled (no reactions)": "alterado (sin reacciones)",
-    "doomed (to die)": "condenado (a morir)"
+    "doomed (to die)": "condenado (a morir)",
+    "Lore entry not found.": "Lore entry not found."
   },
   "contexts": {
     "Surface": {

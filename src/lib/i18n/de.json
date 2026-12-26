@@ -15835,7 +15835,8 @@
     "fatigue {level}": "Ermüdung {level}",
     "strife {level}": "Zerrüttung {level}",
     "rattled (no reactions)": "aus der Fassung (keine Reaktionen)",
-    "doomed (to die)": "dem Untergang geweiht (wird sterben)"
+    "doomed (to die)": "dem Untergang geweiht (wird sterben)",
+    "Lore entry not found.": "Lore entry not found."
   },
   "contexts": {
     "Transcript": {

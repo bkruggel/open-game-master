@@ -23789,7 +23789,8 @@
     "fatigue {level}": "усталость {level}",
     "strife {level}": "смятение {level}",
     "rattled (no reactions)": "выбит из колеи (без реакций)",
-    "doomed (to die)": "обречён (на смерть)"
+    "doomed (to die)": "обречён (на смерть)",
+    "Lore entry not found.": "Lore entry not found."
   },
   "contexts": {
     "Home": {

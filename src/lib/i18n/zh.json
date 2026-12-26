@@ -15835,7 +15835,8 @@
     "fatigue {level}": "疲劳 {level}",
     "strife {level}": "心劫 {level}",
     "rattled (no reactions)": "慌乱（无反应）",
-    "doomed (to die)": "厄运（将死）"
+    "doomed (to die)": "厄运（将死）",
+    "Lore entry not found.": "Lore entry not found."
   },
   "contexts": {
     "Surface": {
