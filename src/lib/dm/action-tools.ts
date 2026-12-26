@@ -52,6 +52,8 @@ import { badArguments, toolError, type ToolError, type ToolResult } from "@/lib/
 import { hasDestination, planActionWalk, walkActionPlan, type ActionWalk } from "@/lib/dm/action-walk";
 import { fittedText } from "@/lib/dm/fitted-text";
 import { shakeAwake } from "@/lib/dm/shake-awake";
+import { conditionBlocksDash } from "@/lib/srd/condition-effect-queries";
+import { hitDiceLeft } from "@/lib/srd/hit-dice-left";
 
 // The rest of a 5e turn: the actions that are not attacks or spells, plus
 // reactions. Dodge, Dash, Disengage, Hide, Help, Grapple, and Shove all had
@@ -534,6 +536,10 @@ export function handleTakeAction(
       if (inFight && slowedSpeed(sheet) === 0) {
         return { error: `${sheet.name}'s speed is 0, so a Dash goes nowhere. Nothing was spent.`, refused: "rules" };
       }
+      const worn = conditionBlocksDash(sheet.conditions);
+      if (worn) {
+        return { error: `${sheet.name} is at ${worn} and cannot Dash. Nothing was spent.`, refused: "rules" };
+      }
       // Each Dash adds the speed again, so a second one (Cunning Action,
       // Action Surge) is never a spend that buys nothing.
       spend(price.budget ? { dashed: true, dashes: dashCount(price.budget) + 1 } : { dashed: true });
@@ -670,8 +676,7 @@ function dwarvenFortitude(campaign: Campaign, turn: DmTurn, sheet: CharacterShee
   if (!holdsFeat(sheet, "Dwarven Fortitude") || sheet.currentHp <= 0 || sheet.currentHp >= sheet.maxHp) {
     return null;
   }
-  const left = (sheet.hitDice?.total ?? 0) - (sheet.hitDice?.spent ?? 0);
-  if (left <= 0) {
+  if (!sheet.hitDice || hitDiceLeft(sheet) < 1) {
     return null;
   }
   const out = spendHitDice({ campaign, turnId: turn.id, sheetId: sheet.id, requested: 1, songDie: null, reason: "Dwarven Fortitude", requestedBy: "dm" });

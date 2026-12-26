@@ -12,7 +12,8 @@ import { coalesceRefresh } from "@/app/campaigns/[campaignId]/coalesce";
 import { createStreamNotice, createStreamWatchdog } from "@/app/campaigns/[campaignId]/streamWatchdog";
 import {
   appendDmDraft,
-  clearDmDraft,
+  announcePassageRedraw,
+  landDmDraft,
   replaceDmDraft,
   setDmDraftSeq,
   resetLiveStores,
@@ -26,6 +27,7 @@ import type { Campaign } from "@/lib/db/campaigns";
 import type { Chapter } from "@/lib/db/chapters";
 import type { CharacterEvent } from "@/lib/db/character-events";
 import type { ClockTurn } from "@/lib/db/clock-moves";
+import type { CampaignClock } from "@/lib/dm/calendar";
 import type { TurnChangeView } from "@/lib/db/turn-changes";
 import { changesWindow } from "@/lib/sheet-audit-logic";
 import type { PublicEncounter } from "@/lib/db/encounter-view";
@@ -617,7 +619,8 @@ function upsertBy<T>(list: T[], item: T, key: (entry: T) => string): T[] {
 
 // A message sent again for something other than its words (a picture landed,
 // a card was given back) keeps the translation this seat holds; one whose
-// words changed waits for its own.
+// words changed waits for its own. What it hears of a line in another
+// language is on every message it is sent (src/lib/table-delivery.ts).
 function withHeldTranslation(updated: CampaignMessage, held: CampaignMessage): CampaignMessage {
   const translation: MessageTranslation | undefined = updated.translation ?? (updated.content === held.content ? held.translation : undefined);
   return translation ? { ...updated, translation } : updated;
@@ -1185,6 +1188,12 @@ export function campaignReducer(state: CampaignState, action: Action): CampaignS
         // log offers the turn's revert while its time is out (issue #622).
         case "clock_changed": {
           const move = payload.move as ClockTurn | null | undefined;
+          // The header reads the time off the campaign (issue 1607), so it
+          // follows the clock without another snapshot.
+          const clock = payload.clock as CampaignClock | null | undefined;
+          if (state.campaign && clock?.calendar && typeof clock.instant === "number") {
+            next.campaign = { ...state.campaign, clock };
+          }
           if (move?.turnId) {
             next.clockTurns = upsertBy(state.clockTurns.slice(-50), move, (entry) => entry.turnId);
           }
@@ -2033,7 +2042,7 @@ export function useCampaignStream(campaignId: string, options: { tableView?: boo
           // The two values that tick fastest go to the live store, read by
           // the draft bubble and the voice dock alone (liveStore.ts).
           if (eventType === "dm_delta") {
-            appendDmDraft(String(payload.text ?? ""));
+            appendDmDraft(String(payload.text ?? ""), payload.lines, payload.rolls);
           } else if (eventType === "dm_draft_reset") {
             replaceDmDraft(String(payload.text ?? ""));
           } else if (eventType === "dm_draft_seq") {
@@ -2041,7 +2050,9 @@ export function useCampaignStream(campaignId: string, options: { tableView?: boo
           } else if (eventType === "voice_speaking") {
             setVoiceSpeaking({ userId: String(payload.userId ?? ""), at: Date.now() });
           } else if (eventType === "message_added" && endsDmTurn(payload.message as CampaignMessage)) {
-            clearDmDraft();
+            landDmDraft((payload.message as CampaignMessage).id);
+          } else if (eventType === "message_updated" || eventType === "message_translated") {
+            announcePassageRedraw();
           }
           dispatch({ type: "event", eventType, seq, payload });
           // A control outside this state that follows the GM's turns (the

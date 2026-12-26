@@ -12172,6 +12172,8 @@
     "Twelve months": "Doce meses",
     "Just count the days": "Solo contar los días",
     "Day {day}, year {year}{suffix} ({time})": "Día {day}, año {year}{suffix} ({time})",
+    "Day {day}, {time}": "Día {day}, {time}",
+    "{month} {day}, {time}": "{day} de {month}, {time}",
     "{month} {day}, year {year}{suffix} ({time})": "{day} de {month}, año {year}{suffix} ({time})",
     "{weekday}, {date}": "{weekday}, {date}",
     "the day of {name}": "el día de {name}",
@@ -12531,6 +12533,9 @@
     "Full on this device: the board's weather and auras, and the page's own movement.": "Completo en este dispositivo: el clima y las auras del tablero, y el movimiento propio de la página.",
     "Everything moves: the board's weather and auras, and the page's own movement.": "Todo se mueve: el clima y las auras del tablero, y el movimiento propio de la página.",
     "Titles and the story use the plain letters of the rest of the app.": "Los títulos y la historia usan las letras sencillas del resto de la aplicación.",
+    "Dialogue in the story": "Diálogos en la historia",
+    "The GM's story reads as plain prose, with its quotation marks and no faces beside it.": "La historia del GM se lee como prosa simple, con sus comillas y sin rostros al lado.",
+    "What somebody says in the GM's story gets their face and name beside it.": "Lo que alguien dice en la historia del GM lleva su rostro y su nombre al lado.",
     "Engraved capitals for titles and a book face for the story. Plain uses simpler letters everywhere.": "Mayúsculas grabadas para los títulos y una letra de libro para la historia. Sencilla usa letras más simples en todas partes.",
     "Undead": "Muerto viviente",
     "Immune to poison, sees in the dark, and can get back up at 1 hit point.": "Inmune al veneno, ve en la oscuridad y puede volver a levantarse con 1 punto de golpe.",
@@ -15457,6 +15462,19 @@
     "How to tell the forge about the world": "Cómo hablarle a la forja del mundo",
     "Paste notes": "Pegar notas",
     "Be interviewed": "Ser entrevistado",
+    "How the interviewer asks": "Cómo pregunta el entrevistador",
+    "Interviewer": "Entrevistador",
+    "Asks plainly": "Pregunta sin rodeos",
+    "Critic": "Crítico",
+    "Looks for the weak point in what you say": "Busca el punto débil de lo que dices",
+    "Enthusiast": "Entusiasta",
+    "Builds on your ideas and never finds fault": "Desarrolla tus ideas y nunca les pone pegas",
+    "Asks how it works: causes, costs and limits": "Pregunta cómo funciona: causas, costes y límites",
+    "Dramatist": "Dramaturgo",
+    "Asks what people want and feel": "Pregunta qué quiere y qué siente la gente",
+    "Asks the way you describe": "Pregunta como tú lo describas",
+    "Changes how you are asked, never what is forged.": "Cambia cómo se te pregunta, nunca lo que se forja.",
+    "A suspicious old sailor who only cares about ships and weather, say": "Por ejemplo, un viejo marinero desconfiado al que solo le importan los barcos y el tiempo",
     "No notes yet? The forge asks you about the world one question at a time. When you have said enough, it lists what deserves an entry and you choose what to keep.": "¿Aún no tienes notas? La forja te pregunta sobre el mundo, una pregunta cada vez. Cuando hayas dicho bastante, enumera lo que merece una entrada y tú eliges qué conservar.",
     "Dies before being born": "Muere antes de nacer",
     "In an event outside their life": "En un suceso fuera de su vida",
@@ -15765,6 +15783,59 @@
     "Keep the note on {name}": "Conservar la nota sobre {name}",
     "Goes to its hidden truth": "Va a su verdad oculta",
     "The note on {name}": "La nota sobre {name}",
+    "A language's name cannot hold a comma, a semicolon or a colon: a stat block lists its languages with them.": "El nombre de un idioma no puede llevar coma, punto y coma ni dos puntos: un bloque de estadísticas separa con ellos sus idiomas.",
+    "A language's name keeps {maximum} letters at most, and this one has {length}.": "El nombre de un idioma admite {maximum} letras como máximo, y este tiene {length}.",
+    "How it sounds": "Cómo suena",
+    "Languages of your own world: offered wherever a language is picked, and told to the GM in a line when one comes up at the table.": "Idiomas de tu propio mundo: se ofrecen dondequiera que se elige un idioma, y se le indican al GM en una línea cuando uno aparece en la mesa.",
+    "New language": "Nuevo idioma",
+    "Optional. A few words the GM can voice it with. The GM reads this only when the language comes up.": "Opcional. Unas palabras con las que el GM pueda darle voz. El GM solo lo lee cuando el idioma aparece.",
+    "River traders, ferry folk": "Mercaderes del río, barqueros",
+    "Shown beside the name where a language is picked.": "Se muestra junto al nombre donde se elige un idioma.",
+    "Soft and rolling: \"sela\" (water), \"oru\" (friend)": "Suave y cadencioso: «sela» (agua), «oru» (amigo)",
+    "The language": "El idioma",
+    "Who speaks it": "Quién lo habla",
+    "language": "idioma",
+    "spoken by {speakers}": "lo hablan: {speakers}",
+    "wherever a character or a creature takes a language": "dondequiera que un personaje o una criatura reciba un idioma",
+    "{name} is a published language, and it is offered everywhere already. Give yours a name of its own.": "{name} es un idioma publicado y ya se ofrece en todas partes. Dale al tuyo un nombre propio.",
+    "Written in {language}": "Escrito en {language}",
+    "Written in an unknown language": "Escrito en un idioma desconocido",
+    "Only someone who reads it knows what it says.": "Solo quien lo lee sabe lo que dice.",
+    "Write in a language": "Escribir en un idioma",
+    "Select the words first. Only players whose hero reads the language see them.": "Selecciona primero las palabras. Solo las ven los jugadores cuyo héroe lee el idioma.",
+    "Dictionary": "Diccionario",
+    "Open the dictionary": "Abrir el diccionario",
+    "Look it up in the dictionary": "Buscar en el diccionario",
+    "Pronunciation and grammar": "Pronunciación y gramática",
+    "Search the dictionary": "Buscar en el diccionario",
+    "A word, or what it means": "Una palabra o su significado",
+    "No word like that is in it.": "No contiene ninguna palabra así.",
+    "The first {shown} of {count}. Search for the rest.": "Los primeros {shown} de {count}. Busca para ver el resto.",
+    "No hero of yours reads this language now.": "Ninguno de tus héroes lee ahora este idioma.",
+    "As it is written": "Tal como está escrito",
+    "No meaning yet: {lines}": "Aún sin significado: {lines}",
+    "Optional. One word to a line: the word, what it means, how it is said. Pages written in the language are put into it from this list, and players whose hero knows the language can look words up. An AI GM never reads it.": "Opcional. Una palabra por línea: la palabra, qué significa y cómo se dice. Las páginas escritas en el idioma se componen con esta lista, y los jugadores cuyo héroe lo conoce pueden buscar palabras. Un DJ con IA nunca la lee.",
+    "The first syllable is always the strong one. The verb comes last.": "La primera sílaba es siempre la fuerte. El verbo va al final.",
+    "Optional. Shown above the dictionary.": "Opcional. Se muestra encima del diccionario.",
+    "The dictionary runs to {count} characters, and a language keeps {maximum} at most. Shorten it.": "El diccionario tiene {count} caracteres y un idioma guarda {maximum} como máximo. Acórtalo.",
+    "The notes on speaking it run to {count} characters, and a language keeps {maximum} at most. Shorten them.": "Las notas sobre cómo hablarlo tienen {count} caracteres y un idioma guarda {maximum} como máximo. Acórtalas.",
+    "sela = water, river (SEH-lah)\noru = friend (OH-roo)": "sela = agua, río (SEH-lah)\noru = amigo (OH-roo)",
+    "Level Up add-on": "Complemento Level Up",
+    "Adds Level Up's fatigue and strife, two tracks of seven levels beside exhaustion, with rattled and doomed, and the creatures and items that use them.": "Añade la fatiga y la aflicción de Level Up, dos escalas de siete niveles junto al cansancio, además de alterado y condenado, y las criaturas y objetos que los usan.",
+    "Also in the campaigns I make next": "También en mis próximas campañas",
+    "Switch the Level Up add-on off?": "¿Desactivar el complemento Level Up?",
+    "Switch it off": "Desactivar",
+    "These stop applying now: {list}.": "Esto deja de aplicarse ahora: {list}.",
+    "Fatigue, strife, rattled and doomed stop applying and no longer show on any sheet. Level Up's own creatures and items are not offered any more. Nothing is deleted: switch it on again and every level is back as it was.": "La fatiga, la aflicción, alterado y condenado dejan de aplicarse y ya no aparecen en ninguna hoja. Las criaturas y objetos propios de Level Up dejan de ofrecerse. No se borra nada: actívalo de nuevo y cada nivel vuelve a estar como estaba.",
+    "Your defaults could not be saved.": "No se pudieron guardar tus valores predeterminados.",
+    "{name} is worn down by strife: an action or a bonus action this turn, not both, and the {other} is already spent. {what} does not happen.": "La aflicción pesa sobre {name}: una acción o una acción adicional este turno, no ambas, y la {other} ya está gastada. {what} no ocurre.",
+    "Strife this deep leaves {name} only cantrips.": "Una aflicción tan profunda solo le deja trucos a {name}.",
+    "You are too fatigued to Dash.": "Tienes demasiada fatiga para Correr.",
+    "{name} is too fatigued to Dash.": "{name} tiene demasiada fatiga para Correr.",
+    "fatigue {level}": "fatiga {level}",
+    "strife {level}": "aflicción {level}",
+    "rattled (no reactions)": "alterado (sin reacciones)",
+    "doomed (to die)": "condenado (a morir)",
     "Lore entry not found.": "Lore entry not found."
   },
   "contexts": {
@@ -16755,37 +16826,37 @@
       "world.type": "Culture"
     },
     "autumn": {
-      "calendar.season": "autumn"
+      "calendar.season": "otoño"
     },
     "summer": {
-      "calendar.season": "summer"
+      "calendar.season": "verano"
     },
     "spring": {
-      "calendar.season": "spring"
+      "calendar.season": "primavera"
     },
     "winter": {
-      "calendar.season": "winter"
+      "calendar.season": "invierno"
     },
     "night": {
-      "calendar.dayPart": "night"
+      "calendar.dayPart": "noche"
     },
     "evening": {
-      "calendar.dayPart": "evening"
+      "calendar.dayPart": "atardecer"
     },
     "afternoon": {
-      "calendar.dayPart": "afternoon"
+      "calendar.dayPart": "tarde"
     },
     "midday": {
-      "calendar.dayPart": "midday"
+      "calendar.dayPart": "mediodía"
     },
     "morning": {
-      "calendar.dayPart": "morning"
+      "calendar.dayPart": "mañana"
     },
     "before dawn": {
-      "calendar.dayPart": "before dawn"
+      "calendar.dayPart": "antes del amanecer"
     },
     "deep night": {
-      "calendar.dayPart": "deep night"
+      "calendar.dayPart": "noche cerrada"
     },
     "Month": {
       "calendar.add": "Month"
@@ -17653,6 +17724,12 @@
     },
     "Book": {
       "display.lettering.book": "Libro"
+    },
+    "Speaker cards": {
+      "display.dialogue.cards": "Tarjetas de diálogo"
+    },
+    "As written": {
+      "display.dialogue.prose": "Tal como está escrito"
     },
     "Plain": {
       "display.lettering.plain": "Sencilla"
@@ -19756,6 +19833,10 @@
     "{count} kingdom came with it.\u0000{count} kingdoms came with it.": [
       "Con él llegó {count} estado.",
       "Con él llegaron {count} estados."
+    ],
+    "{count} word\u0000{count} words": [
+      "{count} palabra",
+      "{count} palabras"
     ]
   }
 }

@@ -496,6 +496,20 @@ export const SERVER_FEATURES = {
   // on. An older host drops the fields unread on save and has no route, so
   // the editors and the sheet offer them only here.
   evolvingItems: true,
+  // Languages made in the workshop (issue #1609): the "language" entry kind
+  // and GET /api/content/languages. An older host refuses the kind and has no
+  // such list, so the shelf and the pickers offer them only here.
+  customLanguages: true,
+  // A lore passage written in a language (":::language Elvish", issue
+  // #1609): the players whose hero does not read it are never sent it. An
+  // older host sends the words to everybody, so the editor offers the fence
+  // only here.
+  sealedWriting: true,
+  // A language's dictionary and the notes on speaking it (issue #1609): two
+  // fields of the "language" entry and GET /api/campaigns/<id>/languages. An
+  // older host drops the fields and has no such route, so the form shows them
+  // and a page asks for them only here.
+  languageDictionary: true,
   // The light on the viewer's own square in the board view
   // (`PlayerMapView.self.bright`, src/lib/battlemap/view-tactics.ts): the Hand
   // shuts a card that works only in dim light or darkness (Shadow Step, Cloak
@@ -779,6 +793,10 @@ export const SERVER_FEATURES = {
   // and `forge_interview` tools of /world/ai. An older host answers them
   // with a 400, so the forge shows only its notes box there.
   forgeInterview: true,
+  // How the interviewer asks (INTERVIEW_STYLES): `style` and `custom` on the
+  // `interview` tool. An older host drops both and asks plainly, so the
+  // picker is left out there.
+  interviewStyles: true,
   // Kingdoms on the region map (src/lib/overworld/kingdoms.ts, issue 1590):
   // `kingdom`, `dropKingdom`, `kingdomStrokes` and `kingdomGrid` on the
   // overworld route. An older host drops them unread, so the tool is not
