@@ -1,6 +1,7 @@
 import { parseFightSetup, portableSetup } from "@/lib/workshop/fight-setup-logic";
 import { loreStanding } from "@/lib/db/world-publication";
 import { normalizeFactionKind, normalizeRanks, normalizeValues } from "@/lib/dm/faction-ranks-logic";
+import { normalizeReach } from "@/lib/dm/faction-logic";
 import { storyForBundle } from "@/lib/db/workshop-bundle-story";
 import { privateSourceOf, privateSourceOfEntries } from "@/lib/db/private-sources";
 import { privateMarkOf } from "@/lib/provenance/provenance-logic";
@@ -17,6 +18,7 @@ import { bundleRefOf, type OriginKind } from "@/lib/db/content-origins";
 import { getCommonWorkshop } from "@/lib/db/workshop-common";
 import { worldForBundle } from "@/lib/db/world-forge-bundle";
 import { getWorldDoc, hasWorldDoc } from "@/lib/db/world-forge";
+import { companyOf } from "@/lib/worldforge/company";
 import type { Binding } from "@/lib/worldforge/model";
 import { normalizeStock } from "@/lib/db/shops";
 import { clampMarkup } from "@/lib/dm/shop-logic";
@@ -41,7 +43,7 @@ import { isWorkshop, normalizeTargetParty } from "@/lib/workshop/kind";
 import { portableEntryData, portableSheet, portableStatBlock, shelfForBundle, type ShelfReport } from "@/lib/db/workshop-bundle-shelf";
 import { exportMapAddonView } from "@/lib/db/map-addon-view-bundle";
 import { travellingEntryData } from "@/lib/db/species-picture-travel";
-import { portableLabels, portableRoster, stringsIn } from "@/lib/db/workshop-bundle-refs";
+import { portableExtras, portableLabels, portableRoster, stringsIn } from "@/lib/db/workshop-bundle-refs";
 import { realmsForBundle, regionForBundle } from "@/lib/db/workshop-bundle-realms";
 import { themesForBundle } from "@/lib/db/workshop-bundle-themes";
 import { priorityFromColumn } from "@/lib/dm/lore-keys-logic";
@@ -209,7 +211,7 @@ export const BUNDLE_COLUMNS: Record<string, { carried: string[]; left: Record<st
     },
   },
   factions: {
-    carried: ["name", "blurb", "goal", "attitude_to_party", "power", "tags_json", "portrait_path", "realm_ids_json", "kind", "ranks_json", "values_json", "hidden"],
+    carried: ["name", "blurb", "goal", "attitude_to_party", "power", "tags_json", "portrait_path", "realm_ids_json", "kind", "ranks_json", "values_json", "hidden", "reach"],
     left: { ...IDENTITY },
   },
   campaign_themes: {
@@ -357,14 +359,15 @@ export function exportWorkshopBundle(
     workshopId,
   );
   const factionRows = allRows(
-    `SELECT id, name, blurb, goal, attitude_to_party, power, tags_json, portrait_path, realm_ids_json, kind, ranks_json, values_json, hidden FROM factions WHERE campaign_id = ?`,
+    `SELECT id, name, blurb, goal, attitude_to_party, power, tags_json, portrait_path, realm_ids_json, kind, ranks_json, values_json, hidden, reach FROM factions WHERE campaign_id = ?`,
     workshopId,
   ).sort(rowsByName);
   const ownIds = (rows: Array<Row & { home?: string }>) => rows.map((row) => (row.home === undefined || row.home === workshopId ? str(row.id) : ""));
 
   // What the World entries link to travels with them (src/lib/worldforge/model.ts Binding).
   const worldDoc = hasWorldDoc(workshopId) ? getWorldDoc(workshopId) : null;
-  const bound = worldDoc ? Object.values(worldDoc.entries).flatMap((entry) => entry.bindings) : [];
+  // A usual company's creatures are used as a linked stat block is.
+  const bound = worldDoc ? Object.values(worldDoc.entries).flatMap((entry): Binding[] => [...entry.bindings, ...companyOf(entry).map((row) => ({ kind: "monster" as const, ref: row.ref }))]) : [];
   const boundHomebrew = (kind: Binding["kind"]) =>
     bound.filter((binding) => binding.kind === kind && binding.ref.startsWith("homebrew:") && !binding.ref.startsWith("homebrew:@")).map((binding) => binding.ref.slice("homebrew:".length));
   const tableRows = allRows(`SELECT id, name, entries_json, no_replacement FROM roll_tables WHERE campaign_id = ?`, workshopId).sort(rowsByName);
@@ -410,7 +413,7 @@ export function exportWorkshopBundle(
       ...mapRows.map((row) => str(row.notes)),
       ...allRows(`SELECT notes FROM overworld_maps WHERE campaign_id = ?`, workshopId).map((row) => str(row.notes)),
       getHouseRulesText(workshopId),
-      ...(worldDoc ? Object.values(worldDoc.entries).map((entry) => stringsIn({ ...entry, bindings: [] }).join("\n")) : []),
+      ...(worldDoc ? Object.values(worldDoc.entries).map((entry) => stringsIn({ ...entry, bindings: [], company: [] }).join("\n")) : []),
     ],
   });
   const shelfById = new Map(listHomebrew(campaign.ownerUserId).map((entry) => [entry.id, entry]));
@@ -494,6 +497,7 @@ export function exportWorkshopBundle(
       ranks: normalizeRanks(parseJson<unknown>(str(row.ranks_json, "[]"), [])),
       values: normalizeValues(parseJson<unknown>(str(row.values_json, "{}"), {})),
       hidden: Boolean(row.hidden),
+      reach: normalizeReach(row.reach),
     })),
     encounters: encounterRows.map((row) => {
       const map = parseJson<Record<string, unknown>>(str(row.map_json, "{}"), {});
@@ -514,7 +518,7 @@ export function exportWorkshopBundle(
           width: number(map.width),
           height: number(map.height),
         },
-        extras: parseJson<Record<string, unknown>>(str(row.extras_json, "{}"), {}),
+        extras: portableExtras(parseJson<Record<string, unknown>>(str(row.extras_json, "{}"), {}), { faction: indexOf(factionRows), lore: indexOf(loreRows) }),
         // The moment a test of it was saved to start from (issue 685): a
         // scenario travels with the fight it opens, without the author's
         // library characters' ids and names (portableSetup).
@@ -655,11 +659,12 @@ export function exportWorkshopBundle(
   // home realm's as `overworld`, every other realm's on its own entry, and
   // the crossings between them (src/lib/db/workshop-bundle-realms.ts).
   const image = (relPath: unknown) => loadImage(relPath, budget);
+  const factionIndex = indexOf(factionRows);
   const [region] = allRows(`SELECT * FROM overworld_maps WHERE campaign_id = ?`, workshopId);
   if (region) {
-    bundle.overworld = regionForBundle(region, locationIndex, image);
+    bundle.overworld = regionForBundle(region, locationIndex, image, factionIndex);
   }
-  Object.assign(bundle, realmsForBundle(workshopId, locationIndex, image));
+  Object.assign(bundle, realmsForBundle(workshopId, locationIndex, image, factionIndex));
 
   // The board last, because its arrows have to become indexes into the
   // array that is being built, and that array has to exist first.
@@ -695,7 +700,6 @@ export function exportWorkshopBundle(
     };
   });
   // The clues and clocks after the board, since they point into it.
-  const factionIndex = indexOf(factionRows);
   // A clue on a secret a card uses names both: the card is what a server
   // from before the link finds it by.
   const cardOfSecret = new Map(bundle.storyboard.flatMap((beat, index): Array<[string, number]> => (beat.links.secret ? [[beat.links.secret, index]] : [])));

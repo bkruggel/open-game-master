@@ -5,6 +5,7 @@
 // parked rolls in between. Nothing here decides a rule: a rule lives in the
 // stages, so it reaches both dice paths or neither.
 
+import { TURNS_OVER } from "@/lib/dm/turn-call-logic";
 import { swingFacts } from "@/lib/dm/mt-mr-offers";
 import { getCampaignById } from "@/lib/db/campaigns";
 import { createPendingRoll, dicePreferencesOf, getDmTurn, publicPendingRoll, type PendingAttack, type PendingRoll } from "@/lib/db/dm-turns";
@@ -251,9 +252,12 @@ export function resolvePendingPcDamage(pending: PendingRoll, roll: StoredRoll): 
     return `${stored.attacker}'s target is no longer in the fight; the damage was NOT applied. Narrate around it.`;
   }
   const { scene, record } = found;
-  const toHit = record.toHitRollId ? (getRoll(record.toHitRollId)?.breakdown ?? null) : null;
+  const attackRoll = record.toHitRollId ? getRoll(record.toHitRollId) : null;
+  const toHit = attackRoll?.breakdown ?? null;
   const notes: string[] = [];
-  const out = landSwingBlow(scene, record, ask, roll, toHit, pending.visibility, notes);
+  // A public damage card cannot disclose the identity behind a private d20.
+  const visibleRecord = attackRoll?.visibility === "public" ? record : { ...record, fxSpell: undefined };
+  const out = landSwingBlow(scene, visibleRecord, ask, roll, toHit, pending.visibility, notes);
   if ("error" in out && typeof out.warning !== "string") {
     return null;
   }
@@ -279,7 +283,7 @@ function blowSentences(scene: SwingScene, ask: DamageAsk, out: Record<string, un
       : `The server already applied this ${dealt} damage${byType} to ${scene.enemy.displayName} (now ${now}).`,
   ];
   if (out.encounterOver) {
-    parts.push(`The encounter ended: ${String(out.outcome)}. XP was awarded automatically.`);
+    parts.push(`The encounter ended: ${String(out.outcome)}. XP was awarded automatically. ${TURNS_OVER}`);
   }
   parts.push(...notes.map((note) => `${note}.`), ...outcomeLines(out), ...sideLines(out));
   parts.push(`Do NOT call apply_damage for this ${ask.half ? "miss" : "hit"}; narrate from this state, in words: no hit points and no damage figure.`);

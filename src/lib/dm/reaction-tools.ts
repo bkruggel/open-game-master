@@ -41,7 +41,7 @@ import type { CharacterSheet } from "@/lib/schemas/sheet";
 import { spellEngineName, spellFactsFor } from "@/lib/content";
 import { addSheetCondition } from "@/lib/dm/action-common";
 import { tilesBetween } from "@/lib/dm/attack-spatial";
-import { reactionRefusal } from "@/lib/dm/reaction-gate";
+import { lostToFormRefusal, reactionRefusal } from "@/lib/dm/reaction-gate";
 import { devotedGuard } from "@/lib/dm/devoted-guard";
 import { petReaction, summonReaction } from "@/lib/dm/summon-reactions";
 import { hawkReaction } from "@/lib/dm/spirit-totem-hawk";
@@ -69,6 +69,7 @@ import { applyDmMutation } from "@/lib/dm/mutations";
 import { handleTeleportToken, teleportSquareRefusal } from "@/lib/dm/map-tools";
 import { getBattleMapForEncounter, getTokenByRef } from "@/lib/db/battle-maps";
 import { sheetCounter } from "@/lib/srd/class-resources";
+import { bareSpendRefusal } from "@/lib/dm/after-roll";
 import { resolveSheetRef, unknownSheetRef } from "@/lib/dm/rolls";
 import { spellAuthorsFor } from "@/lib/dm/spell-authors";
 import { standingForDeflection } from "@/lib/dm/ar-ws-deflection";
@@ -698,6 +699,17 @@ function useReaction(
 ): ToolResult {
   const encounter = getActiveEncounter(campaign.id);
   const feature = args.feature.trim();
+  const formLost = lostToFormRefusal(sheet, feature);
+  if (formLost) {
+    return formLost;
+  }
+  // War God's Blessing and Flash of Genius answer a roll from the card it
+  // waits on: taken here they spent the reaction, and the first a use of
+  // Channel Divinity, with no roll to add to (after-roll.ts, issue #1732).
+  const afterRoll = bareSpendRefusal(sheet, "use_reaction", [feature, args.variant ?? ""], sheetCounter(feature, sheet)?.id ?? null);
+  if (afterRoll) {
+    return afterRoll;
+  }
   // Lucky against an attack spends a luck point and no reaction: a reaction
   // already used, or a condition that bars reactions, refused it, so the
   // point could not be spent where the feat allows it.

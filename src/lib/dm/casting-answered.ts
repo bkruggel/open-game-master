@@ -21,6 +21,8 @@ import { endHeldCast, heldBySlow } from "@/lib/dm/slow-cast";
 import type { ToolError } from "@/lib/dm/tool-errors";
 import { swallowCoverError } from "@/lib/dm/swallow";
 import { textKey } from "@/lib/language/text-logic";
+import { spellNamesOf } from "@/lib/srd/spell-facts";
+import { spellWasStolen } from "@/lib/srd/stolen-spells";
 
 export type Counter = {
   enemy: EncounterEnemy;
@@ -65,10 +67,14 @@ export function checkCasting(
   }
   // Only a spell the creature can cast: its block's list.
   const casting = enemy.stats.spellcasting;
-  const listed = findMonsterSpell(casting, wanted);
-  const innate = (enemy.stats.spells ?? []).find((name) => textKey(name) === textKey(wanted));
+  const names = spellNamesOf(wanted);
+  const listed = findMonsterSpell(casting, names);
+  const innate = (enemy.stats.spells ?? []).find((name) => names.some((other) => textKey(name) === textKey(other)));
   if (!listed && !innate) {
     return { error: `${enemy.displayName}'s stat block lists no ${wanted}; ${name} answers a spell the creature is casting. Nothing was spent.`, refused: "rules" };
+  }
+  if (spellWasStolen(enemy.conditions, names)) {
+    return { error: `${wanted} was stolen from ${enemy.displayName} (Spell Thief), so it is not casting it. Nothing was spent.`, refused: "rules" };
   }
   const facts = spellFactsFor(wanted);
   const own = listed?.level ?? facts?.level ?? null;

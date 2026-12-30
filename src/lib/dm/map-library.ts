@@ -1,5 +1,5 @@
 import { asDrawn } from "@/lib/battlemap/moving-parts-plan";
-import { seatMountedParty } from "@/lib/dm/mount-space";
+import { seatBigFoes, seatMountedParty } from "@/lib/dm/mount-space";
 import { isOnePageDungeon, parseOnePageDungeon } from "@/lib/battlemap/watabou";
 import { getParty } from "@/lib/db/party";
 import { placeByFormation } from "@/lib/dm/formation-logic";
@@ -39,7 +39,8 @@ import { handleSetAmbience } from "@/lib/dm/ambience-tools";
 import { parseUvtt } from "@/lib/battlemap/uvtt";
 import { normalizeBackdropTransform, type BackdropTransform } from "@/lib/battlemap/backdrop";
 import { TERRAIN, tileIndex, type AmbientLight, type XY } from "@/lib/battlemap/types";
-import { normalizeMapSkin, type MapSkin } from "@/lib/battlemap/skins";
+import { groundSkin } from "@/lib/battlemap/building";
+import { isEmptyMapSkin, normalizeMapSkin, type MapSkin } from "@/lib/battlemap/skins";
 import { carriedLightFields, publishBattleMapUpdate } from "@/lib/dm/map-tools";
 
 // The map library: building maps that no encounter has asked for yet.
@@ -95,7 +96,7 @@ export function createLibraryMap(
     seed?: number;
     // Absent means roll one with the generator.
     blank?: BlankFill;
-    // The skin it starts in; absent is the default for setting and theme.
+    // The skin it starts in; absent is the one the kind of place gives it.
     skin?: MapSkin;
   },
 ): LibraryOutcome<PreparedMap> {
@@ -153,7 +154,7 @@ export function createLibraryMap(
       theme: generated.theme,
       lights: generated.lights,
       seed,
-      skin: input.skin,
+      skin: isEmptyMapSkin(input.skin) ? (groundSkin(campaign.gameSettings.genre, { scene: input.scene, theme: input.theme }) ?? undefined) : input.skin,
     }),
   };
 }
@@ -466,7 +467,8 @@ export function deployPreparedMap(campaign: Campaign, mapId: string): LibraryOut
   placeProps(live.id, campaign.id, prepared);
   // Everyone was restood on one square; a rider needs the mount's space on
   // the new ground, as on a scene opened on a prepared map (issue 1055).
-  seatMountedParty(campaign.id, live.id);
+  seatMountedParty(live.id);
+  seatBigFoes(live.id);
   // Fog memory is a memory of a map that no longer exists.
   clearExplored(live.id);
   publishBattleMapUpdate(campaign.id);
@@ -567,7 +569,7 @@ export function openSceneOnPreparedMap(
     })),
   );
   placeProps(map.id, campaign.id, prepared);
-  seatMountedParty(campaign.id, map.id);
+  seatMountedParty(map.id);
   publishBattleMapUpdate(campaign.id);
   playPreparedAmbience(campaign, prepared.ambience);
   return { ok: true, map: prepared };

@@ -8,10 +8,16 @@
 
 import type { Campaign } from "@/lib/db/campaigns";
 import { getClock } from "@/lib/db/clock";
-import { getEncounter, getEnemy, listEnemies, type EncounterEnemy } from "@/lib/db/encounters";
+import { getEncounter, getEnemy, listEnemies, type Encounter, type EncounterEnemy } from "@/lib/db/encounters";
 import { latestAppearance, survivorsOfLastFight } from "@/lib/db/foe-history";
 import { dormantOf } from "@/lib/db/level-up-switch";
+import { listAuditSince } from "@/lib/db/sheet-audit";
+import { FIGHT_SHARE } from "@/lib/dm/story-xp-logic";
 import { carriedState, foesAboutLine, lastFightLine, lyingKnockedOut, namesSurvivor, owedXp } from "@/lib/dm/foe-carry-logic";
+import { foundOn, untakenLine } from "@/lib/dm/carried-logic";
+import { isKnockedOut } from "@/lib/dm/knockout";
+import { partyNpcRows } from "@/lib/dm/party-npcs-fight";
+import { searchesTheField } from "@/lib/srd/ammunition";
 import type { AbilityLedger } from "@/lib/dm/monster-abilities";
 import { unknownRef, type ToolError } from "@/lib/dm/tool-errors";
 import { resolveMonster } from "@/lib/bestiary";
@@ -50,6 +56,12 @@ export type Carry = {
 // frozen as the blow left it forever.
 function minutesSince(endedInstant: number | null, now: number): number {
   return endedInstant === null ? Number.POSITIVE_INFINITY : Math.max(0, now - endedInstant);
+}
+
+// World time since the fight a row stood in, or null while it still runs.
+export function minutesSinceFight(campaignId: string, row: Pick<EncounterEnemy, "encounterId">): number | null {
+  const fight = getEncounter(row.encounterId);
+  return fight && fight.status !== "active" ? minutesSince(fight.endedInstant, getClock(campaignId).instant) : null;
 }
 
 // The survivors of the last fight a name alone may bring back: within a
@@ -171,6 +183,11 @@ export function foesAboutBlock(campaign: Campaign, inFight: boolean): string {
   );
 }
 
+// Whether the server paid the fight's experience as it ended.
+function fightPaid(campaignId: string, fight: { createdAt: string }): boolean {
+  return listAuditSince(campaignId, fight.createdAt).some((entry) => entry.kind === "award_xp" && !entry.revertedAt && FIGHT_SHARE.test(entry.reason));
+}
+
 // GAME STATE's line on who fell in the last fight, for the same day of world
 // time its survivors are listed (issue #1094). Not while another fight runs:
 // that one's own list says who is in it.
@@ -185,9 +202,34 @@ export function lastFightBlock(campaign: Campaign, inFight: boolean): string {
   if (minutesSince(last.encounter.endedInstant, getClock(campaign.id).instant) > STILL_ABOUT_MINUTES) {
     return "";
   }
-  return lastFightLine(
+  const fell = lastFightLine(
     listEnemies(last.encounter.id)
       .filter((enemy) => enemy.status === "dead")
       .map((enemy) => enemy.displayName),
+    { paid: fightPaid(campaign.id, last.encounter) },
   );
+  return [fell, leftOnTheField(campaign.id, last.encounter)].filter(Boolean).join("\n");
+}
+
+// The foes a fight left beaten, dead or knocked out, on a field the party
+// holds: what they had on them is the party's to take. None after a fight
+// it lost or ran from, and never one of the party's own (`allies`).
+export function searchedFoes(
+  encounter: Encounter,
+  outcome: string = encounter.outcome ?? "",
+  allies: ReadonlySet<string> = new Set(partyNpcRows(encounter, listEnemies(encounter.id)).map((row) => row.id)),
+): EncounterEnemy[] {
+  return searchesTheField(outcome) ? listEnemies(encounter.id).filter((enemy) => (enemy.status === "dead" || isKnockedOut(enemy)) && !allies.has(enemy.id)) : [];
+}
+
+// What of it nobody has been granted since (carried-logic.ts untakenLine).
+// The call that ends a fight says it, but many ends answer no call: a
+// companion's own swing, a burning wound, the lead's force-end.
+function leftOnTheField(campaignId: string, encounter: Encounter): string {
+  const beaten = searchedFoes(encounter);
+  if (!beaten.some((enemy) => foundOn(enemy.stats).length)) {
+    return "";
+  }
+  const granted = listAuditSince(campaignId, encounter.createdAt).flatMap((entry) => (entry.kind === "grant_item" && !entry.revertedAt ? [String(entry.delta.name ?? "")] : []));
+  return untakenLine(beaten, granted);
 }

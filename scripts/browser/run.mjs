@@ -80,6 +80,8 @@ if (base) {
       // The seed's fights, as the server's (lib.mjs startServer).
       ENEMY_HIT_POINTS: "average",
       ENEMY_MORALE: "steady",
+      ENEMY_ITEMS: "none",
+      TIMESKIP_ENCOUNTERS: "none",
     },
   });
   if (seeded.status !== 0) {

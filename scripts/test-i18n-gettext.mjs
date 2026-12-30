@@ -340,7 +340,7 @@ assert.equal(translate("es", "Save"), "Guardar");
 assert.equal(translate("es", "Save", { context: "workshop.bestiary.attack.save" }), "Salvación");
 assert.equal(translate("es", "Cover"), "Portada", "a campaign's cover");
 assert.equal(translate("es", "Cover", { context: "rulebook.quick" }), "Cobertura", "cover from an arrow");
-assert.equal(translate("fr", "Cover", { context: "rulebook.quick" }), "Couverture", "French says both with one word");
+assert.equal(translate("fr", "Cover", { context: "rulebook.quick" }), "Abri", "the French book's own heading, where a campaign's cover is Couverture");
 assert.equal(translate("es", "Conditions"), "Estados", "the official word, as the Spanish book's appendix has it");
 assert.equal(translate("de", "Save"), "Speichern");
 assert.equal(translate("de", "Save", { context: "workshop.bestiary.attack.save" }), "Rettungswurf");
@@ -353,6 +353,30 @@ assert.equal(translate("zh", "Cover", { context: "rulebook.quick" }), "掩护", 
 for (const [name, catalog] of [["es.json", esCatalog], ["de.json", deCatalog], ["zh.json", zhCatalog]]) {
   for (const [en, said] of Object.entries(catalog.messages)) {
     assert.ok(en.includes("\u2014") || !said.includes("\u2014"), `${name} adds an em dash to: ${en}`);
+  }
+}
+
+// How a faction's company fights, a companion who is here already and the
+// kingdoms' refusals: shown in every language.
+for (const [name, catalog] of [["fr.json", frCatalog], ["es.json", esCatalog], ["de.json", deCatalog], ["zh.json", zhCatalog], ["tr.json", trCatalog], ["ru.json", ruCatalog]]) {
+  for (const line of [
+    "{name} is already at this table.",
+    "{name} is already in this fight. They can join the party once it is over.",
+    "For whoever leads a prepared fight filled from this company. The game plays by these itself: the storyteller is not told, and neither are the players. The fight's own answers and the leader's own creature are read first.",
+    "This is {name}'s fight. While it has no notes and none of its creatures says how it fights, the storyteller plays it by how {name} fights.",
+    "The roster stays; the fight is no longer played by how they fight",
+    "Not theirs",
+    "How they fight",
+    "How they fight did not save.",
+    "Someone else changed how they fight meanwhile. Here it is as it is now; try again.",
+    "The leader and nerve answers did not save.",
+    "Someone else changed these answers meanwhile. Here they are as they are now; try again.",
+    "Hold the line while the archers work; break when the officer falls.",
+    "For the storyteller, never shown to players. A prepared fight filled from this company is played by it while the fight has no notes and none of its creatures says how it fights.",
+    "That is not a faction of this world.",
+    "This map holds no more kingdoms.",
+  ]) {
+    assert.ok(catalog.messages[line], `${name} lacks: ${line}`);
   }
 }
 
@@ -404,6 +428,21 @@ for (const locale of ["fr", "es", "de", "zh", "tr", "ru"]) {
   const log = translate(locale, "Log");
   const transcript = translate(locale, "Transcript", { context: "table.side.transcript" });
   assert.notEqual(transcript, log, `${locale} names Story's Log and Transcript tabs alike: ${log}`);
+}
+
+// The app is Open Game Master and the seat is the GM.
+// No catalog says the old name or the old title, but for the
+// book's own title and the invite code's prefix. The bundled backgrounds and
+// the picture models' notes are shown as written.
+{
+  const OLD = /(?<![\p{L}_-])(?:ODM|DMs?)(?![\p{L}_-])|Dungeon Master(?!['’]s Guide)|Мастер подземелий|Zindan Efendisi|地下城主(?!指南)/u;
+  const read = (file) => JSON.parse(fs.readFileSync(new URL(`../src/lib/${file}`, import.meta.url), "utf8"));
+  const shown = (value) => (typeof value === "string" ? [value] : value && typeof value === "object" ? Object.entries(value).flatMap(([key, entry]) => (key.startsWith("_") ? [] : shown(entry))) : []);
+  for (const file of [...["fr", "es", "de", "zh", "tr", "ru"].map((locale) => `i18n/${locale}.json`), "srd/backgrounds.json", "image-models/verified.json"]) {
+    // Spanish names the book as its own tables print it.
+    const lines = shown(read(file)).map((line) => line.replace(/Guía del (?:DM|Dungeon Master)/g, ""));
+    assert.deepEqual(lines.filter((line) => OLD.test(line)).map((line) => line.slice(0, 120)), [], `${file} still says the old name`);
+  }
 }
 
 console.log("test-i18n-gettext: all assertions and catalog placeholder checks passed");

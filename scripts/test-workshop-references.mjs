@@ -256,7 +256,7 @@ await test("F02 family: renaming a spell, a feat, a monster or an item carries s
   insertShop(world.campaignId, { name: "Lamps", kind: "general", size: "village", stock: [{ itemName: "Gloam Lantern", qty: 1, priceCp: 500, note: "" }], preparedStock: null, markup: 1, buys: true, restockDays: 7 });
   // A prepared fight whose second wave is the moth: a wave left on the old
   // name was refused by add_enemies mid-fight.
-  const waves = { events: [{ trigger: { kind: "round", round: 2 }, actions: [{ kind: "reinforce", enemies: [{ monster: "Gloam Moth", count: 2 }], at: "any" }] }] };
+  const waves = { events: [{ trigger: { kind: "round", round: 2 }, actions: [{ kind: "reinforce", enemies: [{ monster: "Gloam Moth", count: 2 }], at: "any" }] }], jobs: [{ monster: "Gloam Moth", job: "ranged" }] };
   db.prepare(`INSERT INTO encounter_templates (id, campaign_id, name, enemies_json, battlefield, map_json, notes, extras_json, created_by_user_id, created_at, updated_at) VALUES (?, ?, 'Moth swarm', ?, '', '{}', '', ?, ?, ?, ?)`).run(
     crypto.randomUUID(), world.campaignId, JSON.stringify([{ monster: "goblin", count: 1 }]), JSON.stringify(waves), owner.id, now, now,
   );
@@ -285,6 +285,7 @@ await test("F02 family: renaming a spell, a feat, a monster or an item carries s
   assert.equal(JSON.parse(shop.stock_json)[0].itemName, "Dusk Lantern");
   const swarm = JSON.parse(db.prepare(`SELECT extras_json FROM encounter_templates WHERE campaign_id = ? AND name = 'Moth swarm'`).get(world.campaignId).extras_json);
   assert.deepEqual(swarm.events[0].actions[0].enemies, [{ monster: "Dusk Moth", count: 2 }], "the reinforcement wave still names the old monster");
+  assert.deepEqual(swarm.jobs, [{ monster: "Dusk Moth", job: "ranged" }], "the job still names the old monster, so nobody at the table has it");
   const court = JSON.parse(db.prepare(`SELECT enemies_json FROM encounter_templates WHERE campaign_id = ? AND name = 'Moth court'`).get(world.campaignId).enemies_json);
   assert.deepEqual(
     court.map((row) => row.monster),
@@ -401,6 +402,59 @@ await test("A campaign import brings the monsters and items its rows name by nam
   assert.ok(listHomebrew(host.id, "spell").some((entry) => entry.name === "Rot Bolt"));
   // Their own Rot Drake still answers to its name at their other tables.
   assert.ok(listHomebrewMonsters(host.id).some((entry) => entry.draft.name === "Rot Drake" && entry.draft.stats.ac === 10));
+});
+
+// ---- An item an author placed on a fight's creature (issue 1500) ----
+
+const charm = (bonus) => ({ desc: "A charm of reeds.", itemKind: "magic_item", rarity: "uncommon", effects: [{ kind: "ac_bonus", amount: bonus }] });
+// A prepared fight of one goblin that carries the author's own charm, as the
+// form saves it: the name and the entry's slug.
+function charmFight(campaignId, userId, entry) {
+  const now = new Date().toISOString();
+  db.prepare(`INSERT INTO encounter_templates (id, campaign_id, name, enemies_json, battlefield, map_json, notes, extras_json, created_by_user_id, created_at, updated_at) VALUES (?, ?, 'Reed toll', ?, '', '{}', '', ?, ?, ?, ?)`).run(
+    crypto.randomUUID(), campaignId, JSON.stringify([{ monster: "goblin", count: 1 }]), JSON.stringify({ overrides: [{ slot: 0, hp: 9, items: [{ name: entry.name, slug: `homebrew:${entry.id}` }, { name: "Potion of Healing" }] }] }), userId, now, now,
+  );
+}
+const placedIn = (campaignId) => JSON.parse(db.prepare(`SELECT extras_json FROM encounter_templates WHERE campaign_id = ? AND name = 'Reed toll'`).get(campaignId).extras_json).overrides;
+
+await test("Renaming a workshop item renames it where a prepared fight placed it", () => {
+  const author = world.addUser("author");
+  const entry = brew(author.id, "item", "Fen Charm", charm(1));
+  const workshop = createWorkshop(author.id, { title: "Fen toll" });
+  charmFight(workshop.id, author.id, entry);
+  updateHomebrewCarried(author.id, entry.id, { name: "Fen Token" });
+  assert.deepEqual(placedIn(workshop.id), [{ slot: 0, hp: 9, items: [{ name: "Fen Token", slug: `homebrew:${entry.id}` }, { name: "Potion of Healing" }] }]);
+});
+
+await test("A bundle's fight places the author's item as it is called where it arrives, held by no id of this server's", () => {
+  const author = world.addUser("author");
+  const recipient = world.addUser("recipient");
+  brew(recipient.id, "item", "Mire Charm", charm(2));
+  const entry = brew(author.id, "item", "Mire Charm", charm(1));
+  const workshop = createWorkshop(author.id, { title: "Mire toll" });
+  charmFight(workshop.id, author.id, entry);
+  const { bundle } = exported(workshop.id, "used");
+  assert.deepEqual(bundle.homebrew.map((item) => item.name), ["Mire Charm"], "the item travels with the fight that places it");
+  assert.deepEqual(bundle.encounters[0].extras.overrides[0].items, [{ name: "Mire Charm" }, { name: "Potion of Healing" }]);
+  const result = landed(recipient.id, bundle);
+  assert.deepEqual(placedIn(result.workshopId), [{ slot: 0, hp: 9, items: [{ name: "Mire Charm [Incoming adventure]" }, { name: "Potion of Healing" }] }]);
+});
+
+await test("A campaign import brings the item a copied fight places, and points the fight at it", () => {
+  const author = world.addUser("author");
+  const host = world.addUser("host");
+  brew(host.id, "item", "Silt Charm", charm(2));
+  const entry = brew(author.id, "item", "Silt Charm", charm(1));
+  const source = createWorkshop(author.id, { title: "Silt" });
+  const target = createWorkshop(host.id, { title: "Host table" });
+  charmFight(source.id, author.id, entry);
+  const plan = planContentImport(source.id, target.id, ["encounters"]);
+  assert.match(JSON.stringify(plan), /Silt Charm/, "the preview names what it will bring");
+  const out = runContentImport({ sourceId: source.id, campaignId: target.id, selection: ["encounters"], houseRulesMode: "append" });
+  assert.ok(!("error" in out), out.error);
+  assert.deepEqual(out.itemsBrought, ["Silt Charm [Silt]"]);
+  const brought = listHomebrew(host.id, "item").find((item) => item.name === "Silt Charm [Silt]");
+  assert.deepEqual(placedIn(target.id), [{ slot: 0, hp: 9, items: [{ name: "Silt Charm [Silt]", slug: `homebrew:${brought.id}` }, { name: "Potion of Healing" }] }]);
 });
 
 // ---- F07: a character file and its Homebrew ----

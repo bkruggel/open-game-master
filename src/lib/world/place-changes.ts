@@ -9,6 +9,7 @@ import { formatDate } from "@/lib/dm/calendar";
 import { noteFactionsHeard } from "@/lib/dm/factions-heard";
 import { publishEphemeral, publishPersisted } from "@/lib/events";
 import { textKey } from "@/lib/language/text-logic";
+import { asTheyLie } from "@/lib/overworld/filing-logic";
 import { placeTree } from "@/lib/overworld/places";
 import { creditPlaceChange } from "@/lib/world/place-credit";
 import {
@@ -82,7 +83,7 @@ export function partyIsAt(campaignId: string, location: Pick<CampaignLocation, "
   const current = getCurrentLocation(campaignId);
   if (!current) return false;
   if (current.id === location.id) return true;
-  const tree = placeTree(listLocations(campaignId));
+  const tree = placeTree(asTheyLie(listLocations(campaignId)));
   return tree.topOf(current.id) === tree.topOf(location.id);
 }
 
@@ -196,6 +197,16 @@ export function hearPlaces(campaignId: string, names: readonly string[]): boolea
   }
   if (changed) publishEphemeral(campaignId, "places_updated", { at: Date.now() });
   return changed;
+}
+
+// The factions behind what has happened to the places the turn is told of
+// (here, the place it is part of, its routes): they matter in the scene
+// (src/lib/dm/faction-attention.ts).
+export function placeFactionsFor(campaignId: string): string[] {
+  const records = listPlaceRecords(campaignId).filter((record) => record.state);
+  if (!records.length) return [];
+  const names = placesThatMatter(getCurrentLocation(campaignId), records);
+  return records.filter((record) => names.includes(record.name)).flatMap((record) => (record.state?.factionId ? [record.state.factionId] : []));
 }
 
 // GAME STATE: a short line for each place that matters now (where the party

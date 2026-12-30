@@ -1,4 +1,4 @@
-import { seatMountedParty } from "@/lib/dm/mount-space";
+import { seatBigFoes, seatMountedParty } from "@/lib/dm/mount-space";
 import type { Campaign } from "@/lib/db/campaigns";
 import { getParty } from "@/lib/db/party";
 import { placeByFormation } from "@/lib/dm/formation-logic";
@@ -28,6 +28,8 @@ import { getCurrentLocation } from "@/lib/db/locations";
 import { listSheets } from "@/lib/db/sheets";
 import { sceneSheets } from "@/lib/dm/party-split";
 import { generateBattleMap, type GeneratedMap, type MapTheme } from "@/lib/battlemap/generate";
+import { groundSkin } from "@/lib/battlemap/building";
+import type { MapSkin } from "@/lib/battlemap/skins";
 import { nearestOpenTile, paintTerrain } from "@/lib/battlemap/paint";
 import { compilePaint, emptyPaintIsFine, type PaintRequest } from "@/lib/battlemap/tools";
 import { normalizeMovingParts } from "@/lib/battlemap/moving-parts";
@@ -85,16 +87,17 @@ export function generateForStudio(
   campaign: Campaign,
   settings: StudioSettings,
   crowd: { pcCount: number; enemyCount: number },
-): { seed: number; map: GeneratedMap } {
-  const location = getCurrentLocation(campaign.id);
+): { seed: number; map: GeneratedMap; skin: MapSkin | null } {
+  const scene = settings.scene ?? getCurrentLocation(campaign.id)?.ambience?.bed ?? null;
   const seed = studioSeed(settings);
   return {
     seed,
+    skin: groundSkin(campaign.gameSettings.genre, { scene, theme: settings.theme }),
     map: generateBattleMap({
       seed,
       width: settings.width,
       height: settings.height,
-      scene: settings.scene ?? location?.ambience?.bed ?? null,
+      scene,
       theme: settings.theme,
       ambient: settings.ambient,
       pcCount: crowd.pcCount,
@@ -109,7 +112,7 @@ export function generateForStudio(
 export function previewStudioMap(
   campaign: Campaign,
   settings: StudioSettings,
-): { seed: number; map: GeneratedMap } {
+): { seed: number; map: GeneratedMap; skin: MapSkin | null } {
   return generateForStudio(campaign, settings, crowdFor(campaign));
 }
 
@@ -166,7 +169,7 @@ export function applyStudioMap(campaign: Campaign, settings: StudioSettings): St
     return { error: "This encounter has no battle map." };
   }
   const tokens = listTokens(map.id);
-  const { seed, map: generated } = generateForStudio(campaign, settings, {
+  const { seed, map: generated, skin } = generateForStudio(campaign, settings, {
     pcCount: Math.max(1, tokens.filter((token) => token.kind === "pc").length),
     enemyCount: tokens.filter((token) => token.kind === "enemy").length,
   });
@@ -178,11 +181,13 @@ export function applyStudioMap(campaign: Campaign, settings: StudioSettings): St
     theme: generated.theme,
     lights: generated.lights,
     seed,
+    skin,
   });
   restandTokens({ ...map, width: generated.width, height: generated.height }, generated);
   // Everyone was restood on one square; a rider needs the mount's space on
-  // the new ground (issue 1055).
-  seatMountedParty(campaign.id, map.id);
+  // the new ground (issue 1055), and a big creature its own.
+  seatMountedParty(map.id);
+  seatBigFoes(map.id);
   clearExplored(map.id);
   publishBattleMapUpdate(campaign.id);
   return { ok: true, seed };
@@ -274,7 +279,7 @@ export function openScene(
   if (!encounter) {
     return { error: "A fight is running; end it before opening a scene." };
   }
-  const { seed, map: generated } = generateForStudio(campaign, settings, {
+  const { seed, map: generated, skin } = generateForStudio(campaign, settings, {
     pcCount: sheets.length,
     enemyCount: 0,
   });
@@ -288,6 +293,7 @@ export function openScene(
     theme: generated.theme,
     lights: generated.lights,
     seed,
+    skin,
   });
   // In the order of the party's travel formation (issue 230).
   const { spots } = placeByFormation(sheets, generated.pcSpawns, [], getParty(campaign.id).marchingOrder);
@@ -302,7 +308,7 @@ export function openScene(
       ...carriedLightFields(campaign.id, sheet, map),
     })),
   );
-  seatMountedParty(campaign.id, map.id);
+  seatMountedParty(map.id);
   publishBattleMapUpdate(campaign.id);
   return { ok: true, seed, encounterId: encounter.id };
 }

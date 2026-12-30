@@ -2,7 +2,7 @@ import { z } from "zod";
 import { wordedCard } from "@/lib/dm/roll-card";
 import { initiativeParts } from "@/lib/roll-parts";
 import { allocateSeq, campaignSeats, countPartySlots, type Campaign } from "@/lib/db/campaigns";
-import { createSheet, listSheets, markSheetAsCompanion, recordFormerSheetIds, setCompanionCommander } from "@/lib/db/sheets";
+import { createSheet, getSheetById, listSheets, markSheetAsCompanion, recordFormerSheetIds, setCompanionCommander } from "@/lib/db/sheets";
 import { defaultCommander } from "@/lib/dm/companion-command";
 import { createCompanionUser, deleteCompanionUser } from "@/lib/db/users";
 import {
@@ -48,7 +48,9 @@ import { settingClassIds } from "@/lib/classes";
 import { TOLD_GENDER_HELP, TOLD_GENDERS, toldGender } from "@/lib/gender";
 import { attractionFromTold, TOLD_ATTRACTION } from "@/lib/attraction";
 import { companionNpcFor, lastingCompanion, rememberDepartingSheet } from "@/lib/db/companion-npcs";
-import { getNpcByName, type Npc } from "@/lib/db/npcs";
+import { getNpcByName, listNpcs, setNpcState, type Npc } from "@/lib/db/npcs";
+import { companionAlready, personNamed, standsInFight } from "@/lib/dm/one-body";
+import { stateAfterFight } from "@/lib/dm/party-npcs-fight-logic";
 import { returningCompanion, settleReturn } from "@/lib/dm/companion-return";
 import { rosterCompanion } from "@/lib/dm/authored-companion";
 import { presetFor, packFor } from "@/lib/worlds/preset";
@@ -69,6 +71,8 @@ import {
 import { badArguments, toolError, type ToolResult } from "@/lib/dm/tool-errors";
 import { textKey } from "@/lib/language/text-logic";
 import { unknownSheetRef } from "@/lib/dm/rolls";
+import { goneSummon } from "@/lib/dm/summon-gone";
+import { removeSummon } from "@/lib/dm/summon-store";
 import { ALIGNMENT_CODES, VALUES_PARAMETER, valuesArgSchema } from "@/lib/dm/companion-values-logic";
 import { setCompanionValues } from "@/lib/db/companion-conscience";
 import { seedAgenda } from "@/lib/dm/companion-agenda";
@@ -317,6 +321,27 @@ export function handleAddCompanion(
   }
   if (args.values?.some((held) => held.value === "faction_loyalty" && !held.faction)) {
     return { error: "A faction_loyalty value names its faction: send faction with it, or leave that value out. Nothing was added.", retry: true };
+  }
+
+  const already = companionAlready(campaign.id, args.name);
+  if (already) {
+    return {
+      error: `${already.name} is at this table already, on a sheet of their own (characterId=${already.id}). Nothing was added. ${
+        already.companionKind === "guest" && args.kind === "party" && mode === "full"
+          ? "To keep them on as a lasting member, send them off with dismiss_companion and add them again."
+          : "Somebody else of that name joins under one that tells the two apart."
+      }`,
+      retry: true,
+    };
+  }
+  // Someone of the story who is in this fight already gets no second body in
+  // it: what has happened to them here stays on the one they have.
+  const standing = standsInFight(campaign, args.name);
+  if (standing) {
+    return {
+      error: `${standing.displayName} is already in this fight (enemyId=${standing.id}), so a sheet now would put a second one of them on the board. Nothing was added. Play them there with the enemy tools; they can join with a sheet once the fight is over.`,
+      retry: true,
+    };
   }
 
   const notes: string[] = [];
@@ -719,11 +744,22 @@ export function handleDismissCompanion(
     sheets.find((candidate) => candidate.id === args.characterId) ??
     sheets.find((candidate) => textKey(candidate.name) === needle) ??
     null;
+  // The steed that just fell is what the call asked for already.
+  const gone = sheet && getSheetById(sheet.id) ? null : goneSummon(campaign.id, args.characterId);
+  if (gone) {
+    return { ok: true, dismissed: gone.name, note: `${gone.name} had already disappeared, so there was nothing left to dismiss. Narrate on.` };
+  }
   if (!sheet) {
     return unknownSheetRef("characterId", args.characterId, sheets);
   }
   if (!sheet.isCompanion) {
     return { error: `${sheet.name} is a player's character and cannot be dismissed.`, retry: true };
+  }
+  // A creature a spell called goes as its spell ends: its rider is set down,
+  // and it is nobody who left the party.
+  if (sheet.summon) {
+    removeSummon(campaign, sheet);
+    return { ok: true, dismissed: sheet.name, note: `${sheet.name} disappears; its sheet is gone. Narrate it.` };
   }
   removeCompanion(campaign, sheet, args.reason);
 
@@ -774,7 +810,15 @@ function removeCompanion(campaign: Campaign, sheet: CharacterSheet, reason?: str
   // companion's: it names the NPC again. A guest with no row of their own,
   // or a former companion back for one fight, is away again.
   rememberDepartingSheet(sheet);
-  const home = sheet.deathSaves?.dead ? null : npcBehindGuest(campaign, sheet);
+  const person = npcBehindGuest(campaign, sheet);
+  // What befell them as a guest is in their own record too, as it is for one
+  // who fought beside the party with no sheet (party-npcs-fight.ts): one who
+  // fell would walk into the party's next fight unhurt.
+  const after = person ? stateAfterFight(person.state, { status: sheet.deathSaves?.dead ? "dead" : "alive", currentHp: sheet.currentHp }) : null;
+  if (person && after && after.condition !== person.state.condition) {
+    setNpcState(person.id, after);
+  }
+  const home = sheet.deathSaves?.dead ? null : person;
   const bonds = sheet.deathSaves?.dead
     ? endRelationshipsWithSubject(campaign.id, sheet.name, (bond) => `${sheet.name}, who travelled with ${bond.characterName}, fell`)
     : home
@@ -806,7 +850,7 @@ function npcBehindGuest(campaign: Campaign, sheet: CharacterSheet): Npc | null {
   if (sheet.companionKind !== "guest") {
     return null;
   }
-  const npc = getNpcByName(campaign.id, sheet.name);
+  const npc = getNpcByName(campaign.id, sheet.name) ?? personNamed(listNpcs(campaign.id), sheet.name);
   return npc && !npc.companionSheetId ? npc : null;
 }
 

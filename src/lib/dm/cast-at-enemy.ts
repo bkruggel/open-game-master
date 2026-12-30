@@ -12,7 +12,9 @@ import { hitDiceOf } from "@/lib/bestiary/hit-points-logic";
 import { targetUnits } from "@/lib/dm/cast-materials";
 import { withstoodMark, withstoodProblem } from "@/lib/dm/spell-withstood";
 import { castMarked, markCast } from "@/lib/dm/cast-bonus";
+import { outsider } from "@/lib/dm/cast-foes";
 import { noFightRefusal } from "@/lib/dm/cast-foes-scene";
+import { asksStorySave } from "@/lib/dm/story-saves";
 import { heldActionNamed } from "@/lib/srd/workshop-actions";
 import { heldActionNumbers } from "@/lib/srd";
 import { saveSaid } from "@/lib/roll-parts";
@@ -57,7 +59,8 @@ import { resolveSheetRef, unknownSheetRef } from "@/lib/dm/rolls";
 import { normalizeAbility } from "@/lib/dm/arg-coerce";
 import type { CharacterSheet } from "@/lib/schemas/sheet";
 import { planSpellFx } from "@/lib/battlemap/fx-plan";
-import { publishFx, tokenPosition } from "@/lib/dm/fx";
+import { tokenPosition } from "@/lib/dm/fx";
+import { captureDirectFx, publishDirectFx } from "@/lib/dm/resolved-area-fx";
 import { rollEnemySave, settleFailedSave } from "@/lib/dm/forced-save";
 import { charmedBy } from "@/lib/dm/enemy-profile";
 import { beguilingBroken } from "@/lib/dm/mt-fb-arrow-riders";
@@ -111,6 +114,23 @@ const castArgsSchema = z.object({
   ...zoneArgsSchema,
 });
 
+// Suggestion on a guard at the gate, sent here because it asks a save: he is in
+// no fight, and starting one is not what the player asked for. It was refused
+// and then cast through use_spell_slot with nobody rolling (arc run 2026-12-28,
+// #9), so the call is carried there, where his save is rolled (story-saves.ts).
+function castOnPerson(campaign: Campaign, turn: DmTurn, sheet: CharacterSheet, args: z.infer<typeof castArgsSchema>, sheets: CharacterSheet[], sheetsById: Map<string, CharacterSheet>): ToolResult | null {
+  const person = asksStorySave(campaign, args.spell) ? outsider(campaign.id, getActiveEncounter(campaign.id), args.targetEnemyId) : null;
+  if (!person) {
+    return null;
+  }
+  return applyDmMutation(campaign, turn.id, "use_spell_slot", JSON.stringify({ characterId: sheet.id, spell: args.spell, onNpc: person.name, ...(args.level ? { level: args.level } : {}) }), sheets, sheetsById).result;
+}
+
+function noFight(campaign: Campaign, rawArguments: string, storySave = false): ToolResult {
+  const other = storySave ? " For somebody of the story and no fight, send use_spell_slot with onNpc naming them: the server rolls their save." : "";
+  return noFightRefusal(campaign.id, `No active encounter: cast_at_enemy aims at an enemy in a fight. Call start_encounter first.${other}`, rawArguments);
+}
+
 export function handleCastAtEnemy(
   campaign: Campaign,
   turn: DmTurn,
@@ -123,19 +143,26 @@ export function handleCastAtEnemy(
 ): ToolResult {
   const via = options.asReaction ? "reaction" : "enemy";
   const encounter = getActiveEncounter(campaign.id);
-  if (!encounter) {
-    return noFightRefusal(campaign.id, "No active encounter: cast_at_enemy aims at an enemy in a fight. Call start_encounter first.", rawArguments);
-  }
   let args: z.infer<typeof castArgsSchema>;
   try {
     args = castArgsSchema.parse(JSON.parse(rawArguments || "{}"));
   } catch (error) {
+    if (!encounter) {
+      return noFight(campaign, rawArguments);
+    }
     return badArguments("Invalid arguments: cast_at_enemy needs characterId, targetEnemyId, spell, and saveAbility.", error, rawArguments);
   }
   const staleSheet = resolveSheetRef(args.characterId, sheets, sheetsById);
   const sheet = staleSheet ? (getSheetById(staleSheet.id) ?? staleSheet) : null;
   if (!sheet) {
     return unknownSheetRef("characterId", args.characterId, sheets);
+  }
+  const story = castOnPerson(campaign, turn, sheet, args, sheets, sheetsById);
+  if (story) {
+    return story;
+  }
+  if (!encounter) {
+    return noFight(campaign, rawArguments, asksStorySave(campaign, args.spell));
   }
   // A reaction spell is asked by the cast guard's reaction gate instead,
   // which judges one answering the hit that dropped the caster as they stood
@@ -195,9 +222,6 @@ export function handleCastAtEnemy(
   if (charmedBy(sheet.conditions, sheet.conditionMeta, enemy.id)) {
     return { error: `${sheet.name} is charmed by ${enemy.displayName} and cannot target it with harmful magic. Nothing was spent; pick another target.`, refused: "rules" };
   }
-  // A Beguiling Arrow's charm ends when the ally it charmed the creature by
-  // casts at it: harm or a save either way (mt-fb-arrow-riders.ts).
-  beguilingBroken(campaign.id, sheet.id, enemy.id);
   // A caster Etherealness or Maze took away reaches nobody here (spell-planes.ts).
   const away = castingHold(sheet);
   if (away) {
@@ -240,7 +264,11 @@ export function handleCastAtEnemy(
   if (resolvedMech && enemyShapeSpellFor(resolvedMech.runsAs ?? resolvedMech.name) && castsSpells(sheet)) {
     const spell = resolvedMech.name;
     const spend = (cast: Record<string, unknown>) => applyDmMutation(campaign, turn.id, "use_spell_slot", JSON.stringify(cast), sheets, sheetsById).result;
-    return castShapeAtEnemy(campaign, turn, { caster: sheet, enemy, spell, runsAs: resolvedMech.runsAs, variant: args.variant, level: args.level, reason: args.reason, authors }, spend);
+    const shaped = castShapeAtEnemy(campaign, turn, { caster: sheet, enemy, spell, runsAs: resolvedMech.runsAs, variant: args.variant, level: args.level, reason: args.reason, authors }, spend);
+    if (!("error" in shaped)) {
+      beguilingBroken(campaign.id, sheet.id, enemy.id);
+    }
+    return shaped;
   }
   const redirect = castRedirect(resolvedMech, "save");
   if (redirect) {
@@ -456,6 +484,10 @@ export function handleCastAtEnemy(
   if ("error" in cast) {
     return cast;
   }
+  // A Beguiling Arrow's charm ends when the ally it charmed the creature by
+  // casts at it: harm or a save either way (mt-fb-arrow-riders.ts). A cast
+  // refused above has done neither.
+  beguilingBroken(campaign.id, sheet.id, enemy.id);
   if (beam) {
     noteBeamAction(campaign.id, sheet.id);
   }
@@ -489,6 +521,7 @@ export function handleCastAtEnemy(
     ...(cast.droppedConcentration ? { droppedConcentration: cast.droppedConcentration } : {}),
     // A weapon put away to free a hand for the casting (cast-guard.ts).
     ...(cast.stowed ? { stowed: cast.stowed } : {}),
+    ...(cast.hiding ? { hiding: cast.hiding } : {}),
     ...(cast.shares ? { shares: cast.shares } : {}),
     ...(cast.continuing ? { continuing: cast.continuing } : {}),
     // What a Metamagic option paid did to this cast (mt-srd-metamagic.ts).
@@ -624,6 +657,12 @@ export function handleCastAtEnemy(
   const ownDice = Boolean(scaled?.wounded || scaled?.bonus || mech?.darts);
   const sharedRoll = ownDice ? undefined : openShare?.roll;
   const sharedSecond = ownDice ? undefined : openShare?.rollSecond;
+  // Only a known public spell, resolved as such. A workshop action or
+  // caller-supplied fallback can deal the same damage without being that spell.
+  const direct = !heldAction && !beam && !mech?.area && facts && !facts.homebrew &&
+    !facts.runsAs && asKnown?.name === facts.name && !asKnown.runsAs
+    ? captureDirectFx(campaign, facts.name, sheet.id, enemy.id)
+    : undefined;
   const landed = damageExpression
     ? landSpellDamage({
         campaign,
@@ -666,14 +705,14 @@ export function handleCastAtEnemy(
     // No beam at a creature the GM keeps off the board: it would draw every
     // seat its square and hand them its token's id (attack-swing.ts
     // attackStage).
-    if (from && to && !to.hidden) {
-      publishFx(
+    const stage = direct ?? (from && to && !to.hidden
+      ? { from: from.at, to: to.at, fromTokenId: from.tokenId, toTokenId: to.tokenId }
+      : null);
+    if (stage && !direct?.tableHides?.includes(stage.toTokenId)) {
+      publishDirectFx(
         campaign.id,
         planSpellFx({
-          from: from.at,
-          to: to.at,
-          fromTokenId: from.tokenId,
-          toTokenId: to.tokenId,
+          ...stage,
           resolution: autoHit ? "auto" : "save",
           saved,
           halfOnSave,
@@ -681,6 +720,7 @@ export function handleCastAtEnemy(
           ...(damageType ? { damageType } : {}),
           secretNumbers: true,
         }),
+        direct,
       );
     }
   }

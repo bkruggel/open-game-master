@@ -7,8 +7,13 @@
 // (src/lib/dm/invoke.ts), so what the DM saves and what they type into the
 // live form can never read differently.
 
+import { copyNamed } from "@/lib/dm/encounter-logic";
 import { textKey } from "../language/text-logic.ts";
 import { describeFightEvent, normalizeFightEvents, type FightEvent } from "./fight-event-logic.ts";
+import { isCompanyJob, type CompanyJob } from "../worldforge/company.ts";
+import { parseRef } from "../worldforge/model.ts";
+import { leadWays, saysLeadWays, type LeadWays } from "./lead-ways-logic.ts";
+import { placedItems, type PlacedItem } from "./placed-items-logic.ts";
 
 export type TemplateEnemy = { monster: string; count: number };
 
@@ -483,7 +488,11 @@ export function normalizeTemplateMap(
 // in the same order.
 
 export type TemplatePlacement = { slot: number; x: number; y: number };
-export type TemplateOverride = { slot: number; name?: string; hp?: number };
+// `items`: what the author placed on this one creature, as picked from the
+// item catalog (issue 1500, magic items on enemies; placed-items-logic.ts).
+// The engine decides what the creature does with each as the fight is made
+// (carried-logic.ts). Absent while there are none.
+export type TemplateOverride = { slot: number; name?: string; hp?: number; items?: PlacedItem[] };
 
 export type TemplateExtras = {
   placements: TemplatePlacement[];
@@ -497,13 +506,57 @@ export type TemplateExtras = {
   // for "as usual": the strongest. Under `slot`, so a fight refitted to a
   // party renumbers it with the rest (workshop/fit-fight-logic.ts remapExtras).
   leader: { slot: number } | null;
+  // How the side is led, where the author says (lead-ways-logic.ts): whether
+  // its leader is plain to see, where it stands, what the rest do when it
+  // falls. Left out when none is said: "as usual for its kind".
+  leadWays?: LeadWays;
   // What the fight is worth, in the DM's words: coin, items, a table to roll.
   rewards: string;
   // "When the shaman drops, the wolves flee." One line each.
   phases: string[];
   // What the server does when, at the table (fight-event-logic.ts).
   events: FightEvent[];
+  // The job each kind of creature has in the side (issue 1500, part 2),
+  // from the usual company the roster was filled from. By the roster line
+  // that names the creature and not by slot: a job belongs to every copy of
+  // a line, so a fight refitted to a larger party gives it to the new ones
+  // too, and no refit has anything to renumber. Absent while empty, so a
+  // plan nobody filled from a company is stored as it always was.
+  jobs?: TemplateJob[];
+  // Whose fight this is (issue 1500, "which faction is in a fight"): the
+  // WorldForge ref of one faction or one culture of this table, set when
+  // the roster is filled from its usual company. The fight is played by
+  // that entry's "How they fight" when nothing nearer says how
+  // (fight-prep-logic.ts). One pointer, never a list. A ref that no longer
+  // names such an entry here (it was deleted) says nothing. Absent while there is none.
+  source?: string;
 };
+
+export type TemplateJob = { monster: string; job: CompanyJob };
+
+// The job a plan gives a roster line, or null.
+export function jobFor(extras: Pick<TemplateExtras, "jobs">, monster: string): CompanyJob | null {
+  const wanted = textKey(monster);
+  return extras.jobs?.find((entry) => textKey(entry.monster) === wanted)?.job ?? null;
+}
+
+// One job a creature, the first written; a line that names no creature or
+// no job is dropped. As many as a roster has rows.
+function normalizeJobs(raw: unknown): TemplateJob[] {
+  const jobs = new Map<string, TemplateJob>();
+  for (const entry of Array.isArray(raw) ? raw : []) {
+    const row = (entry ?? {}) as Partial<Record<keyof TemplateJob, unknown>>;
+    const monster = typeof row.monster === "string" ? row.monster.trim().slice(0, TEMPLATE_NAME_MAX) : "";
+    if (!monster || !isCompanyJob(row.job) || jobs.has(textKey(monster))) {
+      continue;
+    }
+    jobs.set(textKey(monster), { monster, job: row.job });
+    if (jobs.size >= TEMPLATE_MAX_ROWS) {
+      break;
+    }
+  }
+  return [...jobs.values()];
+}
 
 export const EXTRAS_LIMITS = {
   slots: TEMPLATE_MAX_ENEMIES,
@@ -557,6 +610,15 @@ function tileNumber(value: unknown): number | null {
 // Cleaned against the roster it belongs to: a slot past the end is dropped,
 // one placement per slot (the last written wins), and text trimmed to what
 // a note can hold.
+// A ref on one of the two shelves that keep a company ("faction:<id>",
+// "lore:<id>"); "" for anything else. Whether it names a faction that is not
+// a god or a lore entry filed as a culture is asked when the fight begins
+// (src/lib/dm/company-fill.ts fightSource), where the table's rows are.
+export function fightSourceRef(value: unknown): string {
+  const parsed = parseRef(value);
+  return typeof value === "string" && (parsed?.shelf === "faction" || parsed?.shelf === "lore") ? value : "";
+}
+
 export function normalizeTemplateExtras(
   raw: unknown,
   slotCount: number = EXTRAS_LIMITS.slots,
@@ -599,7 +661,11 @@ export function normalizeTemplateExtras(
     if (Number.isFinite(hp) && hp > 0) {
       override.hp = Math.min(EXTRAS_LIMITS.hp, hp);
     }
-    if (override.name || override.hp) {
+    const items = placedItems(row.items);
+    if (items.length) {
+      override.items = items;
+    }
+    if (override.name || override.hp || override.items) {
       overrides.set(slot, override);
     }
   }
@@ -612,12 +678,16 @@ export function normalizeTemplateExtras(
     hidden,
     overrides: [...overrides.values()].sort((a, b) => a.slot - b.slot),
     leader: leaderSlot === null ? null : { slot: leaderSlot },
+    // One creature leads nobody, so a roster of one says nothing of it.
+    ...(slotCount > 1 && saysLeadWays(leadWays(source.leadWays)) ? { leadWays: leadWays(source.leadWays) } : {}),
     rewards: typeof source.rewards === "string" ? source.rewards.trim().slice(0, EXTRAS_LIMITS.rewards) : "",
     phases: (Array.isArray(source.phases) ? source.phases : [])
       .map((line) => (typeof line === "string" ? line.trim().slice(0, EXTRAS_LIMITS.phaseText) : ""))
       .filter(Boolean)
       .slice(0, EXTRAS_LIMITS.phases),
     events: normalizeFightEvents(source.events, slotCount),
+    ...(normalizeJobs(source.jobs).length ? { jobs: normalizeJobs(source.jobs) } : {}),
+    ...(fightSourceRef(source.source) ? { source: fightSourceRef(source.source) } : {}),
   };
 }
 
@@ -637,7 +707,7 @@ export function matchSlots<T extends { id: string; slug: string; displayName: st
     const wanted = textKey(slot.monster);
     const free = enemies.filter((candidate) => !used.has(candidate.id));
     const enemy =
-      free.find((candidate) => textKey(candidate.displayName) === label) ??
+      free.find((candidate) => copyNamed(candidate.displayName, label)) ??
       free.find((candidate) => textKey(candidate.slug) === wanted || textKey(candidate.displayName) === wanted);
     if (enemy) {
       used.add(enemy.id);
@@ -660,5 +730,9 @@ export function describeExtras(extras: TemplateExtras, roster: TemplateEnemy[] =
   const slots = expandRoster(roster);
   const label = (slot: number) => slots[slot]?.label ?? `creature ${slot + 1}`;
   (extras.events ?? []).forEach((event) => lines.push(`Event: ${describeFightEvent(event, label)}`));
+  // Not what the author placed on a creature (carried-logic.ts): these
+  // lines are also the storyteller's at the fight's start
+  // (prepared-encounter-tool.ts), who is told of an item only when its
+  // carrier falls.
   return lines;
 }

@@ -18,7 +18,7 @@ import type { HandCard } from "@/lib/battlemap/hand-core";
 import type { IconRef } from "@/lib/icons";
 import type { SpellMech } from "@/lib/srd/spell-mech-types";
 import { textKey } from "@/lib/language/text-logic";
-import { translate } from "@/lib/messages-logic";
+import { pluralOf, translate } from "@/lib/messages-logic";
 
 type T = (key: string, vars?: Record<string, string | number>) => string;
 const enT: T = (key, vars) => translate("en", key, vars);
@@ -112,6 +112,9 @@ export function glyphFromMech(mech: SpellMech | null | undefined): SpellGlyph | 
 
 export type GlyphSpell = {
   name: string;
+  // The other names the checklist prints it under (spellNamesOf), for a
+  // published spell held by one of them.
+  otherNames?: string[];
   // A table's workshop spell: the published spell it runs as, and whether
   // the table wrote it a mechanics block of its own.
   runsAs?: string;
@@ -125,7 +128,11 @@ export type GlyphSpell = {
 };
 
 export function spellGlyph(spell: GlyphSpell): SpellGlyph {
-  const named = (name: string | undefined) => (name ? BY_NAME.get(textKey(name)) ?? null : null);
+  // By any of the names given: the table holds a spell under the checklist's
+  // own name, and a card can hold it under another ("Leomund's Tiny Hut").
+  const listed = (name: string | undefined) => (name ? BY_NAME.get(textKey(name)) ?? null : null);
+  const named = (name: string | undefined) =>
+    listed(name) ?? (name === spell.name ? (spell.otherNames ?? []).map(listed).find((glyph) => glyph !== null) ?? null : null);
   // A workshop block is what the server casts, so it is read first: a copy
   // of Fireball rewritten to deal cold wears cold. The published spell's
   // glyph is the fallback for a block that does not say.
@@ -152,12 +159,16 @@ export function spellTargetWords(card: Pick<HandCard, "target" | "area" | "share
   }
   const shares = card.shares;
   if (shares && shares.count > 1) {
-    return shares.unit === "creature" ? `Up to ${shares.count}` : `${shares.count} ${shares.unit}s`;
+    if (shares.unit === "creature") return t("Up to {count}", { count: shares.count });
+    const tp = pluralOf(t);
+    if (shares.unit === "dart") return tp("{count} dart", "{count} darts", { count: shares.count });
+    if (shares.unit === "ray") return tp("{count} ray", "{count} rays", { count: shares.count });
+    return tp("{count} beam", "{count} beams", { count: shares.count });
   }
-  if (card.target === "self") return "You";
+  if (card.target === "self") return t("You");
   // One creature, said so: beside an area or a count on the next card, a
   // blank well read as "no target" rather than "one".
-  if (card.target === "enemy" || card.target === "ally") return "1 creature";
+  if (card.target === "enemy" || card.target === "ally") return t("1 creature");
   return "";
 }
 

@@ -11,6 +11,7 @@
 // Before this every one of them fell to use_reaction's last branch: the
 // reaction was spent and the effect was "resolved from its own text".
 
+import { petPlaceOf } from "@/lib/dm/pet-place";
 import { wordedCard } from "@/lib/dm/roll-card";
 import { dieSaid, featureParts, featureUsed, foeTarget, ownDieParts, recordedNote, recordedUsed, rolledAgainParts, saveSaid, sheetTarget } from "@/lib/roll-parts";
 import { bothBonded, teleportBeside } from "@/lib/dm/protective-bond";
@@ -60,6 +61,7 @@ import { answerTriggers, openTriggersFor, triggerRefusal, triggerSpecOf, type Tr
 import { handlePcAttack } from "@/lib/dm/pc-attack";
 import { allyOf, noHit, settle, SPENT, spendReaction, type Ctx } from "@/lib/dm/reaction-tools";
 import { unseenRefusal, withinFeet } from "@/lib/dm/authored-saves";
+import { sizeRefusal } from "@/lib/dm/mt-fb-spend";
 import { reactionMove, resolveMoreReaction } from "@/lib/dm/authored-reactions-more";
 import { lastOneOut } from "@/lib/dm/genre-gh-last-one-out";
 import { bodyguardExtras } from "@/lib/dm/genre-b-mystery-enforcer";
@@ -347,12 +349,17 @@ function markEntropicEdge(ctx: Ctx, record: LastHit): string | null {
 // from the record: with none open the reaction is refused, as every other
 // trigger-shaped one is (reaction-triggers.ts); it was once taken on the GM's
 // word with any creature named, in a fight where nobody had saved.
-function savedAgainst(ctx: Ctx, name: string, rangeFt: number | undefined): { save: LastSave } | ToolError {
+function savedAgainst(ctx: Ctx, name: string, rangeFt: number | undefined, seen: boolean): { save: LastSave } | ToolError {
   const named = ctx.args.targetEnemyId?.trim();
   const open = openSaves(ctx.campaign.id).filter((save) => savedIt(save) && MENTAL.has(save.ability));
-  const near = open.filter(
+  const inReach = open.filter(
     (save) => save.characterId === ctx.sheet.id || !ctx.encounter || !rangeFt || withinFeet(ctx.encounter.id, ctx.sheet.id, save.characterId, rangeFt),
   );
+  // "You or a creature you can see": another's save answers only when the
+  // holder sees who made it.
+  const hidden = (save: LastSave) =>
+    seen && save.characterId !== ctx.sheet.id ? unseenRefusal(ctx.encounter?.id, ctx.sheet, { id: save.characterId, name: getSheetById(save.characterId)?.name ?? "that creature" }, name) : null;
+  const near = inReach.filter((save) => !hidden(save));
   const forcedBy = (save: LastSave) => {
     if (!named || !ctx.encounter) return true;
     return save.forcer.id === named || resolveTargetFoe(ctx.encounter.campaignId, ctx.encounter, named)?.id === save.forcer.id;
@@ -360,6 +367,10 @@ function savedAgainst(ctx: Ctx, name: string, rangeFt: number | undefined): { sa
   const save = near.filter(forcedBy).at(-1) ?? null;
   if (save) {
     return { save };
+  }
+  const unseen = inReach.filter(forcedBy).map(hidden).find(Boolean);
+  if (unseen) {
+    return unseen;
   }
   if (!open.length) {
     return { error: `${name} answers a successful INT, WIS or CHA save someone made against a creature, and the server has none on record this turn. Nothing was spent.`, refused: "rules" };
@@ -371,7 +382,7 @@ function savedAgainst(ctx: Ctx, name: string, rangeFt: number | undefined): { sa
 // damage the pet just took, so half of it comes back to the pet. Null when the
 // reaction answers the holder's own hit instead. The thirty feet between the
 // two are not measured: a pet has no place on the board (handed off).
-function resistPetDamage(ctx: Ctx, name: string, types: string[], label: string): ToolResult | ToolError | null {
+function resistPetDamage(ctx: Ctx, name: string, types: string[], label: string, rangeFt: number): ToolResult | ToolError | null {
   // The pet named by petName, or by the variant its card sends.
   const named = (ctx.args.petName ?? ctx.args.variant ?? "").trim();
   const own = freshLastHit(ctx.campaign.id, ctx.sheet.id, (hit) => hit.source === "attack" && !answeredBy(hit, label));
@@ -399,6 +410,10 @@ function resistPetDamage(ctx: Ctx, name: string, types: string[], label: string)
   }
   if (!pet) {
     return { error: `${ctx.sheet.name}'s ${record.petName} is no longer with them. Nothing was spent.`, refused: "rules" };
+  }
+  const fight = getActiveEncounter(ctx.campaign.id);
+  if (fight && !withinFeet(fight.id, now.id, petPlaceOf(now, pet), rangeFt)) {
+    return { error: `${pet.name} is beyond ${rangeFt} feet of ${now.name}. Nothing was spent.`, refused: "rules" };
   }
   // Resistance halves the damage, rounded down: what it took less that half comes back.
   const back = dealt - Math.floor(dealt / 2);
@@ -741,8 +756,7 @@ function resolve(ctx: Ctx, found: Found): ToolResult | ToolError {
       if (does.bond && !(ctx.sheet.pets ?? []).some((pet) => pet.kind === does.bond && pet.hp > 0) && !petDropped(ctx.campaign.id, ctx.sheet.id)) {
         return { error: `${reaction.name} needs ${ctx.sheet.name}'s ${does.bond} up and out, and it is not: summon_pet first. Nothing was spent.`, refused: "rules" };
       }
-      // A bond's range to the pet always holds: the pet stands with its owner
-      // (pet-place.ts, ruling D2), so only an ally's distance is measured.
+      // An ally's distance, or the bond's own pet's (resistPetDamage).
       if (encounter && target.id !== ctx.sheet.id && !withinFeet(encounter.id, ctx.sheet.id, target.id, does.rangeFt)) {
         return { error: `${target.name} is beyond ${does.rangeFt} feet of ${ctx.sheet.name}. Nothing was spent.`, refused: "rules" };
       }
@@ -750,8 +764,12 @@ function resolve(ctx: Ctx, found: Found): ToolResult | ToolError {
       // trigger (last-save.ts, pet-tools.ts), when the call names the pet or the
       // holder has no hit of their own open.
       if (does.bond) {
-        const pet = resistPetDamage(ctx, reaction.name, does.types, label);
+        const pet = resistPetDamage(ctx, reaction.name, does.types, label, does.rangeFt);
         if (pet) return pet;
+        const near = (ctx.sheet.pets ?? []).filter((entry) => entry.kind === does.bond && entry.hp > 0);
+        if (encounter && near.length && !near.some((entry) => withinFeet(encounter.id, ctx.sheet.id, petPlaceOf(ctx.sheet, entry), does.rangeFt))) {
+          return { error: `${near[0].name} is beyond ${does.rangeFt} feet of ${ctx.sheet.name}. Nothing was spent.`, refused: "rules" };
+        }
       }
       const hit = lastHitOn(ctx, target, label);
       if ("error" in hit) return hit;
@@ -875,7 +893,7 @@ function resolve(ctx: Ctx, found: Found): ToolResult | ToolError {
     }
     case "strike_back": {
       // Vigilant Rebuke answers a save, not a hit (savedAgainst).
-      const saved = does.afterSave ? savedAgainst(ctx, reaction.name, does.rangeFt) : null;
+      const saved = does.afterSave ? savedAgainst(ctx, reaction.name, does.rangeFt, reaction.sees === "target") : null;
       if (saved && "error" in saved) return saved;
       // The open hit by the creature named, when one is.
       const record = does.afterSave
@@ -1050,6 +1068,9 @@ function resolve(ctx: Ctx, found: Found): ToolResult | ToolError {
       // "A creature you can see" (the Stone Rune): asked of the one it charms.
       const unseenFoe = reaction.sees === "attacker" ? unseenRefusal(encounter.id, ctx.sheet, { id: enemy.id, name: enemy.displayName }, reaction.name) : null;
       if (unseenFoe) return unseenFoe;
+      // "A Huge or smaller creature" (Perfected Armor's pull).
+      const tooBig = does.maxSize ? sizeRefusal(reaction.name, enemy, does.maxSize, holder.level) : null;
+      if (tooBig) return tooBig;
       // A reaction with variants takes the one named whole after its name
       // ("Raging Storm tundra"); a miss is refused before anything rolls.
       const variants = Object.entries(does.variants ?? {});
@@ -1094,6 +1115,13 @@ function resolve(ctx: Ctx, found: Found): ToolResult | ToolError {
       return failed;
     }
     case "gain_condition": {
+      // "When a creature you can see dies" (Tokens of the Departed): the one
+      // whose death is on record.
+      const ask: TriggerAsk = { campaignId: ctx.campaign.id, reactor: ctx.sheet, holder, name: reaction.name, targetEnemyId: ctx.args.targetEnemyId, label: answerKey(textKey(reaction.name), ctx.sheet.id) };
+      const spec = reaction.sees === "attacker" ? triggerSpecOf(ask) : null;
+      const died = spec ? openTriggersFor(ask, spec).at(-1) : undefined;
+      const unseenDeath = died ? unseenRefusal(getActiveEncounter(ctx.campaign.id)?.id, ctx.sheet, { id: died.creatureId ?? null, name: died.creatureName }, reaction.name) : null;
+      if (unseenDeath) return unseenDeath;
       // A soul trinket is counted, up to the proficiency bonus (mt-mr-trinkets.ts).
       if (textKey(does.condition) === SOUL_TRINKET) {
         return gainTrinket(ctx.campaign, ctx.sheet);

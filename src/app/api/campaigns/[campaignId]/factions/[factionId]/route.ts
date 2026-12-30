@@ -1,4 +1,4 @@
-import { isErrorResponse, requireStoryAuthority } from "@/lib/campaign-api";
+import { isErrorResponse, requireGmSide } from "@/lib/campaign-api";
 import { deleteFaction, getFaction, updateFaction } from "@/lib/db/factions";
 import { getSheetById, listSheets } from "@/lib/db/sheets";
 import { normalizeFactionAttitude } from "@/lib/dm/faction-logic";
@@ -18,7 +18,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 async function requireFaction(campaignId: string, factionId: string) {
-  const context = await requireStoryAuthority(campaignId);
+  const context = await requireGmSide(campaignId);
   if (isErrorResponse(context)) {
     return context;
   }
@@ -81,6 +81,7 @@ export async function PATCH(
     ...(raw.ranks ? { ranks: raw.ranks } : {}),
     ...(raw.values ? { values: raw.values } : {}),
     ...(raw.hidden !== undefined ? { hidden: raw.hidden } : {}),
+    ...(raw.reach !== undefined ? { reach: raw.reach } : {}),
   });
   if (updated && found.faction.hidden && !updated.hidden && found.campaign.kind !== "workshop") {
     factionsShown(campaignId, [updated]);

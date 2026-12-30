@@ -310,6 +310,10 @@ export const SERVER_FEATURES = {
   // An older host strips it unread and answers that the spell needs another
   // tool, so it stays hidden there.
   castOnNpc: true,
+  // use_resource's `onNpc` (the console's "Used on someone with no sheet"):
+  // Lay on Hands on a villager spends the pool. An older host strips it
+  // unread and heals the paladin instead, so it stays hidden there.
+  featureOnNpc: true,
   // take_action's `petName` (the console's "Their familiar helps"): the
   // familiar takes the Help action. An older host strips it unread and the
   // character helps with their own action, so it stays hidden there.
@@ -421,6 +425,10 @@ export const SERVER_FEATURES = {
   // An older host strips `ammo` unread and fires ordinary arrows, so the app
   // offers the pick only where the host reads it.
   magicAmmo: true,
+  // The Flurry of Blows card names its creature, and the host makes both
+  // strikes. An older host reads the same card as the ki spent and no more, so
+  // the app keeps the card that says to play Unarmed strike next.
+  flurryAims: true,
   // pc_attack's `overchannel`, for an attack spell at its maximum damage. An
   // older host strips it unread and rolls the dice, so the console hides it.
   attackOverchannel: true,
@@ -704,6 +712,19 @@ export const SERVER_FEATURES = {
   // `fromChapter` on a Timeline event. An older host drops it unread, so a
   // chapter kept as an event would be offered again for ever.
   chapterEvents: true,
+  // The clock-to-calendar setting on /world/clock-years and a chapter's
+  // clockInstant (src/lib/worldforge/chapter-dates.ts). An older host has
+  // neither, so the Timeline's control for it waits for this flag.
+  chapterDates: true,
+  // How a side is led, as its author says (src/lib/dm/lead-ways-logic.ts):
+  // `leadWays` on a Workshop monster's block and on a prepared fight's plan.
+  // An older host drops both unread, so the pickers wait for this flag.
+  leadWays: true,
+  // Items an author places on a creature of a prepared fight (issue 1500,
+  // magic items on enemies; src/lib/dm/placed-items-logic.ts): `items` on a
+  // plan's per-creature override. An older host drops it unread, so the
+  // picker waits for this flag.
+  enemyItems: true,
   // Hidden things on the map (src/lib/dm/board-secrets.ts): the console's
   // "hidden" word on a fight's enemy lines, hidden props on a prepared map,
   // hidden pins on the region map. An older host reads "hidden" as part of
@@ -825,6 +846,42 @@ export const SERVER_FEATURES = {
   // worldforge/say.ts). An older host drops the field unread, so the
   // editor leaves its input out there.
   entrySay: true,
+  // "The party knows this" on a WorldForge link (WorldLink.partyKnows) and
+  // the web of what the party knows drawn from it (src/lib/worldforge/
+  // party-web.ts). An older host drops the mark unread, so the tick and the
+  // switch on the Web view are left out there.
+  partyWeb: true,
+  // The web of what the party knows as every seat's own view, Story > Web
+  // (/world/party-web, src/app/campaigns/[campaignId]/PartyWebPanel.tsx). An
+  // older host has no such route, so the section is left out there.
+  partyWebView: true,
+  // A faction's or a culture's usual company (`company` on a WorldForge
+  // entry, src/lib/worldforge/company.ts) and a prepared fight's "Fill from
+  // faction" (/dm/encounter-templates/company). An older host drops the
+  // field unread and has no such route, so neither is shown there.
+  usualCompany: true,
+  // Which faction is in a fight (src/lib/dm/fight-prep-logic.ts): "How they
+  // fight" on a faction's or a culture's entry (`tactics`) and whose fight
+  // a prepared fight is (`source` in its plan). An older host drops both
+  // unread, so the field and the line under "Fill from faction" are left
+  // out there.
+  factionFights: true,
+  // A faction's or a culture's own leader and nerve answers (`leadWays` on
+  // its entry, src/lib/worldforge/company.ts). An older host drops them
+  // unread, so the pickers on its page wait for this flag.
+  factionLeadWays: true,
+  // Two ties between groups that the game reads (the factions design, step
+  // 1): a group serves another, one of them first, or is a member of one.
+  // The Factions shelf is drawn as a tree by who serves whom first, and a
+  // group with no fighting style of its own takes the one of the group it
+  // serves (src/lib/worldforge/group-ties.ts). An older host reads a link's
+  // "served first" mark as nothing and sends no tree, so the shelf stays a
+  // list there and the mark is not offered.
+  groupTies: true,
+  // A faction's reach (the factions design, step 4): how far it reaches,
+  // set on the faction routes and read with its power. An older host drops
+  // the field, so the picker is not offered there.
+  factionReach: true,
   // Take out of the fight and its Undo (/encounter/take-out,
   // src/lib/dm/fight-removal.ts), with the creatures that can be put back in
   // the fight's `takenOut`. An older host has no such route, so its entries
@@ -848,6 +905,10 @@ export const SERVER_FEATURES = {
   // overworld route. An older host drops them unread, so the tool is not
   // offered there.
   kingdoms: true,
+  // Who rules a kingdom (the factions design, step 2): `kingdomRuler` on the
+  // overworld route, and `ruler` and `rulerName` on each kingdom it answers.
+  // An older host drops the first unread, so the picker is not offered there.
+  kingdomRulers: true,
   // A long text read a part at a time, and notes on entries the world has
   // (src/lib/worldforge/forge-reading.ts): `reading` on the forge's tools and
   // `notes` on its apply. An older host drops both, so the page sends it one
@@ -861,6 +922,10 @@ export const SERVER_FEATURES = {
   // `silences` in the world's document. An older host's document has none and
   // drops the rows unread, so "Leave it" is offered only with this.
   healthSilences: true,
+  // Ask helps with building (src/lib/worldforge/ask-build.ts): `build` on
+  // the `ask` tool of /world/ai. An older host drops it and answers as it
+  // always did, with no suggestions, so the choice is not offered there.
+  askBuild: true,
   // "Base AC while unarmoured" on a workshop item (item-data.ts
   // normalizeEffects, ac_base). An older host drops the effect as it saves
   // the item, so the editor does not offer it there.
@@ -869,6 +934,22 @@ export const SERVER_FEATURES = {
   // kindle-item.ts). An older host's blade always burns and use_item refuses
   // it, so the Hand deals no "Light" card there.
   kindledWeapons: true,
+  // When a rest ends (take_rest `until`, rest-plan.ts). An older host drops
+  // the field unread and rests from the hour it is, so the GM's Rest form
+  // leaves "Rest until" out there.
+  restUntil: true,
+  // A quest keeps the coin promised for it and pays it once, to every hero:
+  // `reward` and `pay` on a quest's POST and PATCH (quest-reward-logic.ts). An
+  // older host drops both unread, so the log offers neither there.
+  questPay: true,
+  // A pet or a steed named by its player (PATCH /sheet/pet,
+  // src/lib/dm/pet-name.ts). An older host has no such route, so a party
+  // card's menu leaves "Rename" out there.
+  petNames: true,
+  // A familiar, a companion or a drake has a token of its own: the view's
+  // `pets` says where its player may send it, and the move route takes `pet`
+  // (src/lib/dm/pet-walk.ts).
+  petTokens: true,
 } as const;
 export type ServerFeatures = { [K in keyof typeof SERVER_FEATURES]: boolean };
 

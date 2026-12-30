@@ -3,6 +3,7 @@ import { spellAuthorsFor } from "@/lib/dm/spell-authors";
 import { getCampaignById, type Campaign } from "@/lib/db/campaigns";
 import {
   getActiveEncounter,
+  getEncounter,
   getEnemy,
   insertEnemy,
   listEnemies,
@@ -28,6 +29,10 @@ import { synthesizeStats } from "@/lib/bestiary/synthesize";
 import { madeUpFoeStats } from "@/lib/bestiary/made-up-foe";
 import { encounterCeiling, evaluateEncounter, fitWords } from "@/lib/srd/encounter-math";
 import { nameArrivals, spliceIntoOrder, unnumbered } from "@/lib/dm/encounter-logic";
+import { plainAttackName } from "@/lib/bestiary/attack-text";
+import { searchedBlock } from "@/lib/dm/carried-logic";
+import { fieldKit } from "@/lib/dm/kit";
+import { fieldRolledItems } from "@/lib/dm/rolled-items";
 import { findSpawnTiles } from "@/lib/battlemap/tactics";
 import { occupiedTiles } from "@/lib/battlemap/view";
 import { enemyFootprint } from "@/lib/battlemap/footprint";
@@ -46,7 +51,8 @@ import { plannedEntry } from "@/lib/dm/planned-foes";
 import type { PlannedFoe } from "@/lib/dm/planned-foes-logic";
 import { fightingParty, keepThePeople, MAX_COMBATANTS, partyLevelsFor } from "@/lib/dm/party-budget";
 import { atTheFight } from "@/lib/dm/fight-away-logic";
-import { arrivalsFor, returningRow, survivorNamed, unknownReturning } from "@/lib/dm/foe-return";
+import { doubleInRoster } from "@/lib/dm/one-body";
+import { arrivalsFor, minutesSinceFight, returningRow, searchedFoes, STILL_ABOUT_MINUTES, survivorNamed, unknownReturning } from "@/lib/dm/foe-return";
 import { initLegendaryPools } from "@/lib/dm/legendary-tools";
 import { isDefeated } from "@/lib/dm/knockout";
 import { linkPairs, mountSizeProblem, onOwnToken, takingOwnTurn } from "@/lib/dm/enemy-riders";
@@ -176,12 +182,35 @@ function toldLook(request: EnemyRequest): { race?: string; gender?: Gender } {
 // ENEMY_HIT_POINTS=average fields everyone at the block's number, as before
 // (the test suites, which queue their dice in the order the engine throws
 // them and count a goblin's 7 hit points down).
-export function fieldedStats(entry: ResolvedEnemyRequest, carried: boolean): EnemyStats {
+// `stats`: the block the copy fights with, when its kit was drawn
+// (fieldedCopies below); its hit dice are the entry's either way.
+export function fieldedStats(entry: ResolvedEnemyRequest, carried: boolean, stats: EnemyStats = entry.stats): EnemyStats {
   if (carried || entry.npcId || entry.sheetFoe || serverEnv("ENEMY_HIT_POINTS") === "average") {
-    return entry.stats;
+    return stats;
   }
-  const total = rollExpression(hitDiceText(hitDiceOf(entry.stats))).total;
-  return { ...entry.stats, maxHp: hitPointsFromRoll(entry.stats, total) };
+  const total = rollExpression(hitDiceText(hitDiceOf(stats))).total;
+  return { ...stats, maxHp: hitPointsFromRoll(stats, total) };
+}
+
+// Every creature of a fight with its kit drawn, where its author armed its
+// kind with more than the block prints (issue 1500; src/lib/dm/kit.ts),
+// which also puts the weapon in its name. `name` is the one it was numbered
+// under. Drawn before the group's initiative die, because the weapon is part
+// of the name the initiative is recorded under; each copy's hit points are
+// still rolled after it, as it is made (fieldedStats above), so the dice
+// fall in the order they always did. Kit is for a creature new to the
+// story's fights, as rolled hit points are: one come back is as it left,
+// and a Cast NPC or a character fighting from a sheet carries arms of their
+// own.
+export function fieldedCopies(arrivals: ReadonlyArray<{ entry: ResolvedEnemyRequest; name: string; carried: boolean }>): Array<{ stats: EnemyStats; name: string }> {
+  return fieldKit(
+    arrivals.map(({ entry, name, carried }) => ({
+      stats: entry.stats,
+      name,
+      group: `${entry.slug}:${textKey(entry.name)}`,
+      fresh: !carried && !entry.npcId && !entry.sheetFoe,
+    })),
+  );
 }
 
 // One initiative roll for each group of identical creatures: "The GM makes
@@ -283,7 +312,10 @@ export function resolveEnemyRequests(
     }
     const survivor = campaignId ? survivorNamed(campaignId, setting, request) : null;
     if (survivor) {
-      field(carriedEntry(survivor), request, group);
+      // One who fought before the Cast had them is theirs from here on, or
+      // their record would field them a second time (party-npcs-fight.ts).
+      const known = survivor.npcId ? null : castMemberNamed(everyone, survivor.displayName);
+      field({ ...carriedEntry(survivor), ...(known ? { npcId: known.id } : {}) }, request, group);
       continue;
     }
     const npc = cast.find((entry) => textKey(entry.name) === wanted || entry.aliases.some((alias) => textKey(alias) === wanted));
@@ -401,7 +433,8 @@ function castStandIn(campaignId: string, cast: readonly Npc[], request: EnemyReq
   }
   const last = lastAppearanceOfNpc(campaignId, npc.id);
   if (last) {
-    return { ...carriedEntry(latestAppearance(last.id) ?? last), npcId: npc.id };
+    const row = latestAppearance(last.id) ?? last;
+    return { ...(grownSince(campaignId, row) ?? carriedEntry(row)), npcId: npc.id };
   }
   const campaign = fieldsByName(npc) && npc.attitude === "hostile" ? getCampaignById(campaignId) : null;
   if (!campaign) {
@@ -414,6 +447,19 @@ function castStandIn(campaignId: string, cast: readonly Npc[], request: EnemyReq
   return entry;
 }
 
+// The story's own boss, back a day or more after an earlier fight: made again
+// for the party as it stands now. Their row froze them at the challenge of
+// that day, so an antagonist met at 2nd level, or who had stood beside the
+// party as one of its guards, fought the last act as they were then. Sooner
+// than that they come back hurt, as the fight left them (foe-return.ts).
+function grownSince(campaignId: string, row: EncounterEnemy): ResolvedEnemyRequest | null {
+  if (row.status === "dead" || (minutesSinceFight(campaignId, row) ?? 0) < STILL_ABOUT_MINUTES) {
+    return null;
+  }
+  const now = plannedEntry(campaignId, { monster: row.displayName });
+  return now?.planned?.foe.boss && now.stats.cr > row.cr ? now : null;
+}
+
 // A creature from an earlier fight, fighting as that row had it: its block,
 // its name, who it is.
 function carriedEntry(row: EncounterEnemy): ResolvedEnemyRequest {
@@ -421,10 +467,14 @@ function carriedEntry(row: EncounterEnemy): ResolvedEnemyRequest {
   // before the column keeps the pick the board drew it with, from its id. A
   // Cast NPC's is read from the Cast instead.
   const gender = row.gender || (row.npcId ? "" : pickedGender(row.id));
+  // One spared at the end of a fight the party held left what it had there,
+  // for them to take, once (carried-logic.ts searchedBlock).
+  const fight = getEncounter(row.encounterId);
+  const stats = fight && fight.status !== "active" && searchedFoes(fight).some((enemy) => enemy.id === row.id) ? searchedBlock(row.stats) : row.stats;
   return {
     slug: row.slug,
-    name: row.displayName,
-    stats: row.stats,
+    name: stats !== row.stats && row.stats.kit ? plainAttackName(row.displayName) : row.displayName,
+    stats,
     returning: row.id,
     ...(row.npcId ? { npcId: row.npcId } : {}),
     ...(row.race ? { race: row.race } : {}),
@@ -566,6 +616,10 @@ export function handleAddEnemies(
     return argumentsRefusal('Invalid add_enemies arguments. Send {"enemies":[{"monster":"goblin","count":2}]}.', addArgsSchema, rawArguments);
   }
   const outcome = resolveEnemyRequests(campaign.gameSettings, args.enemies, spellAuthorsFor(campaign), campaign.id);
+  const double = doubleInRoster(campaign, outcome);
+  if (double) {
+    return double;
+  }
   if ("unknownMonster" in outcome) {
     return unknownMonsterRefusal(campaign.id, outcome.unknownMonster, args.enemies.length);
   }
@@ -654,8 +708,12 @@ export function handleAddEnemies(
       }
     }
   }
-  const nameOf = (arrival: (typeof arriving)[number]) =>
+  const numberedAs = (arrival: (typeof arriving)[number]) =>
     arrival.carry ? carriedNames[carriedHere.indexOf(arrival)] : freshNames[freshHere.indexOf(arrival)];
+  // Each one's kit, before anything names it: the weapon a copy drew is part
+  // of the name its initiative is recorded under.
+  const copies = fieldedCopies(arriving.map((arrival) => ({ entry: arrival.entry, name: numberedAs(arrival), carried: Boolean(arrival.carry) })));
+  const nameOf = (arrival: (typeof arriving)[number]) => copies[arriving.indexOf(arrival)].name;
   // Enemy initiative rolls silently at spawn, like start_encounter: once
   // for each group of identical creatures. One back from an earlier fight
   // is no member of a group here and rolls alone.
@@ -665,14 +723,14 @@ export function handleAddEnemies(
     arriving.map(nameOf),
     ledIndexes(arriving.map((arrival) => arrival.entry)),
   );
-  const made = arriving.map((arrival, index) =>
+  const arrived = arriving.map((arrival, index) =>
     insertEnemy({
       encounterId: encounter.id,
       campaignId: campaign.id,
       slug: arrival.entry.slug,
       displayName: nameOf(arrival),
       initiative: initiatives[index],
-      stats: fieldedStats(arrival.entry, Boolean(arrival.carry)),
+      stats: fieldedStats(arrival.entry, Boolean(arrival.carry), copies[index].stats),
       ...(arrival.entry.npcId ? { npcId: arrival.entry.npcId } : {}),
       race: arrival.entry.race,
       gender: arrival.entry.gender,
@@ -680,6 +738,10 @@ export function handleAddEnemies(
       ...(arrival.carry ? { arrives: arrival.carry.arrives } : {}),
     }),
   );
+  // What a newcomer is found with (rolled-items.ts), as at a fight's start:
+  // after its initiative and its hit dice.
+  const fresh = arrived.flatMap((enemy, index) => (!arriving[index].carry && !arriving[index].entry.npcId && !arriving[index].entry.sheetFoe ? [enemy.id] : []));
+  const made = fieldRolledItems(campaign, encounter.id, fresh) ? arrived.map((enemy) => getEnemy(enemy.id) ?? enemy) : arrived;
   // Each rider on its mount (enemy-riders.ts). One who rejoins on the row it
   // fled on is not among these, so its mount arrives beside it, unridden.
   const inserted = linkPairs(made, carriedIndexes(arriving.map((arrival) => arrival.entry)), arriving.map((arrival) => arrival.entry.led));

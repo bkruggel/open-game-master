@@ -5,6 +5,7 @@ import { questLogReadScope } from "@/lib/language/text-logic";
 import { z } from "zod";
 import { ACTION_MAX_CHARS, formatCount, textLength } from "@/lib/text-limits";
 import { requestT } from "@/lib/request-locale";
+import { contentName } from "@/lib/content/names";
 import { castRefusalLine } from "@/lib/battlemap/cast-refusal-words";
 import type { Locale } from "@/lib/messages-logic";
 import { resolveActionCharacter } from "@/lib/player-characters";
@@ -30,6 +31,7 @@ import { aiTurnNamedBySeat, commandedSheet, dominatedRefusal, gmCompanionReactor
 import { openHits } from "@/lib/dm/last-hit";
 import { activePublicEncounter } from "@/lib/db/encounter-view";
 import { allyReactions } from "@/lib/battlemap/hand-react";
+import { sightForReaction } from "@/lib/dm/reaction-sight";
 import { aiTurnRefusal } from "@/lib/workshop/test-seats-logic";
 import type { ActKind } from "@/lib/dm/can-act";
 import { heroFell } from "@/lib/characters/fallen-logic";
@@ -158,6 +160,7 @@ function kindOfIntent(intent: MessageIntent): ActKind {
 //   surprised, the first round       → table.hand.gate.surprised
 //   no_initiative                    → table.hand.gate.noInitiative
 //   not_your_turn                    → table.hand.gate.notYourTurn
+//   a weapon the hero does not carry  → its own words
 //   the reaction spent (action-budget, what = the feature or "The reaction")
 //                                    → table.hand.gate.reactionSpent
 // The cast guard's own refusals (a raging caster, untrained armor, the
@@ -206,6 +209,14 @@ function engineRefusalKey(error: string, kind: ActKind, name: string, what: stri
     if (who) {
       return t("It is {who}'s turn, not {name}'s. Off their own turn a character can only use their reaction. What they declared waits for their turn.", { who: who === "someone else" ? t("someone else") : who, name });
     }
+  }
+  // intent-check.ts weaponMissing, in pc-attack-profile.ts notCarriedLine's words.
+  const missing = /^ carries no (.+)\. (?:Their weapons: (.+)|They carry no weapon)\.$/.exec(error.startsWith(name) ? error.slice(name.length) : "");
+  if (missing) {
+    const weapon = contentName("items", missing[1], locale);
+    return missing[2]
+      ? t("{name} carries no {weapon}. Their weapons: {weapons}.", { name, weapon, weapons: missing[2].split(", ").map((own) => contentName("items", own, locale)).join(", ") })
+      : t("{name} carries no {weapon}, and no other weapon.", { name, weapon });
   }
   const reactionSpent = `${name} has already used their reaction; it comes back at the start of their next turn. ${what} does not happen.`;
   if (error === reactionSpent) {
@@ -397,7 +408,7 @@ export async function POST(
   const typedReaction = kind === "do" && (isTypedReaction(played) || (!played && parsed.data.reaction === true));
   const intent = typedReaction ? TYPED_REACTION : played;
   if (companionReactor && intent?.card !== "reaction") {
-    return Response.json({ error: `${companionReactor.name} acts on their own turn; between turns only their reaction cards are played.` }, { status: 409 });
+    return Response.json({ error: t("{name} acts on their own turn; between turns only their reaction cards are played.", { name: companionReactor.name }) }, { status: 409 });
   }
   // Floor control: during a spotlight only the named players may act (ooc is
   // always allowed); the floor releases once ALL of them have answered.
@@ -419,20 +430,21 @@ export async function POST(
     // Any hero's open hit once let words through for a hero with nothing to
     // answer: the hit must be on them, or on an ally a reaction they hold
     // covers, as the Hand reads it (hand-react.ts allyReactions).
+    const sight = reactor && encounterNow ? sightForReaction(encounterNow, reactor) : {};
     const hitOpen =
       reactor !== null &&
       encounterNow !== null &&
       (openHits(campaignId, reactor.id).length > 0 ||
-        (activePublicEncounter(campaignId)?.lastHits ?? []).some((hit) => hit.characterId !== reactor.id && allyReactions(reactor, hit).length > 0));
+        (activePublicEncounter(campaignId)?.lastHits ?? []).some((hit) => hit.characterId !== reactor.id && allyReactions(reactor, hit, sight.feet, sight.unseen).length > 0));
     if (!reactor || !encounterNow || !hitOpen) {
       return Response.json(
-        { error: `No hit is open for ${reactor?.name ?? "that character"} to answer now. Send it as the hero whose turn it is, or as table talk.` },
+        { error: t("No hit is open for {name} to answer now. Send it as the hero whose turn it is, or as table talk.", { name: reactor?.name ?? t("that character") }) },
         { status: 409 },
       );
     }
     if (encounterNow.reactionsUsed.includes(reactor.id)) {
       return Response.json(
-        { error: `${reactor.name} has already used their reaction; it comes back at the start of their next turn.` },
+        { error: t("{name} has already used their reaction; it comes back at the start of their next turn.", { name: reactor.name }) },
         { status: 409 },
       );
     }
@@ -573,7 +585,7 @@ export async function POST(
   // commands it (a commander who left, or a companion turned on the party,
   // commands nobody), not the sheet's field the screen read.
   if (sheet.isCompanion && !playsCompanion && !commandedSheet(campaign, user.id, sheet.id)) {
-    return Response.json({ error: `${sheet.name} is not under your command; the GM plays them.`, floor }, { status: 409 });
+    return Response.json({ error: t("{name} is not under your command; the GM plays them.", { name: sheet.name }), floor }, { status: 409 });
   }
   // A hero who fell acts no more (issue 655): the composer says so, and a
   // connected agent or an older screen posting for them is told the same,

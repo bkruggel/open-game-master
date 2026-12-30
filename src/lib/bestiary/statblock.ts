@@ -8,6 +8,8 @@ import { multiattackOf, parseMultiattackCount, type RoutineStep } from "@/lib/be
 import { asNumber, asString, formatSpeed, lairOptionsOf, parseBlockExtras, sizeOf, subtypeOf } from "@/lib/bestiary/block-fields";
 import { hitDiceText, readHitDice } from "@/lib/bestiary/hit-points-logic";
 import { parseAttack } from "@/lib/bestiary/attack-parse";
+import type { LeadWays } from "@/lib/dm/lead-ways-logic";
+import type { Carried } from "@/lib/dm/carried-logic";
 import {
   ENGINE_TRAIT_NAMES,
   mergeSpellcasting,
@@ -100,6 +102,22 @@ export type EnemyStats = {
   // storyteller reads it while the creature is in a fight, and no player is
   // shown it. Only on a creature made in the Workshop that has one.
   tactics?: string;
+  // How a side this creature leads is led, where its author says
+  // (src/lib/dm/lead-ways-logic.ts): read by the engine alone, when this is
+  // the creature that leads. Only on a creature made in the Workshop.
+  leadWays?: LeadWays;
+  // The weapon this copy was handed in place of the one its block prints
+  // (src/lib/dm/kit-logic.ts), and whether it is its group's prize. The
+  // attack above is already written for it; this only says so. Absent on a
+  // creature that fights as printed.
+  kit?: { weapon: string; prize?: true };
+  // What this copy carries that its author placed on it (issue 1500, magic
+  // items on enemies; src/lib/dm/carried-logic.ts): a magic weapon already
+  // written into the attack above, a healing potion the engine may drink
+  // for it, and things it only carries. The engine alone reads it, and what
+  // is left when the creature falls is told at the fight's end. Absent on a
+  // creature nobody placed anything on.
+  carried?: Carried[];
   resist: string;
   immune: string;
   vulnerable: string;

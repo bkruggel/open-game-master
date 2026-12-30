@@ -100,9 +100,15 @@ export type AfterRollRow = {
   // Only a spell's attack roll (Seeking Spell).
   spellAttack?: boolean;
   // The Hand deals no card for it: one played after the roll had landed
-  // spent a use and changed nothing (hand-spells.ts, hand-options.ts).
-  // use_resource still takes it, for a roll that cannot wait.
+  // spent a use and changed nothing (hand-spells.ts, hand-options.ts). No
+  // tool call of its own spends it either: with no roll to ride, the call
+  // took the use and changed nothing (the ruling on issue #1732,
+  // after-roll.ts bareSpendRefusal).
   cardOnly?: boolean;
+  // The file whose door takes a bare use_resource for a cardOnly row, on a
+  // hit already on record this turn and refusing before one (Orcish Fury):
+  // that call never spends for nothing, so it is not refused.
+  bareDoor?: string;
   // The holder's own use is offered among the helpers' choices, after
   // theirs, where whether its reaction is free is read from the fight
   // (after-roll.ts allyChoicesFor), not with the roller's own options.
@@ -350,6 +356,7 @@ export const AFTER_ROLL_ROWS = [
     when: "hit",
     hitBy: "weapon",
     cardOnly: true,
+    bareDoor: "orcish-fury.ts",
     label: "Orcish Fury: add a weapon die",
     note: "Spend your use of Orcish Fury: this hit rolls one of the weapon's damage dice once more and adds it.",
   },
@@ -430,6 +437,7 @@ export const AFTER_ROLL_ROWS = [
     effect: "own",
     module: "mt-mr-offers-logic.ts",
     when: "short",
+    cardOnly: true,
     label: "Homing Strikes: add 1{amount}",
     note: "Roll a Psionic Energy die and add it to this attack roll. The die is spent only if it turns the miss into a hit.",
   },
@@ -445,6 +453,7 @@ export const AFTER_ROLL_ROWS = [
     effect: "own",
     module: "mt-mr-offers-logic.ts",
     when: "short",
+    cardOnly: true,
     label: "Psi-Bolstered Knack: add 1{amount}",
     note: "Roll a Psionic Energy die and add it to this check. The die is spent only if it turns the failure into a success.",
   },
@@ -807,6 +816,13 @@ export function watchWords(power: WatchPower): { button: string; title: string; 
 export const AFTER_ROLL_COUNTERS: readonly string[] = AFTER_ROLL_ROWS.flatMap((row) => ("cardOnly" in row && row.cardOnly && row.cost === "counter" ? [row.counter] : []));
 // The Channel Divinity options spent from the card and no other.
 export const AFTER_ROLL_CHANNEL_OPTIONS: readonly string[] = AFTER_ROLL_ROWS.flatMap((row) => ("cardOnly" in row && row.cardOnly && row.cost === "channel_divinity" ? [row.feature] : []));
+// The options of a pool its own module spends from the card and no other
+// (Psionic Energy's Homing Strikes and Psi-Bolstered Knack, whose die goes
+// only when it carries the roll).
+export const AFTER_ROLL_OWN_OPTIONS: readonly string[] = AFTER_ROLL_ROWS.flatMap((row) => ("cardOnly" in row && row.cardOnly && row.cost === "own" ? [row.feature] : []));
+// The rows no use_resource or use_reaction call of its own spends: chosen on
+// the card, with no door that rides a roll on record.
+export const BARE_REFUSED_ROWS: readonly AfterRollRow[] = (AFTER_ROLL_ROWS as readonly AfterRollRow[]).filter((row) => row.cardOnly && !row.bareDoor);
 
 // The roll's kind in the table's words.
 export function kindOf(rollKind: string): AfterRollKind | null {

@@ -12,7 +12,9 @@ import { homebrewDataRefs, monsterStatsSpells, renameHomebrewDataRefs, renameMon
 import { spellFactsFor } from "@/lib/characters/catalog";
 import { matchGear } from "@/lib/srd/adventuring-gear";
 import { normalizeStock } from "@/lib/db/shops";
+import { withPlacedItems, type PlacedItem } from "@/lib/dm/placed-items-logic";
 import { textKey } from "@/lib/language/text-logic";
+import { companyOf, movedCompany } from "@/lib/worldforge/company";
 
 // Hand-built monsters across a campaign import between different authors
 // (audit finding WF-07). A Cast member's stat block and a fight's roster
@@ -80,11 +82,14 @@ export function foreignMonsters(sourceId: string, campaignId: string, refs: stri
 // (src/lib/worldforge/model.ts Binding).
 export function boundRefsOf(campaignId: string, kind: "monster" | "item"): string[] {
   if (!hasWorldDoc(campaignId)) return [];
-  const refs = Object.values(getWorldDoc(campaignId).entries)
+  const entries = Object.values(getWorldDoc(campaignId).entries);
+  const refs = entries
     .flatMap((entry) => entry.bindings)
     .filter((binding) => binding.kind === kind && homebrewRef(binding.ref))
     .map((binding) => binding.ref.trim());
-  return [...new Set(refs)];
+  // A usual company's creatures come along as a linked stat block does.
+  const company = kind === "monster" ? entries.flatMap((entry) => companyOf(entry).map((row) => row.ref)).filter(homebrewRef) : [];
+  return [...new Set([...refs, ...company])];
 }
 
 // A World entry's links, of one kind, moved to the records that arrived.
@@ -99,6 +104,10 @@ function relink(campaignId: string, kind: "monster" | "item", moved: Map<string,
       changed = true;
       return { ...binding, ref: to };
     });
+    if (kind === "monster" && companyOf(entry).some((row) => moved.has(row.ref))) {
+      entry.company = movedCompany(entry, (ref) => moved.get(ref) ?? ref);
+      changed = true;
+    }
   }
   if (changed) saveWorldDoc(campaignId, doc);
 }
@@ -153,8 +162,22 @@ export function foreignMonstersByName(sourceId: string, campaignId: string, name
   return out;
 }
 
-// The item names a campaign's shops stock and its roll-table rows give, of
-// the rows given.
+// The workshop items a campaign's prepared fights place on their creatures,
+// of the rows given: each by its slug, or by its name when it has none.
+function placedItemRefs(campaignId: string, only: PrepRows): string[] {
+  const refs: string[] = [];
+  for (const row of parsedRows<{ id: string; extras_json: string | null }>(`SELECT id, extras_json FROM encounter_templates WHERE campaign_id = ?`, campaignId)) {
+    if (!(only.encounters ?? []).includes(row.id)) continue;
+    withPlacedItems(parseJson<Record<string, unknown>>(row.extras_json ?? "{}", {}).overrides, (item) => {
+      refs.push(item.slug ?? item.name);
+      return item;
+    });
+  }
+  return [...new Set(refs)];
+}
+
+// The item names a campaign's shops stock, its roll-table rows give and its
+// prepared fights place, of the rows given.
 export function itemNamesOf(campaignId: string, only: PrepRows): string[] {
   const names: string[] = [];
   for (const row of parsedRows<{ id: string; stock_json: string; prepared_stock_json: string | null }>(`SELECT id, stock_json, prepared_stock_json FROM shops WHERE campaign_id = ?`, campaignId)) {
@@ -167,6 +190,7 @@ export function itemNamesOf(campaignId: string, only: PrepRows): string[] {
       if (entry?.ref?.kind === "item" && typeof entry.ref.name === "string") names.push(entry.ref.name);
     }
   }
+  names.push(...placedItemRefs(campaignId, only).filter((ref) => !homebrewRef(ref)));
   return [...new Set(names.filter((name) => name.trim()))];
 }
 
@@ -301,7 +325,8 @@ export function foreignItems(sourceId: string, campaignId: string, refs: string[
 }
 
 // After the copy: the items the copied World entries link to (`world`), and
-// the ones the copied shops stock and roll-table rows name, brought into the
+// the ones the copied shops stock, roll-table rows name and prepared fights
+// place on their creatures, brought into the
 // target owner's Homebrew the way monsters are (an identical one reused, one
 // of the same name with other rules kept beside it, the homebrew spells they
 // cast with them), and the links and copied rows pointed at them. Shops and
@@ -309,15 +334,16 @@ export function foreignItems(sourceId: string, campaignId: string, refs: string[
 export function bringItems(
   sourceId: string,
   campaignId: string,
-  copied: { shops?: string[]; tables?: string[] } = {},
+  copied: { shops?: string[]; tables?: string[]; encounters?: string[] } = {},
   world = true,
 ): { brought: string[]; reused: string[]; spells: string[] } {
   const target = getCampaignById(campaignId);
   const source = getCampaignById(sourceId);
   if (!target || !source) return { brought: [], reused: [], spells: [] };
+  const rows = { shops: copied.shops ?? [], tables: copied.tables ?? [], encounters: copied.encounters ?? [] };
   const foreign = [
-    ...(world ? foreignItems(sourceId, campaignId, boundRefsOf(campaignId, "item")) : []),
-    ...foreignItemsByName(sourceId, campaignId, itemNamesOf(campaignId, { shops: copied.shops ?? [], tables: copied.tables ?? [] })),
+    ...foreignItems(sourceId, campaignId, [...(world ? boundRefsOf(campaignId, "item") : []), ...placedItemRefs(campaignId, rows).filter(homebrewRef)]),
+    ...foreignItemsByName(sourceId, campaignId, itemNamesOf(campaignId, rows)),
   ];
   if (!foreign.length) return { brought: [], reused: [], spells: [] };
   const owner = target.ownerUserId;
@@ -347,7 +373,14 @@ export function bringItems(
     moved.set(textKey(ref), byName ? name : `${HOMEBREW}${made.id}`);
     brought.push(name);
   }
-  renamePrepRefs(campaignId, { item: new Map([...moved].filter(([key]) => !key.startsWith("homebrew "))) }, { shops: copied.shops ?? [], tables: copied.tables ?? [] });
+  const placed = new Map(
+    foreign.flatMap(({ ref }): Array<[string, PlacedItem]> => {
+      const slug = homebrewRef(ref) ? moved.get(textKey(ref)) : undefined;
+      const here = [...mine.values()].find((item) => `${HOMEBREW}${item.id}` === slug);
+      return slug && here ? [[ref.trim(), { name: here.name, slug }]] : [];
+    }),
+  );
+  renamePrepRefs(campaignId, { item: new Map([...moved].filter(([key]) => !key.startsWith("homebrew "))), placed }, rows);
   if (world) {
     relink(campaignId, "item", new Map(foreign.filter(({ ref }) => homebrewRef(ref)).map(({ ref }) => [ref.trim(), moved.get(textKey(ref)) ?? ref])));
   }
@@ -371,7 +404,7 @@ export function arrivingShelf(
     ...foreignMonstersByName(sourceId, campaignId, monsterNamesOf(sourceId, rows)),
   ];
   const items = [
-    ...(kinds.world ? foreignItems(sourceId, campaignId, boundRefsOf(sourceId, "item")) : []),
+    ...foreignItems(sourceId, campaignId, [...(kinds.world ? boundRefsOf(sourceId, "item") : []), ...placedItemRefs(sourceId, rows).filter(homebrewRef)]),
     ...foreignItemsByName(sourceId, campaignId, itemNamesOf(sourceId, rows)),
   ];
   return {

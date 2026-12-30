@@ -11,7 +11,8 @@ import { resolveMonster } from "@/lib/bestiary";
 import { invokeEngine } from "@/lib/dm/invoke";
 import { getTemplateSetup, type EncounterTemplate } from "@/lib/db/encounter-templates";
 import { layFightSetup } from "@/lib/workshop/fight-setup";
-import { applyTemplateExtras, applyTemplateMap } from "@/lib/dm/template-apply";
+import { getActiveEncounter } from "@/lib/db/encounters";
+import { applyTemplateExtras, applyTemplateMap, asFielded } from "@/lib/dm/template-apply";
 import { fightLine, rosterSummary, type TemplateEnemy, type TemplateExtras } from "@/lib/dm/encounter-template-logic";
 import { storedRace } from "@/lib/npc-race";
 import type { FightArrival } from "@/lib/dm/fight-event-logic";
@@ -222,12 +223,17 @@ export async function deployTemplate(
   userId: string,
   template: EncounterTemplate,
   options: OpeningOptions = {},
+  // Whose factions the plan names (template-apply.ts applyTemplateExtras).
+  groupsOf = campaign.id,
 ): Promise<DeployOutcome> {
   const opening = preparedOpening(template, template.enemies, options);
   const outcome = await invokeEngine(
     campaign,
     { kind: "human", userId },
     { name: "start_encounter", args: opening.args },
+    // Its creatures are found with their things once the plan is laid
+    // (template-apply.ts), not as they are made.
+    { prepared: true },
   );
   if (!outcome.ok) {
     return { ok: false, error: outcome.error };
@@ -240,15 +246,16 @@ export async function deployTemplate(
   const mapError = applyTemplateMap(campaign, template);
   // The rest of the plan lands on whatever board the fight ended up with:
   // where each enemy starts, who is hidden, the overrides, and the note.
-  applyTemplateExtras(campaign, userId, template);
+  applyTemplateExtras(campaign, userId, template, groupsOf);
   // A set-up saved from a test of it: the foes as the moment left them
   // (issue 685). The party's part is a test table's alone.
   const setup = getTemplateSetup(template.id);
   if (setup) {
     layFightSetup(campaign, template, setup);
   }
+  const begun = asFielded(outcome.result, getActiveEncounter(campaign.id)?.id);
   const result = opening.buildingLeftOut
-    ? { ...outcome.result, building: "No building was drawn: this prepared fight lays out its own saved map and positions." }
-    : outcome.result;
+    ? { ...begun, building: "No building was drawn: this prepared fight lays out its own saved map and positions." }
+    : begun;
   return mapError ? { ok: true, result, mapError } : { ok: true, result };
 }

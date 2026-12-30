@@ -1,3 +1,5 @@
+import { COMPANY_LABEL, COMPANY_LEAD_LABEL, COMPANY_TACTICS_LABEL, companyLeadWaysOf, companyOf, companyTacticsOf, type CompanyRow } from "@/lib/worldforge/company";
+import type { LeadWays } from "@/lib/dm/lead-ways-logic";
 import { SAY_LABEL, sayOf } from "@/lib/worldforge/say";
 import { typeFor, type Binding, type Canon, type FieldValue, type WorldDoc, type Shelf, type Entry } from "@/lib/worldforge/model";
 
@@ -26,9 +28,15 @@ export type Editable = {
   bindings: Binding[];
   // How the name is said; "" for none (src/lib/worldforge/say.ts).
   say: string;
+  // Whom it brings to a fight; empty for none (src/lib/worldforge/company.ts).
+  company: CompanyRow[];
+  // How they fight; "" for none (company.ts COMPANY_TACTICS_MAX).
+  tactics: string;
+  // How a side of theirs is led; {} for nothing said.
+  leadWays: LeadWays;
 };
 
-export const EDITABLE_KEYS = ["name", "tagline", "text", "article", "aliases", "tags", "portrait", "typeId", "folderId", "canon", "hiddenTruth", "notes", "fields", "bindings", "say"] as const;
+export const EDITABLE_KEYS = ["name", "tagline", "text", "article", "aliases", "tags", "portrait", "typeId", "folderId", "canon", "hiddenTruth", "notes", "fields", "bindings", "say", "company", "tactics", "leadWays"] as const;
 export type EditableKey = (typeof EDITABLE_KEYS)[number];
 
 // One conflicting field: a top-level key, or "fields.<id>" for a type field.
@@ -54,6 +62,9 @@ export function editableOf(doc: Pick<WorldDoc, "types">, entity: EntityLike): Ed
     fields: { ...entity.entry.fields },
     bindings: entity.entry.bindings.map((binding) => ({ ...binding })),
     say: sayOf(entity.entry),
+    company: companyOf(entity.entry).map((row) => ({ ...row })),
+    tactics: companyTacticsOf(entity.entry),
+    leadWays: { ...companyLeadWaysOf(entity.entry) },
   };
 }
 
@@ -97,6 +108,9 @@ export const EDITABLE_LABELS: Record<EditableKey, string> = {
   fields: "Fields",
   bindings: "Used at the table",
   say: SAY_LABEL,
+  company: COMPANY_LABEL,
+  tactics: COMPANY_TACTICS_LABEL,
+  leadWays: COMPANY_LEAD_LABEL,
 };
 
 // Checks a patch against what the entry holds now. Returns the patch to
@@ -140,7 +154,9 @@ export function mergeAgainst(
 // A conflicting value in words, for the editor's notice.
 export function describeValue(value: unknown): string {
   if (value === undefined || value === null || value === "") return "nothing";
-  if (Array.isArray(value)) return value.length ? value.join(", ") : "nothing";
+  // A list of rows (links, a usual company) has no words of its own here:
+  // joined, each row read "[object Object]".
+  if (Array.isArray(value)) return !value.length ? "nothing" : value.every((item) => typeof item === "string" || typeof item === "number") ? value.join(", ") : "a different list";
   if (typeof value === "object") {
     const year = value as { year?: unknown };
     return typeof year.year === "string" && year.year ? year.year : "a value";
