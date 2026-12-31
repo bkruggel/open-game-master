@@ -24801,7 +24801,10 @@
     "Each player takes their share on their own screen.": "Each player takes their share on their own screen.",
     "{giver} pays for {title}: {shares}.": "{giver} pays for {title}: {shares}.",
     "Paid for {title}: {shares}.": "Paid for {title}: {shares}.",
-    "The pay for {title} is the party's: {shares}.": "The pay for {title} is the party's: {shares}."
+    "The pay for {title} is the party's: {shares}.": "The pay for {title} is the party's: {shares}.",
+    "{on} of {total}": "{on} of {total}",
+    "{names} and {count} more": "{names} and {count} more",
+    "“{name}”, laid out like a published adventure to read or print. Its cover and credits are what you wrote on the Share page.": "“{name}”, laid out like a published adventure to read or print. Its cover and credits are what you wrote on the Share page."
   },
   "contexts": {
     "Home": {
@@ -37431,6 +37434,30 @@
       "few": "{count} strikes",
       "many": "{count} strikes",
       "other": "{count} strikes"
+    },
+    "{count} map could not be drawn here and stayed out.\u0000{count} maps could not be drawn here and stayed out.": {
+      "one": "{count} maps could not be drawn here and stayed out.",
+      "few": "{count} maps could not be drawn here and stayed out.",
+      "many": "{count} maps could not be drawn here and stayed out.",
+      "other": "{count} maps could not be drawn here and stayed out."
+    },
+    "{count} card\u0000{count} cards": {
+      "one": "{count} cards",
+      "few": "{count} cards",
+      "many": "{count} cards",
+      "other": "{count} cards"
+    },
+    "{count} thing here belongs to no story and stays out: {names}.\u0000{count} things here belong to no story and stay out: {names}.": {
+      "one": "{count} things here belong to no story and stay out: {names}.",
+      "few": "{count} things here belong to no story and stay out: {names}.",
+      "many": "{count} things here belong to no story and stay out: {names}.",
+      "other": "{count} things here belong to no story and stay out: {names}."
+    },
+    "{count} picture stayed out: missing on disk or over the size caps.\u0000{count} pictures stayed out: missing on disk or over the size caps.": {
+      "one": "{count} pictures stayed out: missing on disk or over the size caps.",
+      "few": "{count} pictures stayed out: missing on disk or over the size caps.",
+      "many": "{count} pictures stayed out: missing on disk or over the size caps.",
+      "other": "{count} pictures stayed out: missing on disk or over the size caps."
     }
   }
 }

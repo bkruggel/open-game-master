@@ -17707,7 +17707,10 @@
     "Each player takes their share on their own screen.": "Chaque joueur récupère sa part sur son propre écran.",
     "{giver} pays for {title}: {shares}.": "{giver} paie pour {title} : {shares}.",
     "Paid for {title}: {shares}.": "Payé pour {title} : {shares}.",
-    "The pay for {title} is the party's: {shares}.": "La récompense pour {title} revient au groupe : {shares}."
+    "The pay for {title} is the party's: {shares}.": "La récompense pour {title} revient au groupe : {shares}.",
+    "{on} of {total}": "{on} sur {total}",
+    "{names} and {count} more": "{names} et {count} de plus",
+    "“{name}”, laid out like a published adventure to read or print. Its cover and credits are what you wrote on the Share page.": "« {name} », mis en page comme une aventure publiée à lire ou imprimer. Sa couverture et ses crédits reprennent ce que tu as écrit sur la page Partager."
   },
   "contexts": {
     "this": {
@@ -23547,6 +23550,22 @@
     "{count} strike\u0000{count} strikes": [
       "{count} frappe",
       "{count} frappes"
+    ],
+    "{count} map could not be drawn here and stayed out.\u0000{count} maps could not be drawn here and stayed out.": [
+      "{count} carte n’a pas pu être dessinée ici et a été exclue.",
+      "{count} cartes n’ont pas pu être dessinées ici et ont été exclues."
+    ],
+    "{count} card\u0000{count} cards": [
+      "{count} fiche",
+      "{count} fiches"
+    ],
+    "{count} thing here belongs to no story and stays out: {names}.\u0000{count} things here belong to no story and stay out: {names}.": [
+      "{count} élément ici n’appartient à aucune histoire et reste exclu : {names}.",
+      "{count} éléments ici n’appartiennent à aucune histoire et restent exclus : {names}."
+    ],
+    "{count} picture stayed out: missing on disk or over the size caps.\u0000{count} pictures stayed out: missing on disk or over the size caps.": [
+      "{count} image est restée exclue : absente du disque ou au-dessus de la limite de taille.",
+      "{count} images sont restées exclues : absentes du disque ou au-dessus de la limite de taille."
     ]
   }
 }
