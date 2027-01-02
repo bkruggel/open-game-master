@@ -214,6 +214,10 @@ export const SERVER_FEATURES = {
   // console's "Rally the broken" asks for it; an older host refuses the
   // action.
   enemyRally: true,
+  // take_action's steady_aim: a rogue who has not moved spends the bonus
+  // action for advantage on their next attack and a speed of 0. The Hand's
+  // Steady Aim card and the console ask for it; an older host refuses it.
+  steadyAim: true,
   // The Hand's Mount card (hand-mount-logic.ts): the "mount" action of a
   // basic card and the creature it names. An older host's actions route
   // refuses the message, so the card is not dealt there.
@@ -486,6 +490,12 @@ export const SERVER_FEATURES = {
   // older host drops the first unread and refuses the second, so neither is
   // offered there.
   ritualBookPicks: true,
+  // Every choice a level left open, made on the character sheet at any time
+  // (src/lib/characters/owed-on-sheet.ts): GET /api/campaigns/[id]/sheet/owed
+  // says which (a subclass, improvements, skills, expertise, spells) and
+  // POST's `picks` makes them. An older host leaves them to the next
+  // level-up, so the sheet only lists them there.
+  owedOnSheet: true,
   // A workshop subclass's own choices (issue #833): the archetype's
   // `choices` field (a bloodline, an element, each option's damage type,
   // resistances, skills, languages and spells), which the workshop's

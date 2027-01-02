@@ -89,8 +89,7 @@ function LayerRow({ layer, ambience, steering }: { layer: AmbienceLayerName; amb
   const level = layer === "bed" ? ambience.bedLevel : ambience.musicLevel;
   const setLevel = layer === "bed" ? ambience.setBedLevel : ambience.setMusicLevel;
   // Repeat only matters where there is another take to move on to: a cue
-  // with one take loops it already (issue 1262). Every shipped room has one
-  // take, so the Room row shows it only where a table added room takes.
+  // with one take loops it already (issue 1262), as most shipped rooms do.
   // Where the table is on one song, the person steering turns Repeat and Next
   // for everybody; anybody else's are for their own ears.
   const together = Boolean(ambience.state.songs?.[layer]);
@@ -367,7 +366,7 @@ function LibraryInstall({ ambience }: { ambience: AmbienceAudio }) {
   }, [landed, ambience]);
   return (
     <div className="sound-note">
-      <p>{t("This server has no sound library yet, so every cue is silence. The rooms, music and sounds are a download of about 75 MB, kept across updates and credited on the licenses page.")}</p>
+      <p>{t("This server has no sound library yet, so every cue is silence. The rooms, music and sounds are a download of about 97 MB, kept across updates and credited on the licenses page.")}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => install()} disabled={!status || installing} className={ui.btnSmall}>
           {installing ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}

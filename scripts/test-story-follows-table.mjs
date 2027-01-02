@@ -537,6 +537,7 @@ const baseUrl = `http://127.0.0.1:${server.address().port}/v1`;
 
 const { createUser } = await import("../src/lib/db/users.ts");
 const { createCampaign, getCampaignById, setCampaignStatus, setStoryArc, updateStorySettings, allocateSeq } = await import("../src/lib/db/campaigns.ts");
+const { upsertCurrentLocation } = await import("../src/lib/db/locations.ts");
 const { createSheet, getSheetById } = await import("../src/lib/db/sheets.ts");
 const { createSheetSchema } = await import("../src/lib/schemas/sheet.ts");
 const { insertCampaignMessage, listMessagesPage } = await import("../src/lib/db/messages.ts");
@@ -668,6 +669,7 @@ try {
     play(game.id, game.sheetId, 20);
     requests.length = 0;
     script.refresh = {};
+    upsertCurrentLocation({ campaignId: game.id, name: "The temple district gates" });
     tell(game.id, HEART_STILLED, "The temple district gates stand open, and Captain Ivry lies dead before them.");
     play(game.id, game.sheetId, 2);
     script.course = { antagonist: "at large", stakes: "settled", stakesQuote: HEART_STILLED, acts: [{ act: 2, state: "done", quote: "The temple district gates stand open, and Captain Ivry lies dead before them." }], note: "The party burned the undercroft and the heart with it; the vicar fled the city." };
@@ -695,7 +697,7 @@ try {
     // An act's end is a milestone (src/lib/dm/story-xp.ts): the chapter paid
     // its 30, and the act brings the level 1 hero the rest of level 2.
     assert.equal(getSheetById(game.sheetId).xp, 300, "act 1 behind them, the hero has the experience for level 2");
-    assert.match(told, /The act's end brings Bram the experience for a new level: level up from your sheet\./);
+    assert.match(told, /The act's end brings Bram the experience for a new level: you can now take level 2 from your sheet\./);
     assert.equal(listChapters(game.id).find((chapter) => chapter.status === "open").act, 2, "the chapter that opens is in the new act");
     ok("an overtaken plan: the rest of the saga is plotted again at that close, and the next act begins");
   }

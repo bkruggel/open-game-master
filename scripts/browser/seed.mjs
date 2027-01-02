@@ -1240,6 +1240,47 @@ const regionTables = {};
   }
 }
 
+// A journey something stopped (the full epic run of 2027-01-01, #36): ten
+// hours of rowing toward Amberley Stair, found after one. The dice are set, so
+// what finds them is the same every time. One per viewport: the scenario rows
+// the rest.
+const stoppedJourneyTables = {};
+{
+  const { invokeEngine } = await import("../../src/lib/dm/invoke.ts");
+  const dice = Math.random;
+  const encounters = process.env.TIMESKIP_ENCOUNTERS;
+  for (const viewport of ["desktop", "phone"]) {
+    const table = campaigns.createCampaign(world.owner.id, {
+      title: `Tide Road (${viewport})`,
+      description: "A rowboat on a dark coast, and a long way left to go.",
+      theme: "high-fantasy",
+      maxPlayers: 4,
+      startingLevel: 3,
+      difficulty: "normal",
+      gameSettings: { ttsEnabled: false, dmMode: "human", worldSimulation: true },
+    });
+    campaigns.setCampaignStatus(table.id, "active");
+    sheets.createSheet(table.id, world.owner.id, 3, heroInput({ name: "Fen Oakapple", class: "ranger", level: 3 }));
+    const run = async (name, args) => {
+      const out = await invokeEngine(campaigns.getCampaignById(table.id), { kind: "human", userId: world.owner.id }, { name, args });
+      if (!out.ok) {
+        throw new Error(`the stopped journey's ${name}: ${out.error}`);
+      }
+    };
+    await run("move_party", { name: "Threepenny", scene: "harbour", visionClear: false, layoutDescription: "A terraced fishing town climbing the cliff." });
+    process.env.TIMESKIP_ENCOUNTERS = "rolled";
+    Math.random = () => 0;
+    try {
+      await run("travel", { aboard: "rowboat", pace: "normal", hours: 10, reason: "Auntie rows south toward Amberley Stair" });
+    } finally {
+      Math.random = dice;
+      if (encounters === undefined) delete process.env.TIMESKIP_ENCOUNTERS;
+      else process.env.TIMESKIP_ENCOUNTERS = encounters;
+    }
+    stoppedJourneyTables[viewport] = table.id;
+  }
+}
+
 // Issue 1352: a table that spans three realms. The party stands at home on
 // Saltmarsh Quay, whose ship sails 420 miles to Cinder Harbour in the
 // Ashlands (a continent the players know); from Millbrook a portal the
@@ -1527,6 +1568,52 @@ for (const viewport of ["desktop", "phone"]) {
 }
 
 const { withAsiLedger } = await import("../../src/lib/srd/asi-ledger.ts");
+// A rogue past 3rd level with no archetype, who takes one on the sheet
+// (scenario 229-late-choices), one table per viewport, since the pick is made;
+// and a ranger with 2nd level earned and no component pouch, for the note on
+// the spells picked (scenario 230-component-pouch). Its level is not taken.
+const lateTables = {};
+for (const viewport of ["desktop", "phone"]) {
+  const table = campaigns.createCampaign(world.owner.id, {
+    title: `Nameless Rogue (${viewport})`,
+    description: "A rogue who never said what kind.",
+    theme: "high-fantasy",
+    maxPlayers: 6,
+    startingLevel: 4,
+    difficulty: "normal",
+    gameSettings: { ttsEnabled: false, genre: "high_fantasy" },
+  });
+  campaigns.setCampaignStatus(table.id, "active");
+  const hero = sheets.createSheet(
+    table.id,
+    world.owner.id,
+    4,
+    heroInput({
+      name: "Fen Oakapple", class: "rogue", level: 4, abilities: { str: 8, dex: 17, con: 14, int: 12, wis: 13, cha: 10 },
+      features: withAsiLedger([], 1),
+      proficiencies: { saves: ["dex", "int"], skills: ["stealth", "acrobatics", "perception", "deception"], expertise: ["stealth", "perception"], languages: ["Common"], tools: ["thieves' tools"], armor: ["light"], weapons: ["simple"] },
+    }),
+  );
+  lateTables[viewport] = { id: table.id, hero: hero.id };
+}
+const pouchTable = campaigns.createCampaign(world.owner.id, {
+  title: "Pouch Table",
+  description: "A ranger about to learn a first spell.",
+  theme: "high-fantasy",
+  maxPlayers: 6,
+  startingLevel: 1,
+  difficulty: "normal",
+  gameSettings: { ttsEnabled: false, genre: "high_fantasy" },
+});
+campaigns.setCampaignStatus(pouchTable.id, "active");
+const unpouched = sheets.createSheet(
+  pouchTable.id,
+  world.owner.id,
+  1,
+  heroInput({ name: "Bren", class: "ranger", level: 1, abilities: { str: 12, dex: 16, con: 14, int: 10, wis: 14, cha: 8 }, equipment: [{ name: "Longbow", qty: 1 }] }),
+);
+getDatabase().prepare(`UPDATE character_sheets SET xp = ? WHERE id = ?`).run(300, unpouched.id);
+
 // Issue #1769: a Pact of the Tome warlock with 6th level earned, who may give
 // Repelling Blast up for Book of Ancient Secrets as the level is taken
 // (scenario 182-ritual-book), one table per viewport.
@@ -4658,6 +4745,66 @@ const opportunityTables = {};
   }
 }
 
+// A rogue's Steady Aim card (src/lib/dm/steady-aim.ts): a table the player
+// runs, in a fight on the lead's turn, a goblin down an open board from the
+// lead's rogue (scripts/browser/scenarios/205-steady-aim-card.mjs).
+const STEADY_AIM_TITLE = "Steady Table";
+const steadyAimTables = {};
+{
+  const { invokeEngine } = await import("../../src/lib/dm/invoke.ts");
+  const { dice, clearDice } = await import("../lib/enforce-world.mjs");
+  const maps = await import("../../src/lib/db/battle-maps.ts");
+  const encounterRows = await import("../../src/lib/db/encounters.ts");
+  for (const viewport of ["desktop", "phone"]) {
+    const table = campaigns.createCampaign(player.id, {
+      title: `${STEADY_AIM_TITLE} (${viewport})`,
+      description: "A long, quiet hall, and one shot at it.",
+      theme: "high-fantasy",
+      maxPlayers: 6,
+      startingLevel: 3,
+      difficulty: "normal",
+      gameSettings: { ttsEnabled: false, dmMode: "human" },
+    });
+    const seated = campaigns.joinByInviteCode(world.owner.id, campaigns.getCampaignById(table.id).inviteCode);
+    if ("error" in seated) {
+      throw new Error(`could not seat the lead at the steady table: ${seated.error}`);
+    }
+    campaigns.setCampaignStatus(table.id, "active");
+    const hero = sheets.createSheet(table.id, world.owner.id, 3, heroInput({
+      name: "Vex Harrow", class: "rogue", level: 3, abilities: { str: 10, dex: 16, con: 12, int: 10, wis: 12, cha: 10 },
+      proficiencies: { saves: ["dex", "int"], skills: ["stealth"], expertise: [], languages: ["Common"], tools: [], armor: ["light"], weapons: ["simple", "martial"] },
+      equipment: [{ name: "Shortbow", qty: 1, equipped: true }, { name: "Arrow", qty: 20 }],
+    }));
+    // The goblin's initiative, then the rogue's.
+    clearDice();
+    dice(1, 18);
+    const started = await invokeEngine(campaigns.getCampaignById(table.id), { kind: "human", userId: player.id }, {
+      name: "start_encounter",
+      args: { enemies: [{ monster: "goblin", count: 1 }] },
+    });
+    clearDice();
+    if (!started.ok) {
+      throw new Error(`the steady table's fight did not start: ${started.error}`);
+    }
+    const encounter = encounterRows.getActiveEncounter(table.id);
+    encounterRows.saveEncounter({
+      ...encounter,
+      orderReady: true,
+      round: Math.max(1, encounter.round),
+      turnIndex: Math.max(0, encounter.order.findIndex((slot) => slot.characterId === hero.id)),
+      turnBudget: null,
+      legendary: { ...encounter.legendary, due: [] },
+    });
+    const board = maps.getBattleMapForEncounter(encounter.id);
+    maps.setBattleMapTerrain(board.id, ".".repeat(board.width * board.height));
+    getDatabase().prepare("UPDATE battle_maps SET doors_json = '{}' WHERE id = ?").run(board.id);
+    for (const token of maps.listTokens(board.id)) {
+      maps.moveToken(token.id, token.refId === hero.id ? 2 : 7, 6, 0);
+    }
+    steadyAimTables[viewport] = { id: table.id, hero: hero.id };
+  }
+}
+
 // Two names on a mounted pair's token (issue 1055, ruling 5): tables the
 // player runs, a goblin on a wolf beside the lead's fighter on an open board.
 // On `ride` it is the wolf's turn: the GM walks the pair away and the lead's
@@ -6674,6 +6821,27 @@ const bench2Titles = {};
       turnOf(table, corin.id);
       at.fall = { id: table.id, corin: { id: corin.id, name: corin.name }, mara: { id: mara.id, name: mara.name } };
     }
+    // ---- 13: a blow Shield does not turn (225-shield-lands-anyway): a 20
+    // against a wizard's AC of 12 ----
+    {
+      const table = tableFor(`Past the Shield Table (${viewport})`, player, world.owner);
+      const isolde = sheets.createSheet(table.id, world.owner.id, 5, heroInput({
+        name: "Isolde Wren", class: "wizard", level: 5, maxHp: 40, abilities: { int: 16 },
+        spellcasting: { ability: "int", slots: { 1: { max: 4, used: 0 } }, prepared: ["Shield"], known: [], cantrips: [] },
+      }));
+      sheets.patchSheet(isolde.id, { ac: 12, acOverride: true });
+      const { rows, place } = await fightAt(table, player, [{ monster: "goblin", count: 1 }]);
+      const goblin = named(rows, "goblin", 0);
+      place(isolde.id, 0, 0);
+      place(goblin.id, 1, 0);
+      turnOf(table, goblin.id, { legendary: { due: [goblin.id] } });
+      await pass(table, [[goblin.id, isolde.id, [16, 3]]]);
+      if (sheets.getSheetById(isolde.id).currentHp >= 40) {
+        throw new Error("the goblin did not hit Isolde");
+      }
+      turnOf(table, goblin.id);
+      at.pastShield = { id: table.id, isolde: { id: isolde.id, name: isolde.name } };
+    }
     // ---- 10: a paladin's reaction for an ally hit, inside its reach and out ----
     // Glorious Defense covers a creature within 10 feet: Bran stands beside
     // Sela, Tam 25 feet off, and a goblin's hit is open on each.
@@ -7875,6 +8043,7 @@ const ids = {
   chronalWatchTables,
   twoHandsTables,
   opportunityTables,
+  steadyAimTables,
   ridebyTables,
   damageStepTables,
   healingDiceTables,
@@ -7960,6 +8129,8 @@ const ids = {
   levelTableId: levelTable.id,
   secretsTableId: secretsTable.id,
   dragonTables,
+  lateTables,
+  pouchTableId: pouchTable.id,
   ritualTables,
   commandTableId: commandTable.id,
   replayTableId: replayTable.id,
@@ -7987,6 +8158,7 @@ const ids = {
   pip: pip.id,
   // Issue 548's made-up world, one table per viewport.
   regionTables,
+  stoppedJourneyTables,
   // Issue 1590's two towns, one table per viewport.
   kingdomTables,
   // Issue 1352's three realms, one table per viewport.
@@ -8001,6 +8173,8 @@ const ids = {
     [creatorAudit.initiateTableId]: "Initiate Table",
     [secretsTable.id]: "Secrets Table",
     ...Object.fromEntries(Object.entries(dragonTables).map(([viewport, table]) => [table.id, `Dragon Table (${viewport})`])),
+    ...Object.fromEntries(Object.entries(lateTables).map(([viewport, table]) => [table.id, `Nameless Rogue (${viewport})`])),
+    [pouchTable.id]: "Pouch Table",
     ...Object.fromEntries(Object.entries(ritualTables).filter(([key]) => key !== "library").map(([viewport, table]) => [table.id, `Ritual Table (${viewport})`])),
     [commandTable.id]: COMMAND_TITLE,
     [replayTable.id]: REPLAY_TITLE,
@@ -8064,6 +8238,7 @@ const ids = {
     ...Object.fromEntries(Object.entries(chronalWatchTables).map(([viewport, table]) => [table.id, `${CHRONAL_WATCH_TITLE} (${viewport})`])),
     ...Object.fromEntries(Object.entries(twoHandsTables).map(([viewport, table]) => [table.id, `${TWO_HANDS_TITLE} (${viewport})`])),
     ...Object.fromEntries(Object.entries(opportunityTables).map(([viewport, table]) => [table.id, `${OPPORTUNITY_TITLE} (${viewport})`])),
+    ...Object.fromEntries(Object.entries(steadyAimTables).map(([viewport, table]) => [table.id, `${STEADY_AIM_TITLE} (${viewport})`])),
     ...Object.fromEntries(Object.entries(ridebyTables).flatMap(([viewport, parts]) => Object.entries(parts).map(([part, table]) => [table.id, `${RIDEBY_TITLE} (${viewport}, ${part})`]))),
     ...Object.fromEntries(Object.entries(damageStepTables).map(([viewport, table]) => [table.id, `${DAMAGE_STEPS_TITLE} (${viewport})`])),
     ...Object.fromEntries(Object.entries(healingDiceTables).map(([viewport, table]) => [table.id, `${HEALING_DICE_TITLE} (${viewport})`])),
@@ -8077,6 +8252,7 @@ const ids = {
     ...Object.fromEntries(Object.entries(extraFeatTables).map(([viewport, table]) => [table.id, `${EXTRA_FEATS_TITLE} (${viewport})`])),
     [quiet.id]: QUIET_TITLE,
     [marketTable.id]: MARKET_TITLE,
+    ...Object.fromEntries(Object.entries(stoppedJourneyTables).map(([viewport, id]) => [id, `Tide Road (${viewport})`])),
     ...Object.fromEntries(Object.entries(regionTables).map(([viewport, id]) => [id, `${REGION_TITLE} (${viewport})`])),
     ...Object.fromEntries(Object.entries(kingdomTables).map(([viewport, id]) => [id, `${KINGDOMS_TITLE} (${viewport})`])),
     ...Object.fromEntries(Object.entries(realmTables).map(([viewport, table]) => [table.id, `${REALMS_TITLE} (${viewport})`])),

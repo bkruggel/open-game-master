@@ -57,7 +57,7 @@ import { settleFullThrottle } from "@/lib/dm/genre-b-steampunk-ends";
 import { applyDmMutation } from "@/lib/dm/mutations";
 import { publishBattleMapUpdate } from "@/lib/dm/map-tools";
 import { planDeathFx } from "@/lib/battlemap/fx-plan";
-import { publishFx, tokenPosition } from "@/lib/dm/fx";
+import { publishFx, soundOffBoard, tokenPosition } from "@/lib/dm/fx";
 import { dismissGuestCompanions } from "@/lib/dm/companion-tools";
 import { turncoatsAfterTheFight } from "@/lib/dm/departure";
 import { followCombatAmbience } from "@/lib/dm/ambience-tools";
@@ -76,6 +76,7 @@ import { finishCastingsAtFightEnd } from "@/lib/dm/long-casting";
 import { freeFromCorpse, noteBlowFromInside, swallowFightEnd } from "@/lib/dm/swallow";
 import { landWaits } from "@/lib/dm/retort-wait";
 import { projectionDreadHeal } from "@/lib/dm/spirit-projection";
+import { settleMindsAfterFight } from "@/lib/dm/mind-hold";
 import { partyNpcRows, settleFoeNpcs, settlePartyNpcs } from "@/lib/dm/party-npcs-fight";
 import { shiftEnemyPhase } from "@/lib/dm/enemy-phase";
 import { hostilesNotIn, outsiderRefusal, takenOutLine } from "@/lib/dm/cast-foes";
@@ -418,6 +419,8 @@ export function afterTheFight(
   const npcsHurt = settlePartyNpcs(encounter, fought);
   // A tracked NPC killed on the other side is dead in their record as well.
   settleFoeNpcs(encounter, fought);
+  // A charm the fight broke is over, and one laid in it goes on (mind-hold.ts).
+  npcsHurt.push(...settleMindsAfterFight(campaign, fought));
   const foesMourned = closeFallenFoes(campaign, enemies.filter((enemy) => !allies.has(enemy.id)));
   if (foesMourned.length) {
     publishEphemeral(campaign.id, "relationships_updated", {});
@@ -863,6 +866,8 @@ export function applyEnemyDamage(
       }
       removeTokenByRef(map.id, enemy.id);
       publishBattleMapUpdate(campaign.id);
+    } else {
+      soundOffBoard(campaign.id, (nowhere) => planDeathFx({ to: nowhere, name: updated.displayName }));
     }
     Object.assign(base, options?.holdVictory ? {} : autoEndOnVictory(campaign, turn, encounter, sheets, sheetsById));
   }

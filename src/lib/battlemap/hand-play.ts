@@ -48,7 +48,7 @@ export type HandAim = {
   ac?: number;
   cr?: number;
   conditions?: string[];
-  edge?: { cover: 0 | 2 | 5; flanking: boolean; adjacent: boolean; blocked?: boolean; hostileBeside?: boolean; feet?: number; senses?: { attacker: PastSight; target: PastSight } };
+  edge?: { cover: 0 | 2 | 5; flanking: boolean; adjacent: boolean; blocked?: boolean; hostileBeside?: boolean; feet?: number; senses?: { attacker: PastSight; target: PastSight }; gale?: true };
   // Sight as the roll reads it against this creature (PlayerMapView.sight).
   sight?: TargetSight;
   // The attacker's features that give advantage against it (hand-edge.ts).
@@ -271,7 +271,9 @@ export function previewRows(
   const rolled = thrownNow ? card.thrownDamage! : card.damage;
   const damage = rolled && trade ? `${rolled}+${trade.damage}` : rolled;
   if (card.dice) {
-    const dice = thrownNow ? `${card.thrownDamage} ${card.damageType}`.trim() : card.dice;
+    const foe = card.eitherSide;
+    const effect = foe?.effect && chosenValue(card, choices) === foe.choice ? foe.effect : card.dice;
+    const dice = thrownNow ? `${card.thrownDamage} ${card.damageType}`.trim() : effect;
     rows.push({ key: card.heals ? t("Restores") : card.damage ? t("Damage", { context: "table.hand.preview.damage" }) : t("Effect"), value: trade ? `${dice} +${trade.damage}` : dice, tone: card.heals ? "heal" : card.damage ? "damage" : "plain" });
   }
   if (damage) {
@@ -501,6 +503,8 @@ export function composeSentence(
       return `I shake ${who || "my ally"} awake.`;
     case "study":
       return "I study the enemy to tell who leads them.";
+    case "steady-aim":
+      return "I hold still and take Steady Aim.";
     case "dismount":
       return "I dismount.";
     case "mount": {
@@ -662,6 +666,8 @@ export function composeDisplaySentence(
       return t("I shake {who} awake.", { who: who || t("my ally") });
     case "study":
       return t("I study the enemy to tell who leads them.");
+    case "steady-aim":
+      return t("I hold still and take Steady Aim.");
     case "dismount":
       return t("I dismount.");
     case "mount": {

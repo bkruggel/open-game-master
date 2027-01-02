@@ -43,6 +43,7 @@ import { nameRegisterHint } from "@/lib/genres";
 import { renderWorldPrimer } from "@/lib/worlds/primer-logic";
 import { packIds } from "@/lib/worlds/reskin-logic";
 import { genreClassIds } from "@/lib/classes";
+import { actHoardWaits } from "@/lib/dm/act-hoard";
 import { ARC_TURNING_HEADING, renderArcPrompt, renderedOpenSubArcs } from "@/lib/dm/arc-logic";
 import type { ArcTrace } from "@/lib/dm/arc-relevance";
 import type { LoreTrace } from "@/lib/dm/world-lore-logic";
@@ -64,7 +65,7 @@ import { DEED_KINDS } from "@/lib/dm/companion-values-logic";
 import { commanderOf } from "@/lib/dm/companion-command";
 import { describeInstant, normalizeClock } from "@/lib/dm/calendar";
 import { skyMomentOf, sunLight } from "@/lib/dm/sun-logic";
-import { inTheDarkWords, skyWords, type Light, type SkyOver } from "@/lib/dm/notice-logic";
+import { inTheDarkWords, skyWords, type DarkSight, type Light, type SkyOver } from "@/lib/dm/notice-logic";
 import { describeWeather } from "@/lib/srd/weather";
 import { describeParty, normalizeParty } from "@/lib/dm/party-logic";
 import { heldDiceBlock } from "@/lib/dm/held-dice-logic";
@@ -133,6 +134,7 @@ import { conversationNote, type Conversation } from "@/lib/dm/conversation-logic
 import { declaredAgain, declaredAgainNote } from "@/lib/dm/declared-again-logic";
 import { ADVANTAGE_SOURCES } from "@/lib/dm/pc-attack-options";
 import { PLACE_DIRECTIONS, PLACE_DISTANCES } from "@/lib/overworld/places";
+import { heroTold, type HeroFacts } from "@/lib/dm/hero-facts-logic";
 import { heroFell } from "@/lib/characters/fallen-logic";
 import { personaLine } from "@/lib/backgrounds/persona-logic";
 import { hitDiceLeft, hitDicePoolsLeft } from "@/lib/srd/hit-dice-left";
@@ -410,6 +412,9 @@ export type DmGameState = {
     // Whose land this is and what the region map draws close by (issue 1590,
     // src/lib/db/overworld-here.ts); none while nobody has drawn on it.
     regionLines?: string[];
+    // Where the places the party came from lie, and what is left of a journey
+    // something stopped (ways.ts, stopped-journey.ts); none on most tables.
+    wayLines?: string[];
     // Who rules here, by name (src/lib/world/ruler.ts): absent where nobody
     // has said, and for a ruler the party has not heard of.
     ruledBy?: string;
@@ -420,7 +425,7 @@ export type DmGameState = {
     skyOver?: SkyOver | null;
     // The light there, and the heroes who see nothing in it.
     light?: Light | null;
-    inTheDark?: string[];
+    inTheDark?: DarkSight | null;
   } | null;
   // The setting the party plays in now, when a realm of several gives it one
   // of its own (src/lib/realms/realm-here.ts settingHere); else the
@@ -813,7 +818,7 @@ export function describeSheet(
   return sheetLines(sheet, playedBy, options).map((line) => line.text).join("\n");
 }
 
-type DescribeSheetOptions = { encumbrance?: boolean; ownerUserId?: string; authors?: string[]; compact?: boolean; romance?: boolean; advances?: boolean };
+type DescribeSheetOptions = { encumbrance?: boolean; ownerUserId?: string; authors?: string[]; compact?: boolean; romance?: boolean; advances?: boolean; heroFacts?: readonly HeroFacts[] };
 
 // The same sheet in two parts, for a narrator whose server keeps the prompt
 // it read (buildGameStateBlock sheetsApart): who they are and what they can
@@ -1176,7 +1181,9 @@ function sheetLines(sheet: CharacterSheet, playedBy: string, options: DescribeSh
     // Whole: the builder promises the DM weaves it in, and a god, a rival or
     // a lost sibling sits as often in its last lines as its first (issue
     // #429: the first 400 characters of 2,000 used to be all the DM saw).
-    stands(`  Backstory: ${options.compact ? cutForRoom(sheet.backstory, COMPACT_TEXT_CHARS.backstory) : sheet.backstory}`);
+    // Where there is no room for the whole of a long one, its facts
+    // (hero-facts-logic.ts) lose less than its first lines do.
+    stands(`  Backstory: ${options.compact ? cutForRoom(heroTold(sheet.backstory, options.heroFacts), COMPACT_TEXT_CHARS.backstory) : sheet.backstory}`);
   }
   const personality = personaLine(sheet.persona);
   if (personality) {
@@ -1223,6 +1230,16 @@ export function fitNoteBodies<T extends { body: string }>(notes: T[], compact: b
     left = Math.max(0, left - text.length);
     return text;
   });
+}
+
+// The people of the story who stand where the party does and can talk, for a
+// note that asks for a spoken line (narration-habit-logic.ts).
+function speakersHere(state: DmGameState): string[] {
+  const place = textKey(state.currentLocation?.name ?? "");
+  return (state.npcs ?? [])
+    .filter((npc) => npc.met && !npc.away && !/(?<!\p{L})(?:dead|unconscious|NOT IN THIS SCENE)(?!\p{L})/u.test(npc.state ?? ""))
+    .filter((npc) => (npc.state ?? "").includes("with the party") || (place && textKey(npc.location) === place))
+    .map((npc) => npc.name);
 }
 
 // Whether the numbers of a fight are told after the transcript, right before
@@ -1436,7 +1453,7 @@ export function buildGameStateBlock(state: DmGameState, playerText = ""): string
   const clock = normalizeClock(campaign.clock);
   const sun = sunLight(skyMomentOf(clock));
   // Under ground or under a roof the line says so (notice-logic.ts skyWords).
-  state.skyLine = `Date and time: ${describeInstant(clock.calendar, clock.instant)}. ${skyWords(state.currentLocation?.skyOver, sun, clock.weather ? describeWeather(clock.weather) : "", state.currentLocation?.light)}${inTheDarkWords(state.currentLocation?.inTheDark ?? [])}`;
+  state.skyLine = `Date and time: ${describeInstant(clock.calendar, clock.instant)}. ${skyWords(state.currentLocation?.skyOver, sun, clock.weather ? describeWeather(clock.weather) : "", state.currentLocation?.light)}${inTheDarkWords(state.currentLocation?.inTheDark)}`;
   // The turn's own minutes move the clock every story turn (scene-time.ts):
   // before the transcript it had the state and the whole transcript read
   // again by every turn's first call, 4,100 to 5,600 tokens of a short scene.
@@ -1464,7 +1481,7 @@ export function buildGameStateBlock(state: DmGameState, playerText = ""): string
       enemies: (state.encounter?.enemies ?? []).map((enemy) => enemy.name).slice(0, 12),
       recent: state.recentPlayerLine ?? "",
     };
-    const play = { met: (state.npcs ?? []).filter((npc) => npc.met).map((npc) => npc.name) };
+    const play = { met: (state.npcs ?? []).filter((npc) => npc.met).map((npc) => npc.name), treasure: actHoardWaits(campaign) };
     const arc = renderArcPrompt(campaign.storyArc, cues, { turningApart: state.momentApart, play });
     state.arcTrace = arc.trace;
     sections.push(arc.text);
@@ -1588,7 +1605,7 @@ export function buildGameStateBlock(state: DmGameState, playerText = ""): string
     if (location.realmLine) {
       lines.push(location.realmLine);
     }
-    lines.push(...(location.regionLines ?? []));
+    lines.push(...(location.regionLines ?? []), ...(location.wayLines ?? []));
     if (location.layoutDescription) {
       lines.push(`Layout: ${location.layoutDescription}`);
     }
@@ -2077,6 +2094,7 @@ export function buildGameStateBlock(state: DmGameState, playerText = ""): string
             authors: spellAuthorsFor(state.campaign),
             compact: Boolean(state.ruleContext),
             romance: romanceOn,
+            heroFacts: state.campaign.storyArc?.heroFacts,
           },
         ] as const;
         const apart = sheetsApart ? describeSheetApart(...described) : null;
@@ -3003,7 +3021,7 @@ export function buildDmMessages(
   // And a habit that comes back in other words, when none of those had
   // anything to say. Not in a fight, whose rounds are told alike and whose
   // prompt has the rules to follow.
-  const habit = state.encounter || sameClosing || saidAgain || refrain ? "" : habitNote(history.filter(isNarration).map((message) => message.content), state.campaign.gameSettings?.tableLanguage ?? "english");
+  const habit = state.encounter || sameClosing || saidAgain || refrain ? "" : habitNote(history.filter(isNarration).map((message) => message.content), state.campaign.gameSettings?.tableLanguage ?? "english", speakersHere(state), stopWordsFor(state.campaign.gameSettings?.tableLanguage ?? "english"));
   const variety = [
     sameClosing ? closingVarietyNote(sameClosing) : "",
     saidAgain ? speechVarietyNote(saidAgain) : "",

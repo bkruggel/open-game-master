@@ -11,6 +11,7 @@ import {
   CHARACTER_EVENT_KINDS,
 } from "@/lib/db/character-events";
 import { fightOwnsFloor } from "@/lib/dm/encounter-tools";
+import { killOnRecord } from "@/lib/dm/recap-record";
 import { heroFell } from "@/lib/characters/fallen-logic";
 
 // request_player_input: hands the floor to named players and waits for them.
@@ -67,6 +68,12 @@ export function handleRecordEvent(
   const summary = String(args.summary ?? "").trim().slice(0, 300);
   if (!summary) {
     return { error: "record_event needs a one-sentence summary.", retry: true };
+  }
+  // What is recorded here is read back as what happened: by the chapter's
+  // summary, the act's ending and the plan of the next act.
+  const killed = killOnRecord(campaign, summary);
+  if (killed) {
+    return { error: `The fight's record has it otherwise: ${killed}. Nothing was recorded. Send it again as it happened, for the one who did it.`, retry: true };
   }
   if (hasRecentIdenticalEvent(sheet.id, summary)) {
     return { ok: true, note: "Already recorded." };
@@ -168,6 +175,8 @@ export function playerInputResult(
   inFight: boolean,
   narrateNow: boolean | "after",
   named: SpotlightNamed | null = null,
+  // The question went back with the passage beside it, which a check held.
+  takenBack = false,
 ): { ok: boolean; note: string } {
   const stop = !narrateNow
     ? ""
@@ -183,6 +192,14 @@ export function playerInputResult(
     return {
       ok: true,
       note: `The initiative order keeps the floor and nobody sees this prompt: put the question in your narration.${stop}`,
+    };
+  }
+  // Told that nobody was named where four were, a model dropped its question
+  // and the turn ended asking nothing (full epic run 2027-01-01, A7).
+  if (takenBack && named?.sheets.length) {
+    return {
+      ok: false,
+      note: `Nobody has read this question: it went back with the passage beside it, which is to be put right first. ${named.sheets.map((sheet) => sheet.name).join(" and ")} ${named.sheets.length > 1 ? "were" : "was"} named rightly. Ask it again beside the corrected passage.${stop}`,
     };
   }
   return {

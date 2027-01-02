@@ -83,6 +83,11 @@ const BAND_TIGHT = 96;
 const SHARE_SHORT = 304;
 // How much of the art's head shows under the lowest name.
 const ART_PEEK = 20;
+// An open group has its tabs and its search over the cards, so its cards rest
+// lower: the whole Hand shows at most this share of the window, and a low
+// window takes no more off the cards than a 768px one does, or their names go.
+const GROUP_SHARE = 0.28;
+const GROUP_DROP = 36;
 // The fan's cards lean about a point this far under their top (hand.css).
 const FAN_PIVOT = 470;
 
@@ -134,7 +139,11 @@ function markFootBand(frame: HTMLElement): void {
   // their height: while it is open they come up as far as the share allows.
   const under = shown ? shown.offsetHeight - nameLine(shown) : 0;
   const reading = Boolean(foot.querySelector(".hand[data-read]"));
-  const tuck = Math.round(Math.max(0, reading ? Math.min(under, short ? whole - share : 0) : under));
+  // The Hand's own box keeps its whole height; the tuck lowers what holds it.
+  const group = shown ? foot.querySelector<HTMLElement>(".hand[data-group-open]") : null;
+  const over = group ? group.offsetHeight - under - window.innerHeight * GROUP_SHARE : 0;
+  const drop = Math.min(GROUP_DROP, Math.max(0, over));
+  const tuck = Math.round(Math.max(0, reading ? Math.min(under, short ? whole - share : 0) : under + drop));
   // A fan folded away behind the aim panel keeps the tuck it had. Cleared, the
   // cards came back whole for a frame, under a pointer resting on the Hand's
   // heading, and the one it met stayed raised over the heading's buttons.
@@ -238,13 +247,14 @@ function cornerToClear(frame: HTMLElement | null): { width: number; height: numb
 
 // The camera's own buttons, in the frame's bottom right corner. With the Hand
 // over the board they ride on its top edge, which moves as the cards come and
-// go, so the resting view only reckons with them where they stand still.
+// go: only the column they ride in stands still, so a board rests beside it
+// (top 0) and never above it.
 function controlsToClear(frame: HTMLElement | null): { left: number; top: number } | null {
   const buttons = frame?.querySelector<HTMLElement>(CONTROLS_SELECTOR);
-  if (!frame || !buttons?.offsetWidth || footToClear(frame) > 0) return null;
+  if (!frame || !buttons?.offsetWidth) return null;
   const around = frame.getBoundingClientRect();
   const box = buttons.getBoundingClientRect();
-  return { left: box.left - around.left - CLEAR_GAP, top: box.top - around.top - CLEAR_GAP };
+  return { left: box.left - around.left - CLEAR_GAP, top: footToClear(frame) > 0 ? 0 : box.top - around.top - CLEAR_GAP };
 }
 
 export function useBoardCamera(

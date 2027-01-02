@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { iconCandidates, iconPath, itemArtScales, type IconRef } from "@/lib/icons";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { EFFECT_GLYPH_PATHS } from "@/lib/battlemap/spell-glyph-logic";
+import { iconCandidates, iconPath, itemArtScales, needsEffect, type IconRef } from "@/lib/icon-files";
 import { cn } from "@/lib/cn";
 import { equipmentArtwork } from "@/lib/equipment-art-logic";
 import { useEquipmentGenre } from "@/components/ui/EquipmentArtProvider";
@@ -49,7 +50,27 @@ function EquipmentSurface({ icon, base, compact }: { icon: IconRef; base: string
   );
 }
 
-export function GameIcon({ icon, size = "size-6", className }: { icon: IconRef; size?: string; className?: string }) {
+type IconProps = { icon: IconRef; size?: string; className?: string };
+
+// Sheets can refer to hundreds of passive traits. Keep their index out of
+// the initial bundle and reserve the plate while the first sheet opens.
+const NamedIcon = lazy(async () => {
+  // A page left open over an update can ask for a chunk that is gone. Draw
+  // the family's emblem or nothing then, never an error in place of the sheet.
+  const index = await import("@/lib/icons").catch(() => null);
+  return { default: (props: IconProps) => <FileIcon {...props} icon={index ? index.resolvedIcon(props.icon) : props.icon} /> };
+});
+
+export function GameIcon(props: IconProps) {
+  if (!needsEffect(props.icon)) return <FileIcon {...props} />;
+  return (
+    <Suspense fallback={<span aria-hidden="true" className={cn("inline-flex shrink-0", props.size ?? "size-6", props.className)} />}>
+      <NamedIcon {...props} />
+    </Suspense>
+  );
+}
+
+function FileIcon({ icon, size = "size-6", className }: IconProps) {
   const genre = useEquipmentGenre();
   const artwork = equipmentArtwork(icon, genre, icon.kind === "action" ? "card" : "inventory");
   const candidates = artwork === icon ? iconCandidates(icon) : [iconPath(artwork.kind, artwork.key), ...iconCandidates(icon)];
@@ -66,6 +87,11 @@ export function GameIcon({ icon, size = "size-6", className }: { icon: IconRef; 
   // A base card after a failed genre variant is still a wide painting;
   // only the family fallback belongs inside the circular frame.
   const actionArt = icon.kind === "action" && candidates[attempt]?.startsWith("/assets/icons/action/");
+  // These paintings already fill their circle. Check the actual path so
+  // an item falling back to a family badge keeps its tips inside the rim.
+  const effectGlyph = EFFECT_GLYPH_PATHS.has(candidates[attempt]);
+  const schoolBadge = !effectGlyph && candidates[attempt].startsWith("/assets/icons/family/spell-");
+  const identity = schoolBadge || (!effectGlyph && /^\/assets\/icons\/(?:family\/(?:class|item)|glyph\/(?:ability|skill))-/.test(candidates[attempt]));
   const inventoryKey = /^\/assets\/icons\/inventory\/([^/]+)\.webp$/.exec(candidates[attempt])?.[1];
   const genreKey = /^\/assets\/icons\/item\/([^/]+)\.webp$/.exec(candidates[attempt])?.[1];
   const inventoryScale = inventoryKey
@@ -77,8 +103,10 @@ export function GameIcon({ icon, size = "size-6", className }: { icon: IconRef; 
   // their own axes so the guard and tip stay in the circle. These trims
   // belong to the source paintings, never to other genre variants.
   const compact = size === "size-8";
-  // Match the warm leather to the rest of the set before adding magic.
-  const paintFilter = inventoryKey === "weapon-mace" || inventoryKey === "weapon-handaxe" ? "saturate(.68)" : undefined;
+  // School colors need to read at 16px. Keep portrait badges quieter.
+  const paintFilter = schoolBadge ? "saturate(.73) sepia(.09) brightness(1.04)"
+    : identity ? "saturate(.54) sepia(.16) brightness(.95)"
+    : inventoryKey === "weapon-mace" || inventoryKey === "weapon-handaxe" ? "saturate(.68)" : undefined;
   const flames = magic?.element === "fire";
   const room = flames && inventoryKey !== "weapon-scimitar" && !(compact && inventoryKey === "weapon-longsword") ? "translateY(5%) scale(.89)"
     : surface && inventoryKey === "armor-shield" ? "scale(.95)" : "";
@@ -115,7 +143,7 @@ export function GameIcon({ icon, size = "size-6", className }: { icon: IconRef; 
         className={cn(
           "relative size-full shrink-0",
           !magic && !actionArt && "[filter:drop-shadow(0_0_1px_rgba(255,224,160,0.75))_brightness(1.06)]",
-          !actionArt && inventoryScale === undefined && (SNUG_KINDS.has(icon.kind) ? "scale-[1.25]" : "scale-[1.7]"),
+          !actionArt && !effectGlyph && !identity && inventoryScale === undefined && (SNUG_KINDS.has(icon.kind) ? "scale-[1.25]" : "scale-[1.7]"),
         )}
         style={{
           transform: inventoryScale === undefined ? undefined : `${room} ${framing} scale(${inventoryScale})`.trim(),

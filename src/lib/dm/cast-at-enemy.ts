@@ -42,8 +42,9 @@ import type { DmTurn } from "@/lib/db/dm-turns";
 import { isValidExpression } from "@/lib/dice";
 import { spellSaveDcFor, castsSpells } from "@/lib/srd";
 import { spellDamageFor, spellFactsFor, spellMechanicsFor } from "@/lib/content";
+import { asTakenWillingly, unwillingSaveFor } from "@/lib/srd/unwilling-saves";
 import { castRedirect } from "@/lib/dm/cast-redirect";
-import { CAST_ON_THEMSELF, selfSpellRefusal } from "@/lib/dm/self-spell";
+import { CAST_ON_THEMSELF, onThemselvesProblem, selfSpellRefusal } from "@/lib/dm/self-spell";
 import { castInStorm } from "@/lib/dm/cast-storm";
 import { beamHeld, beamProblem, noteBeamAction } from "@/lib/dm/witch-bolt";
 
@@ -59,11 +60,12 @@ import { resolveSheetRef, unknownSheetRef } from "@/lib/dm/rolls";
 import { normalizeAbility } from "@/lib/dm/arg-coerce";
 import type { CharacterSheet } from "@/lib/schemas/sheet";
 import { planSpellFx } from "@/lib/battlemap/fx-plan";
-import { tokenPosition } from "@/lib/dm/fx";
+import { soundOffBoard, tokenPosition } from "@/lib/dm/fx";
 import { captureDirectFx, publishDirectFx } from "@/lib/dm/resolved-area-fx";
 import { rollEnemySave, settleFailedSave } from "@/lib/dm/forced-save";
 import { charmedBy } from "@/lib/dm/enemy-profile";
 import { beguilingBroken } from "@/lib/dm/mt-fb-arrow-riders";
+import { duelBroken } from "@/lib/dm/compelled-duel";
 import { majestyFailsSave } from "@/lib/dm/ar-wbf-bard-casting-logic";
 import { spellAuthorsFor } from "@/lib/dm/spell-authors";
 import { castDamageType } from "@/lib/dm/ar-ws-awakened";
@@ -205,7 +207,18 @@ export function handleCastAtEnemy(
     return { error: `${inside} Nothing was spent.`, refused: "rules" };
   }
   if (isSheetFoe(enemy) && !hostileTo(encounter, { kind: "sheet", id: sheet.id }, { kind: "sheet", id: enemy.id })) {
+    // Levitate or Resilient Sphere at a friend, who is willing: cast_buff lays
+    // it with no save (unwilling-saves.ts).
+    const known = spellMechanicsFor({ spell: args.spell, userIds: spellAuthorsFor(campaign) });
+    if (known && asTakenWillingly(known.runsAs ?? known.name, known.mech)) {
+      return handleCastBuff(campaign, turn, JSON.stringify({ characterId: sheet.id, spell: args.spell, targetCharacterIds: [enemy.id], level: args.level, reason: args.reason }), sheets, sheetsById);
+    }
     return { error: `${enemy.displayName} fights on ${sheet.name}'s side: cast_at_enemy does not aim at an ally. Nothing was spent.`, refused: "rules" };
+  }
+  // A casting that reaches its caster alone (Ascendant Step, Boots of Levitation).
+  const aside = onThemselvesProblem(sheet, args.spell, args.spell, spellAuthorsFor(campaign));
+  if (aside) {
+    return aside;
   }
   // Imprisonment's component is priced by the Hit Dice of the creature it is
   // cast at, which its own block or sheet tells.
@@ -269,6 +282,12 @@ export function handleCastAtEnemy(
       beguilingBroken(campaign.id, sheet.id, enemy.id);
     }
     return shaped;
+  }
+  // Enlarge/Reduce at a creature on a stat block: cast_buff lays it, with the
+  // creature's save (hostile-buffs.ts).
+  if (resolvedMech?.mech.buff && unwillingSaveFor(resolvedMech.runsAs ?? resolvedMech.name)) {
+    const asBuff = { characterId: sheet.id, spell: args.spell, targetEnemyId: enemy.id, variant: args.variant ?? args.condition, level: args.level, reason: args.reason };
+    return handleCastBuff(campaign, turn, JSON.stringify(asBuff), sheets, sheetsById);
   }
   const redirect = castRedirect(resolvedMech, "save");
   if (redirect) {
@@ -488,6 +507,8 @@ export function handleCastAtEnemy(
   // casts at it: harm or a save either way (mt-fb-arrow-riders.ts). A cast
   // refused above has done neither.
   beguilingBroken(campaign.id, sheet.id, enemy.id);
+  // Nor is a duel one with somebody else (compelled-duel.ts).
+  const duelEnded = duelBroken(campaign, turn.id, sheet.id, [enemy.id]);
   if (beam) {
     noteBeamAction(campaign.id, sheet.id);
   }
@@ -641,6 +662,9 @@ export function handleCastAtEnemy(
   if (corrections.length) {
     base.corrected = corrections;
   }
+  if (duelEnded) {
+    base.duelEnded = duelEnded;
+  }
   const beyondReach = mechCondition?.hpAtMost !== undefined && enemy.currentHp > mechCondition.hpAtMost;
   if (beyondReach) {
     base.note = `${enemy.displayName} has more than ${mechCondition?.hpAtMost} hit points; ${spellName} has no effect on it.`;
@@ -722,6 +746,8 @@ export function handleCastAtEnemy(
         }),
         direct,
       );
+    } else if (!stage) {
+      soundOffBoard(campaign.id, (nowhere) => planSpellFx({ to: nowhere, resolution: autoHit ? "auto" : "save", saved, halfOnSave, ...(damageType ? { damageType } : {}) }));
     }
   }
 

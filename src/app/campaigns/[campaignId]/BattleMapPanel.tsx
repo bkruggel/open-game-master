@@ -101,7 +101,7 @@ import { BoardCameraControls, BoardKeyStrip, BoardOrderDialog, BoardOrderStrip, 
 import type { StageToken } from "@/app/campaigns/[campaignId]/BoardStage";
 import { TakenOutStrip, TakeOutButton, useTakeOut, type Combatant } from "@/app/campaigns/[campaignId]/TakeOutOfFight";
 import type { TokenIntent } from "@/lib/battlemap/intent";
-import { familyIconPath } from "@/lib/icons";
+import { familyIconPath } from "@/lib/icon-files";
 import { TabletopOrder } from "@/app/campaigns/[campaignId]/CinematicParts";
 import { AddonBoardView, postTo, useAnchor } from "@/app/campaigns/[campaignId]/AddonBoardView";
 import { AddonViewSwitch, boardViewKey, useBoardView, useBoardViewOptions } from "@/app/campaigns/[campaignId]/AddonViewSwitch";
@@ -290,7 +290,7 @@ export function BattleMapPanel({
       const sheet = sheetsById.get(refId);
       return [sheet && sheetFormFace(sheet, genre) ? null : sheet?.portrait?.url, faces.get(refId), sheet ? familyIconPath(`class-${sheet.class}`) : null];
     },
-    [sheetsById, faces],
+    [sheetsById, faces, genre],
   );
   const faceOfToken = useCallback((token: StageToken) => faceOfRef(token.refId), [faceOfRef]);
   // The mount under a figure, for its plate: an enemy's or a steed's face by
@@ -377,7 +377,7 @@ export function BattleMapPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [pointing, setPointing] = useState(false);
-  const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
+  const [hover, setHover] = useState<{ x: number; y: number; tapped?: boolean } | null>(null);
   const [handledPing, setHandledPing] = useState<number | null>(null);
   const [expiredPing, setExpiredPing] = useState<number | null>(null);
   // A spell's area being aimed from the Hand or a console form, and the
@@ -1621,7 +1621,7 @@ export function BattleMapPanel({
           onTileClick={canDirect || canMove || pointing || areaAim.active ? handleTile : undefined}
           onTileHover={
             canMove || held || areaAim.active
-              ? (x, y) => setHover(y === null ? null : { x, y })
+              ? (x, y, tapped) => setHover(y === null ? null : { x, y, tapped })
               : undefined
           }
           onTokenClick={handleToken}

@@ -6,6 +6,7 @@
 // a card never promises something pc_attack or the cast tools would refuse.
 // Pure and database-free: scripts/test-hand.mjs drives every branch. What a
 // card says once it is played lives next door in hand-play.ts.
+import { withAbilityGlyph } from "@/lib/battlemap/ability-glyphs";
 import { actionCards } from "@/lib/battlemap/hand-actions";
 import { hasMessage } from "@/lib/i18n/translate";
 import { racialNaturalWeapon } from "@/lib/srd/racial-weapons";
@@ -23,7 +24,7 @@ import { magicWeaponOfRow, type WeaponGear } from "@/lib/dm/gear-attack";
 import { bonusRouteFor, kiLeft, usesLeft, type BonusRoute, type MoveAction } from "@/lib/dm/bonus-routes";
 import { slowedSpeed } from "@/lib/dm/vitals-logic";
 import { martialArtsApplies } from "@/lib/dm/pc-attack-options";
-import { attackOptionsFor, bonusStrikeCards, fastHandsCards, kiCards } from "@/lib/battlemap/hand-class";
+import { attackOptionsFor, bonusStrikeCards, fastHandsCards, kiCards, steadyAimCards } from "@/lib/battlemap/hand-class";
 import { featContestRoute } from "@/lib/battlemap/hand-feats";
 import { beastAttackIcon } from "@/lib/battlemap/attack-art";
 import type { CharacterSheet } from "@/lib/schemas/sheet";
@@ -437,7 +438,9 @@ function riderCards(sheet: CharacterSheet, turn: HandTurn, riders: CombatRiders,
             dice: use === "grapple" ? t("+{die} Athletics", { die }) : `+${die}`,
             rules: t(rules),
             resource: t("Dice {left}/{max}", { left, max: pool.max }),
-            icon: { kind: "feature", key: name, family: "class-fighter" },
+            icon: picks.length
+              ? { kind: "option", key: `Maneuver: ${name}`, family: "option-maneuver" }
+              : { kind: "feature", key: name, family: "class-fighter" },
             damage: use === "grapple" ? null : die,
             damageType: "",
             pool: "sub_superiority_dice",
@@ -519,6 +522,7 @@ const BASIC_RULE_KEY: Record<BasicActionId, string> = {
   mount: "Onto {mount}: half your speed.",
   wake: "An action: shake an ally within 5 ft out of Sleep or Hypnotic Pattern. They wake still prone.",
   study: "An action: an Insight check, DC {dc}, to tell who leads the enemy. A success marks the leader for the whole party.",
+  "steady-aim": "A bonus action, before you move: advantage on your next attack this turn, and your speed is 0 until the turn ends.",
 };
 
 // The basics' own words, keyed so a French reader's cards read like the
@@ -543,6 +547,7 @@ const BASIC_NAME_KEYS: Record<BasicActionId, string> = {
   mount: "Mount",
   wake: "Wake",
   study: "Study",
+  "steady-aim": "Steady Aim",
 };
 
 function basicCards(sheet: CharacterSheet, turn: HandTurn, riders: CombatRiders, board: HandOptions["board"], t: T = enT): HandCard[] {
@@ -752,7 +757,7 @@ export function deriveHand(sheet: CharacterSheet, turn: HandTurn = FRESH_TURN, o
   const features = featureCards(sheet, turn, t, locale, options.board).filter((card) => !card.pool || !DOOR_COUNTERS.includes(card.pool)).map((card) => darkBound(card, options.board));
   // By name, and by the spend a card plays (Arcane Jolt's two cards are one spend, and so are Cauterizing Flames' two reactions).
   const taken = new Set(features.flatMap((card) => [textKey(card.name), ...(card.intent.card === "reaction" ? [textKey(card.intent.feature)] : []), ...(card.intent.card === "feature" && card.intent.resourceId ? [textKey(card.intent.resourceId)] : [])]));
-  return [
+  const cards: HandCard[] = [
     ...attacks,
     ...riderCards(sheet, turn, riders, t),
     ...spells,
@@ -769,7 +774,9 @@ export function deriveHand(sheet: CharacterSheet, turn: HandTurn = FRESH_TURN, o
     ...basicCards(sheet, turn, riders, options.board, t).map((card) => (card.id === "basic:ready" ? withReadySpells(card, spells, t) : card)),
     ...gearCards(sheet, turn, options.gear, options.board?.walled, t, options.board?.silence?.by ?? null, options.kindles),
     ...fastHandsCards(sheet, turn, t),
+    ...(options.steadyAim === false ? [] : steadyAimCards(sheet, turn, options.board?.moved === true, t)),
   ];
+  return cards.map((card) => withAbilityGlyph(card, t));
 }
 
 // Ready commits to one action (SRD 5.1; src/lib/dm/readied-kinds.ts): an

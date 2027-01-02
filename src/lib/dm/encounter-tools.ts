@@ -1,3 +1,4 @@
+import { layMindsOnRow } from "@/lib/dm/mind-hold";
 import { fitWords } from "@/lib/srd/encounter-math";
 import { takeSettledLines } from "@/lib/dm/after-roll-settle";
 import { dominationOrderOf, otherSide } from "@/lib/dm/combat-sides-logic";
@@ -94,7 +95,10 @@ import { registerFightStarter } from "@/lib/dm/turncoat";
 import { askThoseTheOpeningLeft } from "@/lib/dm/fight-opening-ask";
 import { releaseGrapplesHeldByAny } from "@/lib/dm/grapple";
 import { hasHumanDm } from "@/lib/dm/viewer";
-import { carryHides, decideAmbush, readyForTheFight, rollOpeningInitiative, rollUnseen } from "@/lib/dm/encounter-open";
+import { talkingFeet } from "@/lib/dm/talking-distance";
+import { leavesBe } from "@/lib/dm/wits";
+import { askedForTheRest, foesFartherOff, foesLeftOut, leftOutNote, leftOutRefusal } from "@/lib/dm/foes-farther-logic";
+import { carryHides, decideAmbush, heroesInHiding, readyForTheFight, rollOpeningInitiative, rollUnseen } from "@/lib/dm/encounter-open";
 import { textKey } from "@/lib/language/text-logic";
 import { sceneFromWord } from "@/lib/dm/scene-word-logic";
 import { heldRollUserIds, seatHolds } from "@/lib/dice/held-rolls";
@@ -312,6 +316,13 @@ const startArgsSchema = z.object({
   // withPlacement), and in no tool's definition.
   unseen: z.array(z.string()).max(40).optional().catch(undefined),
   farther: z.array(z.object({ who: z.string(), feet: z.number().min(5).max(600) })).max(40).optional().catch(undefined),
+  // Heroes noticed since they hid, and the enemies as the story counts them.
+  noticed: z.array(z.string()).max(40).optional().catch(undefined),
+  foeGroups: z.array(z.object({ who: z.string(), count: z.number().int().min(1).max(20) })).max(6).optional().catch(undefined),
+  // Whoever stands away from the rest of the party, a hero or an NPC beside it.
+  onTheirOwn: z.array(z.object({ who: z.string(), others: z.number().min(5).max(600).nullable(), foes: z.number().min(5).max(600).nullable() })).max(40).optional().catch(undefined),
+  // And enemies well behind the nearest ones (foes-farther-logic.ts).
+  foesFarther: z.array(z.object({ who: z.string(), count: z.number().int().min(1).optional(), feet: z.number().min(5).max(600) })).max(6).optional().catch(undefined),
   // How the words have the enemies lit (fight-light.ts).
   foeLight: z.enum(["bright", "dim", "dark"]).optional().catch(undefined),
   // A place the words make cramped or vast (battlemap/generate.ts boardForOpening).
@@ -377,6 +388,8 @@ function handleStartEncounter(
   // A fight a person prepared (prepared-encounter-tool.ts): its roster is
   // theirs, and is never taken for the last wave come again.
   prepared = false,
+  // What the calls of this turn have been answered so far.
+  answered: readonly unknown[] = [],
 ): ToolResult {
   const parsed = parseStartArgs(rawArguments);
   if (!("args" in parsed)) {
@@ -526,6 +539,14 @@ function handleStartEncounter(
     };
   }
 
+  // Fewer than the story has here. Sent back once, when all of them would fit
+  // (foes-farther-logic.ts). A prepared roster is its author's.
+  const fielded = standingRoster.length;
+  const leftOut = actor === "ai" && !prepared ? foesLeftOut(args.foeGroups ?? [], fielded) : null;
+  if (leftOut && leftOut.told <= MAX_COMBATANTS && (stagedXp / fielded) * leftOut.told <= ceiling && !askedForTheRest(answered)) {
+    return { error: leftOutRefusal(leftOut, fielded), retry: true };
+  }
+
   const encounter = createEncounter(campaign.id, args.summary ?? "");
   if (!encounter) {
     return { error: "An encounter is already active.", retry: true };
@@ -579,7 +600,7 @@ function handleStartEncounter(
       revealed: entry.revealed,
       ...(carry ? { arrives: carry.arrives } : {}),
     });
-  });
+  }).map((enemy) => layMindsOnRow(campaign.id, enemy));
   // What a creature new to the story's fights is found with (issue 1500,
   // magic items on enemies, step 2; rolled-items.ts): its lots after its
   // group's initiative die and its own hit dice, so those fall as they
@@ -598,7 +619,21 @@ function handleStartEncounter(
   const unseen = new Set((args.unseen ?? []).map(textKey));
   const isUnseen = (sheet: CharacterSheet) => (unseen.has(textKey(sheet.id)) || unseen.has(textKey(sheet.name))) && !behind.has(sheet.id);
   const unseenHeroes = sheets.filter(isUnseen);
-  if (args.surprised === "enemies") {
+  const upright = enemies.filter((enemy) => !isKnockedOut(enemy));
+  // Nobody is surprised by the GM's word where somebody was hiding: each of
+  // the other side notices or does not, one by one (SRD 5.1, Surprise). Sent
+  // as surprised "enemies", four heroes' rolls in the dark were thrown away,
+  // a 4 among them, and every foe lost its turn (arc run 2027-01-01). A side
+  // caught out by somebody in plain sight (a friend draws a knife) is the
+  // story's to say, and a person at the console always has their say.
+  const crept = actor === "ai" && args.surprised === "enemies" ? heroesInHiding(campaign, sheets.filter((sheet) => !behind.has(sheet.id)), new Set(unseenHeroes.map((sheet) => sheet.id))) : [];
+  const lurking = made.filter((_, index) => args.ambush === "enemies" || rows[index].hidden);
+  const sprung = actor === "ai" && args.surprised === "party" ? upright.filter((enemy) => lurking.some((each) => each.id === enemy.id)) : [];
+  if (crept.length || sprung.length) {
+    const ambush = decideAmbush(campaign, crept.length ? "party" : "enemies", crept.length ? upright : sprung, crept.length ? crept : sheets, new Set(unseenHeroes.map((sheet) => sheet.id)));
+    encounter.surprisedIds = ambush.surprisedIds;
+    ambushLines = ambush.lines;
+  } else if (args.surprised === "enemies") {
     encounter.surprisedIds = enemies.map((enemy) => enemy.id);
   } else if (args.surprised === "party") {
     // Alert: a character with the feat cannot be surprised while conscious.
@@ -609,15 +644,16 @@ function handleStartEncounter(
     // One lying knocked out lies in wait for nobody, nor does a hero behind a
     // shut door, whose clatter there would give away those who do.
     const waiting = args.ambush === "party" ? sheets.filter((sheet) => !behind.has(sheet.id)) : sheets;
-    const ambush = decideAmbush(campaign, args.ambush, enemies.filter((enemy) => !isKnockedOut(enemy)), waiting, new Set(unseenHeroes.map((sheet) => sheet.id)));
+    const ambush = decideAmbush(campaign, args.ambush, upright, waiting, new Set(unseenHeroes.map((sheet) => sheet.id)));
     encounter.surprisedIds = ambush.surprisedIds;
     ambushLines = ambush.lines;
   }
   // One or two of them unseen while the rest are in plain sight surprise
   // nobody, but each starts hidden on their own Stealth, rolled here when the
-  // story had them slip away with no roll made of it (carryHides below).
-  if (args.surprised !== "party" && !args.ambush) {
-    rollUnseen(campaign, unseenHeroes, enemies.filter((enemy) => !isKnockedOut(enemy)));
+  // story had them slip away with no roll made of it (carryHides below). A
+  // party in hiding, judged just above, has rolled already.
+  if (args.surprised !== "party" && !args.ambush && !crept.length) {
+    rollUnseen(campaign, unseenHeroes, upright);
   }
   // Feral Instinct: a surprised barbarian keeps their first turn if they rage
   // first (mt-srd-barbarian.ts).
@@ -656,6 +692,8 @@ function handleStartEncounter(
     encounter.legendary.door = door.map((each) => each.id);
     saveEncounter(encounter);
   }
+  // Nobody said how far off, and they were talking: close (talking-distance.ts).
+  const apart = args.distanceFeet ?? (actor === "ai" && !args.building && !rows.some((entry) => entry.hidden) ? talkingFeet(campaign, rows.flatMap((entry) => (entry.npcId ? [entry.npcId] : []))) : undefined);
   const caughtUnawares = Boolean(args.ambush) || (args.surprised !== undefined && args.surprised !== "none");
   // A board that could not be written ends the fight it was for: an open fight
   // with no board has nobody to move and no way to go on (issue 741).
@@ -666,7 +704,9 @@ function handleStartEncounter(
     const hiddenFoes = new Set(made.flatMap((enemy, index) => (rows[index].hidden ? [enemy.id] : [])));
     enterHidden(enemies, hiddenFoes);
     const farther = new Map(sheets.flatMap((sheet) => (args.farther ?? []).filter((each) => [textKey(sheet.id), textKey(sheet.name)].includes(textKey(each.who))).map((each) => [sheet.id, each.feet] as const)));
-    placed = createBattleMapForEncounter(campaign, encounter, onOwnToken(enemies), onFoot(campaign.id, sheets.filter((sheet) => !isBehind(sheet))), args.distanceFeet, args.scene, args.from, caughtUnawares, args.building, allies.filter((ally) => !isBehind(ally)), hiddenFoes, new Set([...outsideIds, ...allies.flatMap((ally) => (ally.npcId && outsideIds.has(ally.npcId) ? [ally.id] : []))]), farther, args.foeLight ?? null, args.room);
+    const ownPlaces = new Map([...sheets.map((sheet) => [sheet.id, sheet.id] as const), ...allies.map((ally) => [ally.id, ally.npcId ?? ""] as const)].flatMap(([id, who]) => (args.onTheirOwn ?? []).filter((each) => each.who === who).map((each) => [id, each] as const)));
+    const foesBack = foesFartherOff(onOwnToken(enemies).map((enemy) => ({ id: enemy.id, names: [enemy.displayName, enemy.slug] })), args.foesFarther ?? [], leftOut !== null);
+    placed = createBattleMapForEncounter(campaign, encounter, onOwnToken(enemies), onFoot(campaign.id, sheets.filter((sheet) => !isBehind(sheet))), apart, args.scene, args.from, caughtUnawares, args.building, allies.filter((ally) => !isBehind(ally)), hiddenFoes, new Set([...outsideIds, ...allies.flatMap((ally) => (ally.npcId && outsideIds.has(ally.npcId) ? [ally.id] : []))]), farther, args.foeLight ?? null, args.room, foesBack, ownPlaces);
   } catch (error) {
     endEncounter(encounter.id, "the board could not be set");
     throw error;
@@ -714,7 +754,7 @@ function handleStartEncounter(
   // What the heroes did before the fight carries into it (encounter-open.ts):
   // a hide that beats the foes' passive Perception, and a readied action,
   // which is advantage on the initiative rolled below.
-  const startsHidden = carryHides(campaign, enemies.filter((enemy) => !isKnockedOut(enemy)), sheets, encounter.surprisedIds, new Set(unseenHeroes.map((sheet) => sheet.id)));
+  const startsHidden = carryHides(campaign, enemies.filter((enemy) => !isKnockedOut(enemy)), sheets.filter((sheet) => !args.noticed?.includes(sheet.id)), encounter.surprisedIds, new Set(unseenHeroes.map((sheet) => sheet.id)));
   const readyRefs = new Set((args.readied ?? []).map((ref) => textKey(ref)));
   // Named on the call (the console's field), or ready already by a Ready
   // taken before the fight (object-actions.ts readyAction).
@@ -790,6 +830,7 @@ function handleStartEncounter(
     // the game state of this turn was built before the fight existed, and
     // the enemies may act in it.
     ...(tacticsLine(enemies) ? { tactics: tacticsLine(enemies) } : {}),
+    ...(leftOut ? { leftOut: leftOutNote(leftOut, fielded) } : {}),
     // Hostile, here, and left out of the roster: said while the opening is
     // still to be told (issue 1567).
     ...(outside.length ? { notInThisFight: notInFightLine(outside) } : {}),
@@ -1385,7 +1426,11 @@ function handleEndEncounter(
         note: `The server already ended this fight (${ended.outcome}). Narrate how it ended.`,
       };
     }
-    return { error: "No active encounter: there is no fight to end.", retry: true };
+    // What the AI asks for is already so: told as an answer, not as a mistake
+    // to send again. A person at the console is told there is no fight.
+    return turn.actor === "ai"
+      ? { ok: true, alreadyEnded: true, outcome: ended?.outcome ?? null, note: "No fight is running, so nothing was left to end and nothing changed. Narrate on." }
+      : { error: "No active encounter: there is no fight to end.", retry: true };
   }
   // A refused parse keeps the outcome it can read: one unreadable optional
   // field (reason null, or a list) discarded the readable "victory" beside
@@ -1882,7 +1927,7 @@ function encounterCall(
   }
   switch (toolName) {
     case "start_encounter": {
-      const started = handleStartEncounter(campaign, rawArguments, sheets, turn.actor, callContext?.prepared);
+      const started = handleStartEncounter(campaign, rawArguments, sheets, turn.actor, callContext?.prepared, turn.conversation?.flatMap((message) => (message.role === "tool" ? [message.content] : [])));
       // Entering combat is great stress for cackle fever (afflictions.ts).
       const stress = "error" in started ? [] : afflictionsAtCombatStart(campaign, turn.id);
       return { result: stress.length ? { ...started, afflictions: stress } : started };
@@ -2768,7 +2813,7 @@ function playSkippedEnemyNow(
         if (foe.kind !== "sheet") {
           // One the party has not been shown is not named by a creature
           // fighting for the party: its badge does not mark it either.
-          return foe.side === "foe" && hidden.has(foe.id) ? [] : [foe];
+          return (foe.side === "foe" && hidden.has(foe.id)) || leavesBe(live, enemy, foe.enemy) ? [] : [foe];
         }
         const settled = settleFinding(campaign, live, enemy, foe.sheet);
         if (settled.note) {
@@ -2777,6 +2822,10 @@ function playSkippedEnemyNow(
         const fresh = settled.found ? getSheetById(foe.id) : null;
         return fresh ? [{ ...foe, sheet: fresh }] : [];
       });
+  // Every foe left lies asleep or knocked out: a friend does not finish them.
+  if (!forced && foes.length && foes.every((foe) => foe.kind !== "sheet" && leavesBe(live, enemy, foe.enemy))) {
+    return [...lines, allyHoldsLine(name, "held")];
+  }
   // All of them hidden from it: it looks for them (enemy-search-turn.ts).
   const searched = aimable.length ? null : searchTurn(campaign, turn, enemy, name);
   if (searched) {

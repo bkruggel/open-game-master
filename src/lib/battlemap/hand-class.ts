@@ -20,7 +20,7 @@ import { inspirationProblem, strokeOfLuckProblem, swingBasis } from "@/lib/dm/at
 import { weaponAttackProfile, type AttackProfile } from "@/lib/dm/attack-logic";
 import { dmgWithType } from "@/lib/battlemap/hand";
 import { handsRuling, longRangeTilesOf } from "@/lib/dm/attack-rules";
-import { hasFastHands, kiLeft } from "@/lib/dm/bonus-routes";
+import { hasFastHands, holdsSteadyAim, kiLeft } from "@/lib/dm/bonus-routes";
 import { checkAttackOptions, martialArtsApplies, type AnyBonusAttack } from "@/lib/dm/pc-attack-options";
 import { heldInspiration } from "@/lib/dm/roll-riders";
 import type { CharacterSheet } from "@/lib/schemas/sheet";
@@ -285,7 +285,9 @@ export function bonusStrikeCards(
       ...(notes.length ? { description: [rules, ...notes].join(" ") } : {}),
       resource: "",
       condition: "",
-      icon: srd ? { kind: "item", key: srd.name, family: "item-weapon" } : { kind: "action", key: "unarmed-strike" },
+      // A bonus strike is dealt by the ability that grants it. Ordinary
+      // weapon and unarmed strikes keep their own artwork in hand.ts.
+      icon: { kind: feat ? "feat" : "feature", key: engineFeature ?? bonusAttack },
       target: "enemy",
       toHit: rolled.toHit,
       ...(rolled.toHitDice ? { toHitDice: rolled.toHitDice } : {}),
@@ -411,7 +413,7 @@ export function fastHandsCards(sheet: CharacterSheet, turn: HandTurn, t: T = enT
     rules: `${t("Drink, pull, light, throw: say what.")} ${t("Fast Hands: a bonus action.")}`,
     resource: "",
     condition: "",
-    icon: { kind: "action", key: "use-object" },
+    icon: { kind: "feature", key: "Fast Hands" },
     target: "none",
     toHit: null,
     damage: null,
@@ -425,6 +427,38 @@ export function fastHandsCards(sheet: CharacterSheet, turn: HandTurn, t: T = enT
     intent: { card: "basic", action: "use-object", bonus: true },
   };
   return [gated(card, standingGate(sheet, turn, "bonus", t), costGate("bonus", turn, sheet, "Fast Hands (Use an Object)", t, card.engineName ? card.name : undefined))];
+}
+
+// Steady Aim (rogue 3, take_action steady_aim): shut once the board says they
+// have walked this turn, as the engine refuses it then.
+export function steadyAimCards(sheet: CharacterSheet, turn: HandTurn, moved: boolean, t: T = enT): HandCard[] {
+  if (!holdsSteadyAim(sheet)) return [];
+  const card: HandCard = {
+    id: "basic:steady-aim",
+    type: "basic",
+    name: t("Steady Aim"),
+    cost: "bonus",
+    range: t("Self", { context: "table.hand.range.self" }),
+    dice: "",
+    roll: t("no roll", { context: "table.hand.roll.none" }),
+    rules: t("A bonus action, before you move: advantage on your next attack this turn, and your speed is 0 until the turn ends."),
+    resource: "",
+    condition: "",
+    icon: { kind: "feature", key: "Steady Aim", family: "class-rogue" },
+    target: "none",
+    toHit: null,
+    damage: null,
+    damageType: "",
+    heals: false,
+    save: null,
+    melee: false,
+    disabled: null,
+    spent: false,
+    compose: false,
+    intent: { card: "basic", action: "steady-aim" },
+  };
+  const walked = moved ? { reason: t("{name} has already moved this turn. Steady Aim is only for a turn spent standing still.", { name: sheet.name }), spent: false } : null;
+  return [gated(card, standingGate(sheet, turn, "bonus", t), costGate("bonus", turn, sheet, "Steady Aim", t, t("Steady Aim")), walked)];
 }
 
 // Flurry of Blows: 1 ki and the bonus action, after the Attack action, for

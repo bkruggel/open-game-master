@@ -30,7 +30,7 @@ import { writtenRituals } from "@/lib/srd/ritual-book";
 import { beastShapeMaterialProblem } from "@/lib/dm/mt-srd-druid";
 import { subtleSpellPaid } from "@/lib/dm/mt-srd-metamagic-logic";
 import { hasItemTag } from "@/lib/srd/item-tags";
-import { focusProblem as focusRefusal } from "@/lib/dm/cast-materials";
+import { focusMissing, focusProblem as focusRefusal } from "@/lib/dm/cast-materials";
 import { wieldedWeaponFocus } from "@/lib/dm/ar-wbf-bard-casting-logic";
 import { projectedComponents } from "@/lib/dm/ar-wbf-warlock-projection-logic";
 import { telekineticComponents } from "@/lib/dm/ar-wbf-feat-doors-logic";
@@ -216,16 +216,21 @@ export function grantedCastOf(sheet: Caster, spell: string, facts: SpellFacts | 
   // feat's free cast is (issue #833: the class's slot was always spent, and
   // the free use never was). The class's slots cast it once the use is gone.
   const grant = grantedCastFor(grantSheet(sheet), names);
-  const uses = grant ? grantUses(sheet.resources, grant) : null;
-  if (grant?.slot === "free" && !uses && !grant.ritualOnly && !grant.note && (facts?.level ?? 0) > 0) {
-    // "at will, without expending a spell slot": an invocation's spell the
-    // warlock has on a list as well (a multiclass wizard's mage armor) cost
-    // them a slot every time. "On yourself" holds the free casting alone: the
-    // slot still casts it on anyone.
-    const { selfOnly, ...free } = grant;
-    return { ...free, slotsToo: true, ...(selfOnly ? { freeLimit: { selfOnly: true, words: "on themselves" } } : {}) };
+  if (grant?.slot !== "free") {
+    return null;
   }
-  return grant?.slot === "free" && uses && uses.left > 0 ? { ...grant, slotsToo: true } : null;
+  const uses = grantUses(sheet.resources, grant);
+  // "at will, without expending a spell slot": an invocation's spell the
+  // warlock has on a list as well (a multiclass wizard's mage armor) cost
+  // them a slot every time.
+  const atWill = !uses && !grant.ritualOnly && !grant.note && (facts?.level ?? 0) > 0;
+  if (!atWill && !(uses && uses.left > 0)) {
+    return null;
+  }
+  // "On yourself" holds the free casting alone, at will or counted: the slot
+  // still casts it on anyone (a monk of Ride the Wind who prepares fly).
+  const { selfOnly, ...free } = grant;
+  return { ...free, slotsToo: true, ...(selfOnly ? { freeLimit: { words: "on themselves", ...grant.freeLimit, selfOnly: true } } : {}) };
 }
 
 // A grant whose uses are spent: Infernal Legacy's hellish rebuke cast
@@ -463,10 +468,12 @@ export function componentProblem(sheet: Caster, facts: SpellFacts | null, option
 // cards both ask this, so a card is never shut on a component the cast does
 // not need: the Hand read the printed components, and shut every spell of a
 // level 20 druid with both hands full though Archdruid casts them.
-export function castComponents(sheet: Caster, facts: SpellFacts | null, grant: GrantedCast | null, extras?: SubclassExtras, options: { handsFree?: boolean } = {}): { facts: SpellFacts | null; problem: ToolError | null } {
+export function castComponents(sheet: Caster, facts: SpellFacts | null, grant: GrantedCast | null, extras?: SubclassExtras, options: { handsFree?: boolean; noMarket?: () => string | null } = {}): { facts: SpellFacts | null; problem: ToolError | null } {
   const cast = componentsAsCast(sheet, facts, grant, extras);
   // A beast's body provides no material (mt-srd-druid.ts, Beast Spells).
-  return { facts: cast, problem: beastShapeMaterialProblem(sheet, cast) ?? componentProblem(sheet, cast, options) ?? focusRefusal(sheet, cast) };
+  // Where the caster stands is asked only once a pouch is missing.
+  const focus = () => (focusMissing(sheet, cast) ? focusRefusal(sheet, cast, options.noMarket?.() ?? null) : null);
+  return { facts: cast, problem: beastShapeMaterialProblem(sheet, cast) ?? componentProblem(sheet, cast, options) ?? focus() };
 }
 
 // The weapon a caster with both hands full puts away to cast: the last

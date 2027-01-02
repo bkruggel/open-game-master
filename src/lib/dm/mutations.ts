@@ -78,7 +78,7 @@ import { bareSpendRefusal, channelOnCardNote } from "@/lib/dm/after-roll";
 import { isAfterRollChannelOption } from "@/lib/dm/after-roll-logic";
 import { prepareUseItem } from "@/lib/dm/object-actions";
 import { chargedItemUse, paidItemCast } from "@/lib/dm/item-use";
-import { rollStoryCast, storyCastOf } from "@/lib/dm/story-saves";
+import { rollStoryCast, storyCastOf, unresistedOnMinds } from "@/lib/dm/story-saves";
 import { releaseStoredSpell, storeSpell } from "@/lib/dm/spell-storing";
 import { applyConsumable, consumableRefusal, scrollSpellFor } from "@/lib/dm/consumables";
 import { castSpell } from "@/lib/dm/cast-guard";
@@ -128,7 +128,7 @@ import {
 import { dicedParts, featureUsed } from "@/lib/roll-parts";
 import { resourceTools } from "@/lib/dm/resource-tool-defs";
 import { applyDamageTool, clearConditionTool, setConditionTool } from "@/lib/dm/merged-tool-defs";
-import { searchSpells, spellFactsFor, spellNameMatches, spellSchoolFor } from "@/lib/content";
+import { searchSpells, spellFactsFor, spellMechanicsFor, spellNameMatches, spellSchoolFor } from "@/lib/content";
 import { spellAuthorsFor } from "@/lib/dm/spell-authors";
 import { featFactsFor } from "@/lib/characters/catalog";
 import { withGifts } from "@/lib/characters/extra-feats";
@@ -137,7 +137,9 @@ import { suggestedSpellCount } from "@/lib/content/mechanics";
 import { abilityMod } from "@/lib/srd";
 import { spellRulesClassFor } from "@/lib/classes";
 import { planHealFx } from "@/lib/battlemap/fx-plan";
-import { publishFx, tokenPosition } from "@/lib/dm/fx";
+import { publishFx, soundOffBoard, tokenPosition } from "@/lib/dm/fx";
+import { playMoment } from "@/lib/dm/table-sounds";
+import { castSound, usedSound } from "@/lib/ambience/moment-sounds-logic";
 import { checklistClassSpell, isCantripName, spellsAgainstLimit } from "@/lib/srd/spell-lists";
 import { goesInRitualBook, writeRitual } from "@/lib/dm/ritual-copy";
 import { arcanumSplit, casterViewsOf, countingScores, mysticArcanumLevels, spellCapOf, spellbookOf, withCasterViews } from "@/lib/srd/spell-prep";
@@ -145,7 +147,7 @@ import { subclassSpellsFor } from "@/lib/srd/features";
 import { waypointProperty } from "@/lib/dm/waypoint-logic";
 import { badArguments, invalidArguments, toolError, type ToolError, type ToolResult } from "@/lib/dm/tool-errors";
 import { worthProblem } from "@/lib/dm/trade-value";
-import { PLAIN_ITEM_NOTE, coinGrantProblem, findCarriedItem, fittingTags, leftOffNote, notCarried, sentItemTags, srdNameFor } from "@/lib/dm/item-logic";
+import { PLAIN_ITEM_NOTE, coinGrantProblem, findCarriedItem, fittingTags, leftOffNote, notCarried, sentItemTags, srdNameFor, usedAndKept } from "@/lib/dm/item-logic";
 import { lightCarriedLight } from "@/lib/dm/light-timers";
 import { stillToBuy } from "@/lib/dm/purchase-count";
 import { isTableGearName } from "@/lib/db/homebrew";
@@ -158,6 +160,7 @@ import { swallowCoverError } from "@/lib/dm/swallow";
 import { classWords } from "@/lib/sheet-words";
 import { healCeiling } from "@/lib/dm/afflictions";
 import { spreadGear } from "@/lib/dm/gear-zones";
+import { litByPost } from "@/lib/dm/posted-light";
 import { actorOfCall, calledOnItsOwn, withActor } from "@/lib/dm/acting-party";
 import { openEffect } from "@/lib/dm/last-hit";
 import { harmSource, UNNAMED_HARM } from "@/lib/roll-sources";
@@ -1266,6 +1269,8 @@ function dmMutation(
             campaign.id,
             planHealFx({ to: pos.at, toTokenId: pos.tokenId, amount: restored }),
           );
+        } else if (restored > 0) {
+          soundOffBoard(campaign.id, (nowhere) => planHealFx({ to: nowhere, amount: restored }));
         }
       }
       // Any healing ends the dying state.
@@ -1335,6 +1340,9 @@ function dmMutation(
         { gold: change.purse.gold, copper: change.purse.copper },
       );
       publishSheet(campaign, sheet.id);
+      if (change.applied) {
+        playMoment(campaign, "coin");
+      }
       return {
         result: {
           ok: true,
@@ -1549,10 +1557,23 @@ function dmMutation(
       if (charged) {
         return { result: charged };
       }
+      // The player's own words lit it as the turn opened (posted-light.ts):
+      // the storyteller's call for the same words is not the putting out.
+      const named = findCarriedItem(sheet.equipment, itemName);
+      if (getDmTurn(turnId)?.actor === "ai" && litByPost(sheet.id, named)) {
+        return { result: { ok: true, used: named?.name, lit: true, applied: `${sheet.name}'s ${named?.name} is lit already: the server lit it from the player's own words as this turn began. Nothing more is needed for it.` } };
+      }
       // Using an object is an action, and only for someone who can take one
       // (src/lib/dm/object-actions.ts); asked before anything is rolled.
       const objectCharge = prepareUseItem(campaign, sheet, target, itemName);
       if ("error" in objectCharge) {
+        // A rope tied out of a fight is used and still theirs (item-logic.ts
+        // usedAndKept): the AI is told so, not sent back to say it again. In
+        // a fight the use is an action, which take_action spends.
+        const kept = findCarriedItem(sheet.equipment, itemName);
+        if (kept && usedAndKept(kept) && !getActiveEncounter(campaign.id) && getDmTurn(turnId)?.actor === "ai") {
+          return { result: { ok: true, used: kept.name, kept: true, note: `${sheet.name} uses ${kept.name} and keeps it: nothing was spent. Narrate its use; gear like this needs no use_item.` } };
+        }
         return { result: objectCharge };
       }
       // A scroll off the reader's class list stays unread (consumables.ts).
@@ -1571,6 +1592,7 @@ function dmMutation(
       }
       patchSheet(sheet.id, outcome.patch);
       Object.assign(outcome.result, objectCharge.commit());
+      playMoment(campaign, usedSound(findCarriedItem(sheet.equipment, itemName)));
       // What the potion or scroll does, applied by the engine.
       const used = String(outcome.result.used ?? itemName);
       Object.assign(outcome.result, applyConsumable(campaign, turnId, sheet, target, sheet.equipment.find((item) => item.name === used) ?? { name: used }) ?? {});
@@ -1653,6 +1675,7 @@ function dmMutation(
         outcome.patch,
       );
       publishSheet(campaign, sheet.id);
+      playMoment(campaign, "coin");
       if (outcome.event) {
         insertCharacterEvent({
           libraryCharacterId: sheet.libraryCharacterId,
@@ -2172,13 +2195,14 @@ function dmMutation(
       // (src/lib/dm/cast-guard.ts): who may cast, what they hold, what it
       // costs of the slots, the purse and the turn.
       const onNpc = (args.onNpc ?? "").trim();
+      const paidFor = (slotLevel: number | undefined) => ({ slotLevel: slotLevel || null, ...(reason ? { what: reason } : {}) });
       // Whoever it is cast on saves against it, sheet or none (story-saves.ts).
       const story = !spell || (args.via ?? "slot") !== "slot" || args.dryRun ? null : storyCastOf(campaign, sheet, spell, onNpc, turnId, args.level);
       if (story && "error" in story) {
         return { result: story };
       }
       if (story?.standing) {
-        return { result: { ok: true, spell: story.spell, slot: "none spent: the spell still stands", ...rollStoryCast(campaign, turnId, sheet, story) } };
+        return { result: { ok: true, spell: story.spell, slot: "none spent: the spell still stands", ...rollStoryCast(campaign, turnId, sheet, story, paidFor(args.level)) } };
       }
       const cast = castSpell(
           campaign,
@@ -2204,11 +2228,22 @@ function dmMutation(
             publish: () => publishSheet(campaign, sheet.id),
           },
         );
+      // Heard as it is cast; what strikes or heals is heard where it lands.
+      if (spell && typeof cast.error !== "string" && !cast.casting && !args.dryRun && ["slot", "buff", "reaction"].includes(args.via ?? "slot")) {
+        const named = spellMechanicsFor({ spell, userIds: spellAuthorsFor(campaign) });
+        playMoment(campaign, castSound(spellFactsFor(spell, spellAuthorsFor(campaign))?.runsAs ?? named?.name ?? spell, named?.mech ?? null, Boolean(getActiveEncounter(campaign.id))));
+      }
       if (story && typeof cast.error !== "string" && !cast.casting) {
         // What the tables leave to the GM is said again only while nothing is rolled.
         const { manual, ...paid } = cast;
-        const rolled = rollStoryCast(campaign, turnId, sheet, story);
+        const rolled = rollStoryCast(campaign, turnId, sheet, story, paidFor(typeof cast.slotLevel === "number" ? cast.slotLevel : args.level));
         return { result: { ...paid, ...(manual && !rolled.saves ? { manual } : {}), ...(onNpc ? { target: onNpc } : {}), ...rolled } };
+      }
+      // One that asks no save and changes a mind all the same, and magic that
+      // frees one (mind-hold.ts).
+      const minds = spell && onNpc && cast.ok && !cast.dryRun && !cast.casting ? unresistedOnMinds(campaign, turnId, sheet, spell, onNpc, typeof cast.slotLevel === "number" ? cast.slotLevel : null) : [];
+      if (minds.length) {
+        return { result: { ...cast, target: onNpc, onTarget: minds.join(" ") } };
       }
       return {
         result:

@@ -473,6 +473,42 @@ await test("A server that forgets what a turn left in its slot has its rules sav
   patchSheet(alden.id, { equipment: carried });
 });
 
+// Full epic run 2027-01-01 (#45): a read-ahead had reused 66,130 tokens, and
+// the three calls of the turn that followed each reused none.
+await test("A server that loses the prompt between two calls of a turn is given the saved one back before the next call, and each call after that.", async () => {
+  fresh();
+  model.slots.cached = 0;
+  const looks = (reason) => reply({ calls: [call("request_roll", { kind: "skill_check", skill: "perception", characterId: alden.id, dc: 10, by: "none", reason })] });
+  const second = held(looks("Alden looks at the gate"));
+  const third = held(reply({ text: "The gate stands open a hand's width, and nobody is behind it." }));
+  world.dice(12, 13);
+  model.script([looks("Alden listens at the gate"), second.entry, third.entry]);
+  // The turn's own calls so far: the ones on the table's slot.
+  const asked = async (count) => {
+    for (const until = Date.now() + 30_000; model.requests.filter((request) => request.id_slot === 0 && !sentAhead(request)).length < count && Date.now() < until; ) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+  };
+  const turn = model.turn(world, "I go to the gate, and I listen and look.", alden.id, alden.userId);
+  await asked(2);
+  // What the slot was given back is reused.
+  model.slots.cached = 29_000;
+  second.release();
+  await asked(3);
+  third.release();
+  await turn;
+  world.clearDice();
+  await quiet();
+  assert.deepEqual(actions().slice(0, 2), ["restore:0:1", "restore:0:2"], "the prompt was not put back before the second call and the third");
+  assert.ok(model.slotLog.slice(0, 2).every((entry) => /-story-\d\.bin$/.test(entry.file)), "the rules were put back where the story's file serves");
+  // The next turn is believed again.
+  fresh();
+  model.script([reply({ text: "The yard is empty." })]);
+  await model.turn(world, "I step through.", alden.id, alden.userId);
+  await quiet();
+  assert.deepEqual(actions(), ["restore:0:1"], "a turn whose prompt was reused had it put back in the middle");
+});
+
 await test("What is read ahead after a turn is what the next turn's first call opens on, message for message, behind the same tools and on the table's slot.", async () => {
   const play = async (line, script) => {
     model.script(script);
@@ -672,12 +708,13 @@ await test("A turn that starts while its own read-ahead is in flight does not st
   assert.ok(ahead && ahead.messages.length > 3, "no prefix was being read ahead: the fixture proves nothing");
   const warming = globalThis.__odmTurnWarmups.get(table.campaignId);
   assert.ok(warming, "the read-ahead is not in flight");
-  // The player answers. The parting reader is asked first, and held long
-  // enough for the read-ahead's watch to have looked several times.
+  // The player answers, and speaks of parting, or the reader is never asked
+  // (parting-words.ts). It is asked first, and held long enough for the
+  // read-ahead's watch to have looked several times.
   const parting = two.holdParting();
   two.parting([]);
   two.script([reply({ text: "Brom wades in to the knee." })]);
-  const turn = two.turn(table, "I wade in, slowly.", brom.id, brom.userId);
+  const turn = two.turn(table, "I go across alone.", brom.id, brom.userId);
   await parting.reached;
   await new Promise((resolve) => setTimeout(resolve, 900));
   assert.equal(warming.control.controller.signal.aborted, false, "the turn's own parting read stopped its read-ahead");

@@ -89,6 +89,15 @@ const WALKS: EngineLine[] = [
   },
   "Aggressive carries {name} only toward a hostile creature they can see: past their own {feet} feet of movement, every step must close on one. Move toward a foe, or stop within your own movement.",
   "Aggressive carries {name} only toward a hostile creature they can see, and they see none: only their own {feet} feet of movement is left to walk.",
+  // A character of the other side held in Compelled Duel (compelled-duel.ts).
+  {
+    says: "{name} is held in a duel by {caster} (WIS save {total} vs DC {dc}) and cannot move more than {feet} feet from {caster} this turn; ({x},{y}) is farther. Move within {feet} feet, or stay. Nothing was moved.",
+    shows: "{name} is held in a duel by {caster} (Wisdom save {total}, DC {dc}) and cannot move more than {feet} feet from {caster} this turn. Move within {feet} feet, or stay.",
+  },
+  {
+    says: "{name} is held in a duel by {caster} and cannot move more than {feet} feet from {caster} this turn; ({x},{y}) is farther. Move within {feet} feet, or stay. Nothing was moved.",
+    shows: "{name} is held in a duel by {caster} and cannot move more than {feet} feet from {caster} this turn. Move within {feet} feet, or stay.",
+  },
   "{name} is prone and cannot jump from the ground; they stand up first (half their speed).",
   "Mirthful Leaps rolled {rolled}: {name}'s jump covers {feet} feet, not a whole square. They stay where they are.",
   "{name} leaps into something unseen at ({x},{y}) and cannot jump that way.",
@@ -243,7 +252,7 @@ const ENEMY_HP: EngineLine[] = [
 
 // The world and its entries (world-forge.ts, lore-god.ts, world-ai.ts,
 // world-paint-jobs.ts, play-fields.ts, locations.ts, npcs/forge.ts,
-// world-lore-logic.ts).
+// world-lore-logic.ts, place-changes.ts).
 const WORLD: EngineLine[] = [
   "No such entry.",
   "No such entry in this world.",
@@ -285,6 +294,7 @@ const WORLD: EngineLine[] = [
   "That link is a false belief, so play does not take it.",
   "That link is a hidden truth. Say to use the truth in play to apply it.",
   "That place is not in this campaign.",
+  "Whoever did it is not a character of this campaign. Pick again.",
   "There is no place called {name} yet.",
   "A place cannot be part of itself.",
   "{parent} is already part of {place}.",

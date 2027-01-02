@@ -37,6 +37,7 @@ import { castUnasked } from "@/lib/dm/cast-unasked";
 import { slotRedirect } from "@/lib/dm/cast-redirect";
 import { castSpell } from "@/lib/dm/cast-guard";
 import { spellHeldProblem } from "@/lib/dm/cast-rules";
+import { fightPurseTwice } from "@/lib/dm/fight-purse";
 import { treasureCall } from "@/lib/dm/hoard";
 import { questPayRefusal } from "@/lib/dm/quest-reward";
 import { resolveSheetRef } from "@/lib/dm/rolls";
@@ -58,6 +59,7 @@ import type { ToolError, ToolResult } from "@/lib/dm/tool-errors";
 import { listedAgainst } from "@/lib/dm/roll-about";
 import { heldSaveTraits } from "@/lib/srd/trait-rules";
 import { unnamedRollKeys } from "@/lib/srd/roll-keys";
+import { magicIn } from "@/lib/dm/roll-fields-logic";
 import { HEALING_POTIONS, hasItemTag, itemRow } from "@/lib/srd/item-tags";
 import { listedItemTags } from "@/lib/schemas/item-tags";
 import { sentItemTags } from "@/lib/dm/item-logic";
@@ -225,6 +227,9 @@ export function gateAiCall(name: string, rawArguments: string, ctx: GateContext)
       }
       return { args: rawArguments };
     case "enemy_attack":
+      // No advantage claimed for a creature counts, whatever it names
+      // (first-strike.ts creatureClaim), so there is nothing to ask for.
+      return args.advantage === "advantage" ? { args: rawArguments } : claimSource(args, rawArguments);
     case "request_roll":
       return claimSource(args, rawArguments);
     case "use_spell_slot":
@@ -232,7 +237,7 @@ export function gateAiCall(name: string, rawArguments: string, ctx: GateContext)
     // A won fight's experience is the server's (fightXpTwice below).
     case "award_xp":
     case "party_award": {
-      const twice = fightXpTwice(ctx, name, args) ?? questPayRefusal(ctx.campaign, ctx.turn, name, args, ctx.sheetsById);
+      const twice = fightXpTwice(ctx, name, args) ?? questPayRefusal(ctx.campaign, ctx.turn, name, args, ctx.sheetsById) ?? awardPurseTwice(ctx, name, args);
       // Then by the foes' names, and sized by level (story-xp.ts).
       return twice ? { result: twice } : storyAwardGate(ctx, name, args, rawArguments);
     }
@@ -398,6 +403,17 @@ function coinShort(ctx: GateContext, args: Record<string, unknown>): ToolError |
   };
 }
 
+// The fallen's purse in a party_award's gold, which it splits among them.
+function awardPurseTwice(ctx: GateContext, name: string, args: Record<string, unknown>): ToolError | null {
+  const named = Array.isArray(args.characterIds) ? args.characterIds : [];
+  const share = Math.floor((Number(args.gold) || 0) * 100 / Math.max(1, named.length));
+  if (name !== "party_award" || share <= 0) {
+    return null;
+  }
+  const sheets = named.flatMap((ref) => resolveSheetRef(String(ref), [...ctx.sheetsById.values()], ctx.sheetsById) ?? []);
+  return sheets.reduce<ToolError | null>((found, sheet) => found ?? fightPurseTwice(ctx.campaign, sheet, share, String(args.reason ?? ""), true), null);
+}
+
 // The same find paid a second time (arc run 2026-12-26, F117). A hero found
 // 28 gp "from a hidden compartment behind the drowned shelves"; a turn later
 // their player counted the purse aloud, and the GM paid "the hidden
@@ -419,6 +435,10 @@ function samePurseTwice(ctx: GateContext, args: Record<string, unknown>): ToolEr
   const why = typeof args.reason === "string" ? args.reason : "";
   if (!sheet || "problem" in move || move.copper <= 0 || args.additional === true || !why.trim()) {
     return null;
+  }
+  const fallen = fightPurseTwice(ctx.campaign, sheet, move.copper, why);
+  if (fallen) {
+    return fallen;
   }
   const language = ctx.campaign.gameSettings.tableLanguage;
   const mine = new Set(stems(why, language));
@@ -691,13 +711,12 @@ function bind(ctx: GateContext, args: Record<string, unknown>): GateOutcome {
     return { result: AI_BIND_REFUSAL(sheet.name, wanted) };
   }
   // Whether the binding is magic, when a trait of theirs answers it (Gnome
-  // Cunning): asked for rather than guessed (src/lib/dm/roll-about.ts).
+  // Cunning) and the call leaves it out: a charm is, and so is what the
+  // call's own words call one (roll-fields-logic.ts magicIn).
   const against = listedAgainst(wanted);
   const gaps = unnamedRollKeys({ roll: "save", ability, against, magical: args.magical === undefined ? undefined : args.magical === true }, heldSaveTraits(sheet));
-  if (gaps.some((gap) => gap.field === "magical")) {
-    return { result: { error: `${sheet.name} holds a trait that answers a save against magic. Name magical: true or false, as the fiction is, and send the call again. Nothing changed.`, retry: true } };
-  }
-  const save = rollCharacterSave(ctx.campaign, ctx.turn, sheet, ability as SaveAbility, dc, saveSaid("being", conditionUsed(wanted)), { against, ...(args.magical === true ? { magical: true } : {}) });
+  const magical = gaps.some((gap) => gap.field === "magical") ? magicIn(`${args.reason ?? ""} ${args.source ?? ""}`, against) : args.magical === true;
+  const save = rollCharacterSave(ctx.campaign, ctx.turn, sheet, ability as SaveAbility, dc, saveSaid("being", conditionUsed(wanted)), { against, ...(magical ? { magical: true } : {}) });
   if (save.success) {
     return {
       result: { ok: true, name: sheet.name, saved: true, note: `${sheet.name} makes the ${ability.toUpperCase()} save (${save.total} vs DC ${dc}): no ${wanted}.` },
