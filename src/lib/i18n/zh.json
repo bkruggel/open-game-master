@@ -19358,7 +19358,23 @@
     "50 gp each from Mira": "50 gp each from Mira",
     "{on} of {total}": "{on} of {total}",
     "{names} and {count} more": "{names} and {count} more",
-    "“{name}”, laid out like a published adventure to read or print. Its cover and credits are what you wrote on the Share page.": "“{name}”, laid out like a published adventure to read or print. Its cover and credits are what you wrote on the Share page."
+    "“{name}”, laid out like a published adventure to read or print. Its cover and credits are what you wrote on the Share page.": "“{name}”, laid out like a published adventure to read or print. Its cover and credits are what you wrote on the Share page.",
+    "This level earned them and {name} has not made them yet. Pick them here, or leave any of them: the character sheet takes what is left at any time, and so does a level-up.": "This level earned them and {name} has not made them yet. Pick them here, or leave any of them: the character sheet takes what is left at any time, and so does a level-up.",
+    "You can leave this open and take the level now; the character sheet offers it at any time.": "You can leave this open and take the level now; the character sheet offers it at any time.",
+    "{class} spells to write in the book": "{class} spells to write in the book",
+    "{class} spells to learn": "{class} spells to learn",
+    "Cantrips: pick {count}": "Cantrips: pick {count}",
+    "Spells up to level {level}: pick {count}": "Spells up to level {level}: pick {count}",
+    "Mystic Arcanum, level {level}: pick 1": "Mystic Arcanum, level {level}: pick 1",
+    "Keep these picks": "Keep these picks",
+    "{name} has neither a component pouch nor {focus}, and cannot cast {spells} without one. A pouch costs {gp} gp where adventuring gear is sold.": "{name} has neither a component pouch nor {focus}, and cannot cast {spells} without one. A pouch costs {gp} gp where adventuring gear is sold.",
+    "{name} has no component pouch, and cannot cast {spells} without one. A pouch costs {gp} gp where adventuring gear is sold.": "{name} has no component pouch, and cannot cast {spells} without one. A pouch costs {gp} gp where adventuring gear is sold.",
+    "{spell} needs {what} ({gp} gp), and {name} carries none. Out of a fight it is bought where there is a shop.": "{spell} needs {what} ({gp} gp), and {name} carries none. Out of a fight it is bought where there is a shop.",
+    "{spell} needs a component worth {gp} gp, and {name} carries none. Out of a fight it is bought where there is a shop.": "{spell} needs a component worth {gp} gp, and {name} carries none. Out of a fight it is bought where there is a shop.",
+    "Each casting uses it up.": "Each casting uses it up.",
+    "This lands all the same: +5 AC does not turn it. The bonus holds until your next turn.": "This lands all the same: +5 AC does not turn it. The bonus holds until your next turn.",
+    "{hero} killed {foe} with {means}.": "{hero} killed {foe} with {means}.",
+    "{hero} killed {foe}.": "{hero} killed {foe}."
   },
   "contexts": {
     "this": {
@@ -26341,8 +26357,8 @@
       "{count} 次使用"
     ],
     "{count} card\u0000{count} cards": [
-      "{count} card",
-      "{count} cards"
+      "{count} 张卡牌",
+      "{count} 张卡牌"
     ],
     "{count} map could not be drawn here and stayed out.\u0000{count} maps could not be drawn here and stayed out.": [
       "{count} map could not be drawn here and stayed out.",

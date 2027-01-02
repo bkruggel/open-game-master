@@ -17793,7 +17793,7 @@
     "{damage} damage dealt it from inside in one turn makes it save or regurgitate them.": "{damage} Schaden, in einem Zug von innen zugefügt, zwingt es zu einem Rettungswurf, sonst würgt es die Verschluckten aus.",
     "Once it dies, {feet} feet of movement climbs out of its corpse.": "Sobald es stirbt, kostet es {feet} m Bewegung, aus seinem Leichnam zu klettern.",
     "{name} needs {feet} feet of movement to climb out of {swallower}'s corpse and has {left} feet left this turn.": "{name} braucht {feet} m Bewegung, um aus dem Leichnam von {swallower} zu klettern, und hat in diesem Zug noch {left} m übrig.",
-    "That creature is not on this board, or is not yours to send.": "That creature is not on this board, or is not yours to send.",
+    "That creature is not on this board, or is not yours to send.": "Diese Kreatur ist nicht auf diesem Spielbrett, oder du kannst sie nicht schicken.",
     "({x},{y}) is occupied by another combatant.": "({x},{y}) ist von einem anderen Kampfteilnehmer besetzt.",
     "No path to ({x},{y}); walls block the way.": "Kein Weg nach ({x},{y}); Wände versperren den Weg.",
     "{pet} moves on {name}'s turn. Nothing was moved.": "{pet} bewegt sich im Zug von {name}. Nichts wurde bewegt.",
@@ -18622,9 +18622,9 @@
     "{weapon} not made: {why}": "{weapon} nicht ausgeführt: {why}",
     "{weapon}: {why}": "{weapon}: {why}",
     "Gathered from the field after the fight: {rows}.": "Nach dem Kampf vom Feld eingesammelt: {rows}.",
-    "Legendary action:": "Legendary action:",
-    "The fight goes by turns now. Kept for their own turn (say go when it comes):": "The fight goes by turns now. Kept for their own turn (say go when it comes):",
-    "Kept from before the fight: “{deed}” Say go to do it, or say something else.": "Kept from before the fight: “{deed}” Say go to do it, or say something else.",
+    "Legendary action:": "Legendäre Aktion:",
+    "The fight goes by turns now. Kept for their own turn (say go when it comes):": "Der Kampf läuft jetzt in Zügen. Für den eigenen Zug aufgehoben (sag „los“, wenn er kommt):",
+    "Kept from before the fight: “{deed}” Say go to do it, or say something else.": "Von vor dem Kampf aufgehoben: „{deed}“ Sag „los“, um es zu tun, oder sag etwas anderes.",
     "Someone unseen": "Jemand Unsichtbares",
     "a hero": "ein Held",
     "its target": "das Ziel",
@@ -19331,7 +19331,23 @@
     "The pay for {title} is the party's: {shares}.": "The pay for {title} is the party's: {shares}.",
     "{on} of {total}": "{on} of {total}",
     "{names} and {count} more": "{names} and {count} more",
-    "“{name}”, laid out like a published adventure to read or print. Its cover and credits are what you wrote on the Share page.": "“{name}”, laid out like a published adventure to read or print. Its cover and credits are what you wrote on the Share page."
+    "“{name}”, laid out like a published adventure to read or print. Its cover and credits are what you wrote on the Share page.": "“{name}”, laid out like a published adventure to read or print. Its cover and credits are what you wrote on the Share page.",
+    "This level earned them and {name} has not made them yet. Pick them here, or leave any of them: the character sheet takes what is left at any time, and so does a level-up.": "This level earned them and {name} has not made them yet. Pick them here, or leave any of them: the character sheet takes what is left at any time, and so does a level-up.",
+    "You can leave this open and take the level now; the character sheet offers it at any time.": "You can leave this open and take the level now; the character sheet offers it at any time.",
+    "{class} spells to write in the book": "{class} spells to write in the book",
+    "{class} spells to learn": "{class} spells to learn",
+    "Cantrips: pick {count}": "Cantrips: pick {count}",
+    "Spells up to level {level}: pick {count}": "Spells up to level {level}: pick {count}",
+    "Mystic Arcanum, level {level}: pick 1": "Mystic Arcanum, level {level}: pick 1",
+    "Keep these picks": "Keep these picks",
+    "{name} has neither a component pouch nor {focus}, and cannot cast {spells} without one. A pouch costs {gp} gp where adventuring gear is sold.": "{name} has neither a component pouch nor {focus}, and cannot cast {spells} without one. A pouch costs {gp} gp where adventuring gear is sold.",
+    "{name} has no component pouch, and cannot cast {spells} without one. A pouch costs {gp} gp where adventuring gear is sold.": "{name} has no component pouch, and cannot cast {spells} without one. A pouch costs {gp} gp where adventuring gear is sold.",
+    "{spell} needs {what} ({gp} gp), and {name} carries none. Out of a fight it is bought where there is a shop.": "{spell} needs {what} ({gp} gp), and {name} carries none. Out of a fight it is bought where there is a shop.",
+    "{spell} needs a component worth {gp} gp, and {name} carries none. Out of a fight it is bought where there is a shop.": "{spell} needs a component worth {gp} gp, and {name} carries none. Out of a fight it is bought where there is a shop.",
+    "Each casting uses it up.": "Each casting uses it up.",
+    "This lands all the same: +5 AC does not turn it. The bonus holds until your next turn.": "This lands all the same: +5 AC does not turn it. The bonus holds until your next turn.",
+    "{hero} killed {foe} with {means}.": "{hero} killed {foe} with {means}.",
+    "{hero} killed {foe}.": "{hero} killed {foe}."
   },
   "contexts": {
     "this": {
@@ -24929,8 +24945,8 @@
       "{count} Strahlen"
     ],
     "{count} strike\u0000{count} strikes": [
-      "{count} strike",
-      "{count} strikes"
+      "{count} Schlag",
+      "{count} Schläge"
     ],
     "{count} message\u0000{count} messages": [
       "{count} Nachricht",
@@ -25201,8 +25217,8 @@
       "{count} Anwendungen"
     ],
     "{count} card\u0000{count} cards": [
-      "{count} card",
-      "{count} cards"
+      "{count} Karte",
+      "{count} Karten"
     ],
     "{count} map could not be drawn here and stayed out.\u0000{count} maps could not be drawn here and stayed out.": [
       "{count} map could not be drawn here and stayed out.",
